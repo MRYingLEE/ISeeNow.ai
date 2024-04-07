@@ -210,6 +210,8 @@ nl::json interpreter::decode_data_str(const std::string &sse_data_str, const std
 
         if (dataObj.contains("t") && dataObj["t"] == "u")
         {
+            std::cout<<"dataObj["t"] :"<<dataObj["t"] <<std::endl;
+            std::cout<<"snapshots[display_id]:"<<snapshots[display_id]<<std::endl;
             update_display_data(request_context, snapshots[display_id], nlohmann::json({}), nlohmann::json({{"display_id", display_id}}));
         }
         else
