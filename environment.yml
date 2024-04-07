@@ -1,0 +1,8 @@
+name: xeus-javascript
+channels:
+  - conda-forge
+dependencies:
+  - xeus-javascript
+  - notebook
+  - ipywidgets>=7.6
+  - jupyterlab
