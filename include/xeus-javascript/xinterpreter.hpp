@@ -50,6 +50,10 @@ namespace xeus_javascript
             return "xjavascript";
         }
 
+        std::unordered_map<std::string, json> interpreter::snapshots;
+
+        nl::json interpreter::decode_data_str(const std::string &sse_data_str, const std::string& global_uuid);
+
     protected:
 
         void configure_impl() override;

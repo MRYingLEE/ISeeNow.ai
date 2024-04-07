@@ -28,6 +28,8 @@
 namespace nl = nlohmann;
 namespace em = emscripten;
 
+using json = nlohmann::json;
+
 namespace xeus_javascript
 {
     interpreter::interpreter()
@@ -162,6 +164,56 @@ namespace xeus_javascript
         );
     }
 
+nl::json interpreter::decode_data_str(const std::string &sse_data_str, const std::string& global_uuid)
+    {
+        json dataObj = json::parse(sse_data_str);
+        json latestData = dataObj["d"];
+        std::string display_id = global_uuid +dataObj["i"].get<std::string>(); //display_id should be adapted to the client/cell)
+
+        if (snapshots.count(display_id))
+        {
+            json &lastData = snapshots[display_id];
+            for (auto it = latestData.begin(); it != latestData.end(); ++it)
+            {
+                std::string key = it.key();
+                if (!lastData.contains(key))
+                {
+                    lastData[key] = it.value();
+                }
+                else
+                {
+                    if (it.value().is_object())
+                    {
+                        if (it.value().contains("delta"))
+                        {
+                            lastData[key] += it.value()["delta"];
+                        }
+                    }
+                    else
+                    {
+                        lastData[key] = it.value();
+                    }
+                }
+            }
+            snapshots[display_id] = lastData;
+        }
+        else
+        {
+            snapshots[display_id] = latestData;
+        }
+
+        if (dataObj.contains("t") && dataObj["t"] == "u")
+        {
+            update_display_data(snapshots[display_id], json({}), json({{"display_id", display_id}}));
+        }
+        else
+        {
+            display_data(snapshots[display_id], json({}), json({{"display_id", display_id}}));
+        }
+
+        // return snapshots[display_id];
+    }
+
     void export_xinterpreter()
     {
         em::class_<xeus::xrequest_context>("xrequest_context")
@@ -173,6 +225,7 @@ namespace xeus_javascript
             .function("display_data", &interpreter::display_data)
             .function("update_display_data", &interpreter::update_display_data)
             .function("publish_execution_error", &interpreter::publish_execution_error)
+            .function("decode_data_str", &interpreter::decode_data_str) // Added for decoding sse
             .function("publish_execution_result", &interpreter::publish_execution_result)
         ;
 
