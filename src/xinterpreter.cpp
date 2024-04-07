@@ -166,13 +166,13 @@ namespace xeus_javascript
 
 nl::json interpreter::decode_data_str(const std::string &sse_data_str, const std::string& global_uuid)
     {
-        json dataObj = json::parse(sse_data_str);
-        json latestData = dataObj["d"];
+        nlohmann::json dataObj = nlohmann::json::parse(sse_data_str);
+        nlohmann::json latestData = dataObj["d"];
         std::string display_id = global_uuid +dataObj["i"].get<std::string>(); //display_id should be adapted to the client/cell)
 
         if (snapshots.count(display_id))
         {
-            json &lastData = snapshots[display_id];
+            nlohmann::json &lastData = snapshots[display_id];
             for (auto it = latestData.begin(); it != latestData.end(); ++it)
             {
                 std::string key = it.key();
@@ -204,11 +204,11 @@ nl::json interpreter::decode_data_str(const std::string &sse_data_str, const std
 
         if (dataObj.contains("t") && dataObj["t"] == "u")
         {
-            update_display_data(snapshots[display_id], json({}), json({{"display_id", display_id}}));
+            update_display_data(snapshots[display_id], nlohmann::json({}), nlohmann::json({{"display_id", display_id}}));
         }
         else
         {
-            display_data(snapshots[display_id], json({}), json({{"display_id", display_id}}));
+            display_data(snapshots[display_id], nlohmann::json({}), nlohmann::json({{"display_id", display_id}}));
         }
 
         // return snapshots[display_id];
