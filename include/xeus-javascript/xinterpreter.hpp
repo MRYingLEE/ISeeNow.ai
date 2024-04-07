@@ -50,9 +50,9 @@ namespace xeus_javascript
             return "xjavascript";
         }
 
-        std::unordered_map<std::string, nlohmann::json> interpreter::snapshots;
+        std::unordered_map<std::string, nlohmann::json> snapshots;
 
-        nl::json interpreter::decode_data_str(const std::string &sse_data_str, const std::string& global_uuid);
+        nl::json decode_data_str(const std::string &sse_data_str, const std::string& global_uuid);
 
     protected:
 
