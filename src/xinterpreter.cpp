@@ -211,7 +211,7 @@ nl::json interpreter::decode_data_str(const std::string &sse_data_str, const std
             display_data(request_context, snapshots[display_id], nlohmann::json({}), nlohmann::json({{"display_id", display_id}}));
         }
 
-        // return snapshots[display_id];
+        return snapshots[display_id];
     }
 
     void export_xinterpreter()
