@@ -182,10 +182,13 @@ nl::json interpreter::decode_data_str(const std::string &sse_data_str, const std
                 }
                 else
                 {
+                     std::cout<<"Shared key:"<<key<<std::endl;
                     if (it.value().is_object())
                     {
+                        std::cout<<"Object Value:"<<it.value()<<std::endl;
                         if (it.value().contains("delta"))
                         {
+                            std::cout<<"Object Value:"<<it.value()["delta"]<<std::endl;
                             lastData[key] += it.value()["delta"];
                         }
                     }
@@ -195,6 +198,9 @@ nl::json interpreter::decode_data_str(const std::string &sse_data_str, const std
                     }
                 }
             }
+            std::cout<<"snapshots[display_id]:"<<snapshots[display_id]<<std::endl;
+            std::cout<<"lastData:"<<lastData<<std::endl;
+            
             snapshots[display_id] = lastData;
         }
         else
