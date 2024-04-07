@@ -164,7 +164,7 @@ namespace xeus_javascript
         );
     }
 
-nl::json interpreter::decode_data_str(const std::string &sse_data_str, const std::string& global_uuid, xeus::xrequest_context request_context)
+void interpreter::decode_data_str(const std::string &sse_data_str, const std::string& global_uuid, xeus::xrequest_context request_context)
     {
         nlohmann::json dataObj = nlohmann::json::parse(sse_data_str);
         nlohmann::json latestData = dataObj["d"];
@@ -198,8 +198,8 @@ nl::json interpreter::decode_data_str(const std::string &sse_data_str, const std
                     }
                 }
             }
-            std::cout<<"snapshots[display_id]:"<<snapshots[display_id]<<std::endl;
             std::cout<<"lastData:"<<lastData<<std::endl;
+            std::cout<<"snapshots[display_id]:"<<snapshots[display_id]<<std::endl;
             
             snapshots[display_id] = lastData;
         }
@@ -216,10 +216,11 @@ nl::json interpreter::decode_data_str(const std::string &sse_data_str, const std
         }
         else
         {
+             std::cout<<"diaplay"<<std::endl;
             display_data(request_context, snapshots[display_id], nlohmann::json({}), nlohmann::json({{"display_id", display_id}}));
         }
 
-        return snapshots[display_id];
+        // return snapshots[display_id];
     }
 
     void export_xinterpreter()
