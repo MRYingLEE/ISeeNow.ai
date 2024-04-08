@@ -186,10 +186,20 @@ void interpreter::decode_data_str(const std::string &sse_data_str, const std::st
                     if (it.value().is_object())
                     {
                         std::cout<<"Object Value:"<<it.value()<<std::endl;
+
                         if (it.value().contains("delta"))
                         {
-                            std::cout<<"Object Value:"<<it.value()["delta"]<<std::endl;
-                            lastData[key] += it.value()["delta"];
+                            std::cout << "Object Value:" << it.value()["delta"] << std::endl;
+                            if (lastData[key].is_string() && it.value()["delta"].is_string())
+                            {
+                                lastData[key] = lastData[key].get<std::string>().append(it.value()["delta"].get<std::string>());
+                                std::cout << "lastData[key]:" << lastData[key] << std::endl;
+                            }
+                            else
+                            {
+                                // Handle the case where lastData[key] or it.value()["delta"] is not a string
+                                // You may want to throw an exception or handle the case in a different way                                
+                            }
                         }
                     }
                     else
