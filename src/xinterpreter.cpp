@@ -182,18 +182,18 @@ void interpreter::decode_data_str(const std::string &sse_data_str, const std::st
                 }
                 else
                 {
-                     std::cout<<"Shared key:"<<key<<std::endl;
+                    //  std::cout<<"Shared key:"<<key<<std::endl;
                     if (it.value().is_object())
                     {
-                        std::cout<<"Object Value:"<<it.value()<<std::endl;
+                        // std::cout<<"Object Value:"<<it.value()<<std::endl;
 
                         if (it.value().contains("delta"))
                         {
-                            std::cout << "Object Value:" << it.value()["delta"] << std::endl;
+                            // std::cout << "Object Value:" << it.value()["delta"] << std::endl;
                             if (lastData[key].is_string() && it.value()["delta"].is_string())
                             {
                                 lastData[key] = lastData[key].get<std::string>().append(it.value()["delta"].get<std::string>());
-                                std::cout << "lastData[key]:" << lastData[key] << std::endl;
+                                // std::cout << "lastData[key]:" << lastData[key] << std::endl;
                             }
                             else
                             {
@@ -208,8 +208,8 @@ void interpreter::decode_data_str(const std::string &sse_data_str, const std::st
                     }
                 }
             }
-            std::cout<<"lastData:"<<lastData<<std::endl;
-            std::cout<<"snapshots[display_id]:"<<snapshots[display_id]<<std::endl;
+            // std::cout<<"lastData:"<<lastData<<std::endl;
+            // std::cout<<"snapshots[display_id]:"<<snapshots[display_id]<<std::endl;
             
             snapshots[display_id] = lastData;
         }
@@ -220,13 +220,13 @@ void interpreter::decode_data_str(const std::string &sse_data_str, const std::st
 
         if (dataObj.contains("t") && dataObj["t"] == "u")
         {
-            std::cout<<"dataObj[t] :"<<dataObj["t"] <<std::endl;
-            std::cout<<"snapshots[display_id]:"<<snapshots[display_id]<<std::endl;
+            // std::cout<<"dataObj[t] :"<<dataObj["t"] <<std::endl;
+            // std::cout<<"snapshots[display_id]:"<<snapshots[display_id]<<std::endl;
             update_display_data(request_context, snapshots[display_id], nlohmann::json({}), nlohmann::json({{"display_id", display_id}}));
         }
         else
         {
-             std::cout<<"diaplay"<<std::endl;
+            //  std::cout<<"diaplay"<<std::endl;
             display_data(request_context, snapshots[display_id], nlohmann::json({}), nlohmann::json({{"display_id", display_id}}));
         }
 
