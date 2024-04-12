@@ -164,11 +164,11 @@ namespace xeus_javascript
         );
     }
 
-void interpreter::decode_data_str(const std::string &sse_data_str, const std::string& global_uuid, xeus::xrequest_context request_context)
+void interpreter::decode_sse_str(const std::string &sse_data_str, const std::string& session_id, xeus::xrequest_context request_context)
     {
         nlohmann::json dataObj = nlohmann::json::parse(sse_data_str);
         nlohmann::json latestData = dataObj["d"];
-        std::string display_id = global_uuid +dataObj["i"].get<std::string>(); //display_id should be adapted to the client/cell)
+        std::string display_id = session_id +dataObj["i"].get<std::string>(); //display_id should be adapted to the client/cell)
 
         if (snapshots.count(display_id))
         {
@@ -244,7 +244,7 @@ void interpreter::decode_data_str(const std::string &sse_data_str, const std::st
             .function("display_data", &interpreter::display_data)
             .function("update_display_data", &interpreter::update_display_data)
             .function("publish_execution_error", &interpreter::publish_execution_error)
-            .function("decode_data_str", &interpreter::decode_data_str) // Added for decoding sse
+            .function("decode_sse_str", &interpreter::decode_sse_str) // Added for decoding sse
             .function("publish_execution_result", &interpreter::publish_execution_result)
         ;
 
