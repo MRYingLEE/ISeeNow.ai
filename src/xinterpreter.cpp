@@ -168,7 +168,13 @@ void interpreter::decode_sse_str(const std::string &sse_data_str, const std::str
     {
         nlohmann::json dataObj = nlohmann::json::parse(sse_data_str);
         nlohmann::json latestData = dataObj["d"];
-        std::string display_id = session_id +dataObj["i"].get<std::string>(); //display_id should be adapted to the client/cell)
+
+        std::string display_id;
+        if (dataObj["i"].is_string()) {
+            display_id = session_id + dataObj["i"].get<std::string>();
+        } else if (dataObj["i"].is_number_integer()) {
+            display_id = session_id + std::to_string(dataObj["i"].get<int>());
+        }
 
         if (snapshots.count(display_id))
         {
