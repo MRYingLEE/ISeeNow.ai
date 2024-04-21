@@ -850,43 +850,116 @@ globalThis["anytext2js"] = globalThis.anytext2js;
 let OpenAI;
 let stream;
 
-const userCode=`{default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');{stream} =await import('https://cdn.jsdelivr.net/npm/fetch-event-stream@0.1.5/+esm');`;
+// const userCode=`{default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');{stream} =await import('https://cdn.jsdelivr.net/npm/fetch-event-stream@0.1.5/+esm');`;
 
-// async function _runUserCode(userCode){
-    try {
-        const ret = make_async_from_code(userCode);
-        const async_function = ret.async_function;
+// // async function _runUserCode(userCode){
+//     try {
+//         const ret = make_async_from_code(userCode);
+//         const async_function = ret.async_function;
     
-        let result_promise = async_function();
+//         let result_promise = async_function();
     
-        let data = {};
+//         let data = {};
     
-        if (ret.with_return) {
-            let result_holder = await result_promise;
-            let result = result_holder[0];
-            data = Module["ijs"]["get_mime_bundle"](result);
-        }
-        else {
-            await result_promise;
-        }
-    } catch (err){
-        console.log(`${err}`);
-    }    
+//         if (ret.with_return) {
+//             let result_holder = await result_promise;
+//             let result = result_holder[0];
+//             data = Module["ijs"]["get_mime_bundle"](result);
+//         }
+//         else {
+//             await result_promise;
+//         }
+//     } catch (err){
+//         console.log(`${err}`);
+//     }    
 // };
 
 // await _runUserCode(userCode);
 
-const openai_original = new OpenAI.OpenAI({
-    baseURL:AIEngine.openai_api_base,
-    apiKey: AIEngine.openai_api_key,
-});
+// const openai_original = new OpenAI.OpenAI({
+//     baseURL:AIEngine.openai_api_base,
+//     apiKey: AIEngine.openai_api_key,
+// });
 
-const openai = new OpenAI.OpenAI({
-    baseURL:AIEngine.openai_api_base_decorated,
-    apiKey: AIEngine.openai_api_key,
-});
+// const openai = new OpenAI.OpenAI({
+//     baseURL:AIEngine.openai_api_base_decorated,
+//     apiKey: AIEngine.openai_api_key,
+// });
 
-
+//------------------------------------------
+class e extends TransformStream {
+    #e = "";
+    constructor(e = { allowCR: !1 }) {
+      super({
+        transform: (t, n) => {
+          for (t = this.#e + t; ; ) {
+            const r = t.indexOf("\n"),
+              i = e.allowCR ? t.indexOf("\r") : -1;
+            if (-1 !== i && i !== t.length - 1 && (-1 === r || r - 1 > i)) {
+              n.enqueue(t.slice(0, i)), (t = t.slice(i + 1));
+              continue;
+            }
+            if (-1 === r) break;
+            const u = "\r" === t[r - 1] ? r - 1 : r;
+            n.enqueue(t.slice(0, u)), (t = t.slice(r + 1));
+          }
+          this.#e = t;
+        },
+        flush: (t) => {
+          if ("" === this.#e) return;
+          const n =
+            e.allowCR && this.#e.endsWith("\r") ? this.#e.slice(0, -1) : this.#e;
+          t.enqueue(n);
+        },
+      });
+    }
+  }
+  function t(e) {
+    let t = /[:]\s*/.exec(e),
+      n = t && t.index;
+    if (n) return [e.substring(0, n), e.substring(n + t[0].length)];
+  }
+  function n(e, t, n) {
+    e.get(t) || e.set(t, n);
+  }
+  async function* events(n, r) {
+    if (!n.body) return;
+    let i,
+      u,
+      s = (function (t) {
+        let n = new TextDecoderStream(),
+          r = new e({ allowCR: !0 });
+        return t.pipeThrough(n).pipeThrough(r);
+      })(n.body),
+      o = s.getReader();
+    for (;;) {
+      if (r && r.aborted) return o.cancel();
+      if (((i = await o.read()), i.done)) return;
+      if (!i.value) {
+        u && (yield u), (u = void 0);
+        continue;
+      }
+      let [e, n] = t(i.value) || [];
+      e &&
+        ("data" === e
+          ? ((u ||= {}), (u[e] = u[e] ? u[e] + "\n" + n : n))
+          : "event" === e
+          ? ((u ||= {}), (u[e] = n))
+          : "id" === e
+          ? ((u ||= {}), (u[e] = +n || n))
+          : "retry" === e && ((u ||= {}), (u[e] = +n || void 0)));
+    }
+  }
+  async function stream(e, t) {
+    let i = new Request(e, t);
+    n(i.headers, "Accept", "text/event-stream"),
+      n(i.headers, "Content-Type", "application/json");
+    let u = await fetch(i);
+    if (!u.ok) throw u;
+    return events(u, i.signal);
+  }
+//-------------------------------------------------------
+  
 // This async function opens a streaming connection to OpenAI and displays the progress
 async function chatCompletion(fetchUrl, params) {     
     // Generate a unique id for the display
