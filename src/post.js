@@ -849,7 +849,47 @@ globalThis.anytext2js = function (code) {
 
 globalThis["anytext2js"] = globalThis.anytext2js;
 
-const {default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
+let OpenAI;
+let stream;
+
+async function runUserCode(code){
+    try {
+        const ret = make_async_from_code(code);
+        const async_function = ret.async_function;
+    
+        let result_promise = async_function();
+    
+        let data = {};
+    
+        if (ret.with_return) {
+            let result_holder = await result_promise;
+            let result = result_holder[0];
+            data = Module["ijs"]["get_mime_bundle"](result);
+        }
+        else {
+            await result_promise;
+        }
+    } catch (err){
+        console.log(`${err}`);
+    }    
+}
+
+const userCode=`
+{default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
+{stream} =await import('https://cdn.jsdelivr.net/npm/fetch-event-stream@0.1.5/+esm');
+
+import { ChatOpenAI } from "@langchain/openai";
+import { AgentExecutor } from "langchain/agents";
+import { createOpenAIToolsAgent } from "langchain/agents";
+import { ChatMessageHistory } from "langchain/stores/message/in_memory";
+import { RunnableWithMessageHistory } from "@langchain/core/runnables";
+import { HumanMessage, AIMessage } from "@langchain/core/messages";
+import { TavilySearchResults } from "@langchain/community/tools/tavily_search";
+import { pull } from "langchain/hub";
+import {AIEngine} from "./AIEngine.js"
+`;
+
+await runUserCode(userCode);
 
 const openai_original = new OpenAI.OpenAI({
     baseURL:AIEngine.openai_api_base,
@@ -861,7 +901,6 @@ const openai = new OpenAI.OpenAI({
     apiKey: AIEngine.openai_api_key,
 });
 
-const {stream} =await import('https://cdn.jsdelivr.net/npm/fetch-event-stream@0.1.5/+esm');
 
 // This async function opens a streaming connection to OpenAI and displays the progress
 async function chatCompletion(fetchUrl, params) {     
@@ -952,7 +991,7 @@ async function mcq(question, params={}) {
 }
 
 
-const { createChatFunction } =await import('chat');
+// const { createChatFunction } =await import('chat');
 
 
-const [chat, chathistory] = await createChatFunction();
+// const [chat, chathistory] = await createChatFunction();
