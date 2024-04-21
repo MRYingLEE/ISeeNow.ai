@@ -887,77 +887,95 @@ let stream;
 // });
 
 //------------------------------------------
-class e extends TransformStream {
-    // ee = "";
-    constructor(e = { allowCR: !1 }) {        
+class LineTransformer extends TransformStream {
+    constructor(options = { allowCR: false }) {
+      let buffer = '';
       super({
-        transform: (t, n) => {
-          for (t = this.ee + t; ; ) {
-            const r = t.indexOf("\n"),
-              i = e.allowCR ? t.indexOf("\r") : -1;
-            if (-1 !== i && i !== t.length - 1 && (-1 === r || r - 1 > i)) {
-              n.enqueue(t.slice(0, i)), (t = t.slice(i + 1));
+        transform(chunk, controller) {
+          chunk = buffer + chunk;
+          let pos;
+          while (true) {
+            const newLinePos = chunk.indexOf("\n");
+            const carriageReturnPos = options.allowCR ? chunk.indexOf("\r") : -1;
+            if (carriageReturnPos !== -1 && carriageReturnPos !== chunk.length - 1 && (newLinePos === -1 || newLinePos > carriageReturnPos + 1)) {
+              controller.enqueue(chunk.slice(0, carriageReturnPos));
+              chunk = chunk.slice(carriageReturnPos + 1);
               continue;
             }
-            if (-1 === r) break;
-            const u = "\r" === t[r - 1] ? r - 1 : r;
-            n.enqueue(t.slice(0, u)), (t = t.slice(r + 1));
+            if (newLinePos === -1) break;
+            const endIndex = chunk[newLinePos - 1] === "\r" ? newLinePos - 1 : newLinePos;
+            controller.enqueue(chunk.slice(0, endIndex));
+            chunk = chunk.slice(newLinePos + 1);
           }
-          this.ee = t;
+          buffer = chunk;
         },
-        flush: (t) => {
-          if ("" === this.ee) return;
-          const n =
-            e.allowCR && this.ee.endsWith("\r") ? this.ee.slice(0, -1) : this.ee;
-          t.enqueue(n);
-        },
+        flush(controller) {
+          if (buffer) {
+            const output = options.allowCR && buffer.endsWith("\r") ? buffer.slice(0, -1) : buffer;
+            controller.enqueue(output);
+          }
+        }
       });
-      this.ee='';
     }
   }
-  function t(e) {
-    let t = /[:]\s*/.exec(e),
-      n = t && t.index;
-    if (n) return [e.substring(0, n), e.substring(n + t[0].length)];
+  
+  function parseEventLine(line) {
+    // Split the line into key and value at the first ':' occurrence
+    let colonIndex = line.indexOf(':');
+    if (colonIndex !== -1) {
+      return [line.substring(0, colonIndex), line.substring(colonIndex + 1).trimStart()];
+    }
   }
-  function n(e, t, n) {
-    e.get(t) || e.set(t, n);
+  
+  function ensureHeader(headers, key, value) {
+    if (!headers.has(key)) headers.set(key, value);
   }
-  async function* events(n, r) {
-    if (!n.body) return;
-    let i,
-      u,
-      s = (function (t) {
-        let n = new TextDecoderStream(),
-          r = new e({ allowCR: !0 });
-        return t.pipeThrough(n).pipeThrough(r);
-      })(n.body),
-      o = s.getReader();
-    for (;;) {
-      if (r && r.aborted) return o.cancel();
-      if (((i = await o.read()), i.done)) return;
-      if (!i.value) {
-        u && (yield u), (u = void 0);
-        continue;
+  
+  async function* events(source, controller) {
+    if (!source.body) return;
+    const decoderStream = new TextDecoderStream();
+    const lineTransformer = new LineTransformer({ allowCR: true });
+    const stream = source.body.pipeThrough(decoderStream).pipeThrough(lineTransformer);
+    const reader = stream.getReader();
+    let eventObject;
+    while (true) {
+      if (controller && controller.aborted) {
+        reader.cancel();
+        return;
       }
-      let [e, n] = t(i.value) || [];
-      e &&
-        ("data" === e
-          ? ((u ||= {}), (u[e] = u[e] ? u[e] + "\n" + n : n))
-          : "event" === e
-          ? ((u ||= {}), (u[e] = n))
-          : "id" === e
-          ? ((u ||= {}), (u[e] = +n || n))
-          : "retry" === e && ((u ||= {}), (u[e] = +n || void 0)));
+      const { value, done } = await reader.read();
+      if (done) return;
+      if (value === undefined) continue;
+      let [key, data] = parseEventLine(value) || [];
+      if (key) {
+        // Initialize eventObject lazily
+        eventObject = eventObject || {};
+        if (key === 'data') {
+          // Concatenate data lines.
+          eventObject.data = (eventObject.data || "") + data + "\n";
+        } else if (key === 'event') {
+          eventObject.event = data;
+        } else if (key === 'id') {
+          eventObject.id = data;
+        } else if (key === 'retry') {
+          eventObject.retry = parseInt(data, 10);
+        }
+      } else {
+        // An empty line dispatches the event
+        if (eventObject) {
+          yield eventObject;
+          eventObject = undefined; // Reset for the next event
+        }
+      }
     }
   }
-  async function stream(e, t) {
-    let i = new Request(e, t);
-    n(i.headers, "Accept", "text/event-stream"),
-      n(i.headers, "Content-Type", "application/json");
-    let u = await fetch(i);
-    if (!u.ok) throw u;
-    return events(u, i.signal);
+  
+  async function stream(url, init) {
+    const request = new Request(url, init);
+    ensureHeader(request.headers, "Accept", "text/event-stream");
+    const response = await fetch(request);
+    if (!response.ok) throw new Error('Network response was not ok.');
+    return events(response, request.signal);
   }
 //-------------------------------------------------------
 
