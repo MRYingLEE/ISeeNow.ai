@@ -1,6 +1,14 @@
-import { createChatFunction } from 'chat';
-import { AIEngine } from './AIEngine';
-import OpenAI  from "https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm"
+
+//import { AIEngine } from './AIEngine';
+let AIEngine={
+    debugMode:false,
+    openai_api_base_decorated: 'https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2', 
+    openai_api_base :'https://delta.helloway.workers.dev/v1', 
+    model: 'gpt-4-turbo',
+    openai_api_key:'test-01-user-Hong-Kong-Traditional-Chinese-20240901', // fake for testing
+    Tavily_api_key:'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'// fake for testing
+}
+
 
 let magic_imports = {
     enabled: true,
@@ -841,6 +849,8 @@ globalThis.anytext2js = function (code) {
 
 globalThis["anytext2js"] = globalThis.anytext2js;
 
+const {default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
+
 const openai_original = new OpenAI.OpenAI({
     baseURL:AIEngine.openai_api_base,
     apiKey: AIEngine.openai_api_key,
@@ -851,7 +861,8 @@ const openai = new OpenAI.OpenAI({
     apiKey: AIEngine.openai_api_key,
 });
 
-import {stream } from 'fetch-event-stream';
+const {stream} =await import('https://cdn.jsdelivr.net/npm/fetch-event-stream@0.1.5/+esm');
+
 // This async function opens a streaming connection to OpenAI and displays the progress
 async function chatCompletion(fetchUrl, params) {     
     // Generate a unique id for the display
@@ -939,5 +950,9 @@ async function mcq(question, params={}) {
 
     return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/mcq',newParams);
 }
+
+
+import { createChatFunction } from 'chat';
+
 
 const [chat, chathistory] = await createChatFunction();
