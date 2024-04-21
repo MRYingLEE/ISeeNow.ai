@@ -44,8 +44,6 @@ function add_to_global_scope(ast) {
                 const declaration_type = declaration.id.type;
 
                 if (declaration_type == "ObjectPattern") {
-
-
                     // manual loop
                     for (const prop of declaration.id.properties) {
                         const key = prop.key.name;
@@ -852,6 +850,10 @@ globalThis["anytext2js"] = globalThis.anytext2js;
 let OpenAI;
 let stream;
 
+const userCode=`{default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
+{stream} =await import('https://cdn.jsdelivr.net/npm/fetch-event-stream@0.1.5/+esm');`;
+
+
 async function runUserCode(code){
     try {
         const ret = make_async_from_code(code);
@@ -872,10 +874,7 @@ async function runUserCode(code){
     } catch (err){
         console.log(`${err}`);
     }    
-}
-
-const userCode=`{default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
-{stream} =await import('https://cdn.jsdelivr.net/npm/fetch-event-stream@0.1.5/+esm');`;
+};
 
 await runUserCode(userCode);
 
