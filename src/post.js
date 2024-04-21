@@ -847,46 +847,8 @@ globalThis.anytext2js = function (code) {
 
 globalThis["anytext2js"] = globalThis.anytext2js;
 
-// let OpenAI;
-// let stream;
 
-// const userCode=`{default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');{stream} =await import('https://cdn.jsdelivr.net/npm/fetch-event-stream@0.1.5/+esm');`;
-
-// // async function _runUserCode(userCode){
-//     try {
-//         const ret = make_async_from_code(userCode);
-//         const async_function = ret.async_function;
-    
-//         let result_promise = async_function();
-    
-//         let data = {};
-    
-//         if (ret.with_return) {
-//             let result_holder = await result_promise;
-//             let result = result_holder[0];
-//             data = Module["ijs"]["get_mime_bundle"](result);
-//         }
-//         else {
-//             await result_promise;
-//         }
-//     } catch (err){
-//         console.log(`${err}`);
-//     }    
-// };
-
-// await _runUserCode(userCode);
-
-// const openai_original = new OpenAI.OpenAI({
-//     baseURL:AIEngine.openai_api_base,
-//     apiKey: AIEngine.openai_api_key,
-// });
-
-// const openai = new OpenAI.OpenAI({
-//     baseURL:AIEngine.openai_api_base_decorated,
-//     apiKey: AIEngine.openai_api_key,
-// });
-
-//------------------------------------------
+//------------------------------------------ Adpated from https://github.com/lukeed/fetch-event-stream -----
 class LineTransformer extends TransformStream {
     constructor(options = { allowCR: false }) {
       let buffer = '';
@@ -977,7 +939,8 @@ class LineTransformer extends TransformStream {
     if (!response.ok) throw new Error('Network response was not ok.');
     return events(response, request.signal);
   }
-//-------------------------------------------------------
+//-----------------------------------------------------------------------------------------
+
 
 // This async function opens a streaming connection to OpenAI and displays the progress
 globalThis.chatCompletion= async function(fetchUrl, params) {     
@@ -1054,6 +1017,46 @@ globalThis.image=async function(prompt){
 
     update_markdown("!["+prompt+"]("+ imageUrl+ ")", {}, {display_id: uuid});
 }
+// let OpenAI;
+
+// let stream;
+
+const {default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
+
+// // async function _runUserCode(userCode){
+//     try {
+//         const ret = make_async_from_code(userCode);
+//         const async_function = ret.async_function;
+    
+//         let result_promise = async_function();
+    
+//         let data = {};
+    
+//         if (ret.with_return) {
+//             let result_holder = await result_promise;
+//             let result = result_holder[0];
+//             data = Module["ijs"]["get_mime_bundle"](result);
+//         }
+//         else {
+//             await result_promise;
+//         }
+//     } catch (err){
+//         console.log(`${err}`);
+//     }    
+// };
+
+// await _runUserCode(userCode);
+
+const openai_original = new OpenAI.OpenAI({
+    baseURL:AIEngine.openai_api_base,
+    apiKey: AIEngine.openai_api_key,
+});
+
+const openai = new OpenAI.OpenAI({
+    baseURL:AIEngine.openai_api_base_decorated,
+    apiKey: AIEngine.openai_api_key,
+});
+
 
 globalThis.mcq= async function (question, params={}) {
     preferedParams= {
