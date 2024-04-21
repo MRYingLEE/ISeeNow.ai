@@ -132,16 +132,16 @@ namespace xeus_javascript
     {
 
         const std::string  protocol_version = "5.3";
-        const std::string  implementation = "xjavascript";
+        const std::string  implementation = "AI";//"xjavascript";
         const std::string  implementation_version = XEUS_JAVASCRIPT_VERSION;
-        const std::string  language_name = "javascript";
-        const std::string  language_version = "ES6";
-        const std::string  language_mimetype = "text/x-javascript";;
-        const std::string  language_file_extension = "js";;
+        const std::string  language_name = "Markdown";//"javascript";
+        const std::string  language_version = "";//"ES6";
+        const std::string  language_mimetype = "text/x-markdown";//"text/x-javascript";;etype for GitHub Flavored Markdown (GFM)
+        const std::string  language_file_extension = "md";//"js";;
         const std::string  language_pygments_lexer = "";
-        const std::string  language_codemirror_mode = "";
+        const std::string  language_codemirror_mode = "gfm"; //"";  
         const std::string  language_nbconvert_exporter = "";
-        const std::string  banner = "xjavascript";
+        const std::string  banner = "AI";//"xjavascript";
         const bool         debugger = false;
 
         const nl::json     help_links = nl::json::array();

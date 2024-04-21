@@ -1016,12 +1016,13 @@ globalThis.image=async function(prompt){
     const imageUrl = response.data[0].url;
 
     update_markdown("!["+prompt+"]("+ imageUrl+ ")", {}, {display_id: uuid});
-}
-// let OpenAI;
+};
+
+let OpenAI;
 
 // let stream;
 
-const {default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
+// const {default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
 
 // // async function _runUserCode(userCode){
 //     try {
@@ -1057,6 +1058,11 @@ const openai = new OpenAI.OpenAI({
     apiKey: AIEngine.openai_api_key,
 });
 
+//Multiple Choice Question Generator https://flowgpt.com/p/multiple-choice-quiz-generator
+
+// Given the corpus of text, generate {{n}} multiple choice questions based on the contents of the text. The goal of the these questions is to quiz the audience after who have read the text. Make sure to randomize the order of the answers for each question and evenly distribute the correct answer across the options. Each question should be different and not repeated. Format the questions in JSON as follows, make sure to use double quotes:\n {{ "questions": [ {{ "question": "Who did X?", "options": [ "A) Answer 1", "B) Answer 2", "C) Answer 3", "D) Answer 4" ], "correct_answer": "C) Answer 3", "explanation": "Explanation of the correct answer" }}, // More questions... ] }}
+
+// The text delimited in triple backticks: {{text}}
 
 globalThis.mcq= async function (question, params={}) {
     preferedParams= {
