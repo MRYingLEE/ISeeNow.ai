@@ -847,8 +847,8 @@ globalThis.anytext2js = function (code) {
 
 globalThis["anytext2js"] = globalThis.anytext2js;
 
-let OpenAI;
-let stream;
+// let OpenAI;
+// let stream;
 
 // const userCode=`{default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');{stream} =await import('https://cdn.jsdelivr.net/npm/fetch-event-stream@0.1.5/+esm');`;
 
