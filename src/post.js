@@ -769,11 +769,11 @@ function extractMessagesAndUsers(text, users) {
     // Remove the users from text
     let finalMessage = text.replace(userRegex, "").trim();
 
-    //TODO: a bug for "@ask"!!! This is a temp paching
-    if ((mentionedUsers.trim().length === 0) && (finalMessage.startsWith("@"))){
-        mentionedUsers = finalMessage;
-        finalMessage = '';
-    }
+    // //TODO: a bug for "@ask"!!! This is a temp paching
+    // if ((mentionedUsers.length === 0) && (finalMessage.startsWith("@"))){
+    //     mentionedUsers = finalMessage;
+    //     finalMessage = '';
+    // }
     return [finalMessage, mentionedUsers];
 }
 
