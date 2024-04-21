@@ -931,7 +931,7 @@ class LineTransformer extends TransformStream {
     if (!headers.has(key)) headers.set(key, value);
   }
   
-  async function* events(source, controller) {
+  globalThis.events = async function* (source, controller) {
     if (!source.body) return;
     const decoderStream = new TextDecoderStream();
     const lineTransformer = new LineTransformer({ allowCR: true });
@@ -970,7 +970,7 @@ class LineTransformer extends TransformStream {
     }
   }
   
-  async function stream(url, init) {
+  globalThis.stream= async function (url, init) {
     const request = new Request(url, init);
     ensureHeader(request.headers, "Accept", "text/event-stream");
     const response = await fetch(request);
@@ -980,7 +980,7 @@ class LineTransformer extends TransformStream {
 //-------------------------------------------------------
 
 // This async function opens a streaming connection to OpenAI and displays the progress
-async function chatCompletion(fetchUrl, params) {     
+globalThis.chatCompletion= async function(fetchUrl, params) {     
     // Generate a unique id for the display
     const session_id= uuidv4();
     
@@ -1013,7 +1013,7 @@ async function chatCompletion(fetchUrl, params) {
     await process(events);
 }
 
-async function ask(question, params={}) {
+globalThis.ask=async function (question, params={}) {
     preferedParams= {
         model: "gpt-4-0125-preview",
         messages: [{ role: 'user', content: question }],
@@ -1025,7 +1025,7 @@ async function ask(question, params={}) {
     return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/correctionfirst',newParams);
 }
 
-async function correct(question, params={}) {
+globalThis.correct= async function(question, params={}) {
     preferedParams= {
         model: "gpt-4-0125-preview",
         messages: [{ role: 'user', content: question }],
@@ -1037,7 +1037,7 @@ async function correct(question, params={}) {
     return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/correction',newParams);
 }
 
-i=async function(prompt){
+globalThis.image=async function(prompt){
     const uuid= uuidv4();
     display_markdown("It may take 1 minute...", {}, {display_id: uuid});
     const response = await openai.images.generate({
@@ -1055,7 +1055,7 @@ i=async function(prompt){
     update_markdown("!["+prompt+"]("+ imageUrl+ ")", {}, {display_id: uuid});
 }
 
-async function mcq(question, params={}) {
+globalThis.mcq= async function (question, params={}) {
     preferedParams= {
         model: "gpt-4-0125-preview",
         messages: [{ role: 'user', content: question }],
