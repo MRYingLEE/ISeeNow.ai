@@ -854,9 +854,9 @@ const userCode=`{default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/o
 {stream} =await import('https://cdn.jsdelivr.net/npm/fetch-event-stream@0.1.5/+esm');`;
 
 
-async function runUserCode(code){
+async function _runUserCode(userCode){
     try {
-        const ret = make_async_from_code(code);
+        const ret = make_async_from_code(userCode);
         const async_function = ret.async_function;
     
         let result_promise = async_function();
@@ -876,7 +876,7 @@ async function runUserCode(code){
     }    
 };
 
-await runUserCode(userCode);
+await _runUserCode(userCode);
 
 const openai_original = new OpenAI.OpenAI({
     baseURL:AIEngine.openai_api_base,
