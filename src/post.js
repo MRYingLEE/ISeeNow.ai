@@ -1,3 +1,6 @@
+import { createChatFunction } from 'chat';
+import { AIEngine } from './AIEngine';
+import OpenAI  from "https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm"
 
 let magic_imports = {
     enabled: true,
@@ -10,65 +13,63 @@ function add_to_global_this_code(key, identifier = key) {
     return `globalThis[\"${key}\"] = ${identifier};`
 }
 
-function replace_code (code, start, end, new_code) {
+function replace_code(code, start, end, new_code) {
     return code.substring(0, start) + new_code + code.substring(end);
 }
 
 // add toplevel variables to global scope
 function add_to_global_scope(ast) {
     let extra_code = [];
-    for(const node of ast.body){
-        if(node.type == "FunctionDeclaration")
-        {
-            const  name = node.id.name;
+    for (const node of ast.body) {
+        if (node.type == "FunctionDeclaration") {
+            const name = node.id.name;
             extra_code.push(`globalThis[\"${name}\"] = ${name};`);
         }
-        else if(node.type == "VariableDeclaration")
-        {
+        else if (node.type == "VariableDeclaration") {
 
             const declarations = node.declarations;
 
             // for all decl in the declarations
-            for(const declaration of declarations){
+            for (const declaration of declarations) {
 
                 //const declaration = declarations[0];
                 const declaration_type = declaration.id.type;
 
-                if(declaration_type == "ObjectPattern"){
+                if (declaration_type == "ObjectPattern") {
 
 
                     // manual loop
-                    for(const prop of declaration.id.properties){
+                    for (const prop of declaration.id.properties) {
                         const key = prop.key.name;
 
                         // in cases like const { default: defaultExport } = await import(url);
-                        if(key == "default"){
+                        if (key == "default") {
                             // get the value
-                            if(!prop.value.type == "Identifier"){
+                            if (!prop.value.type == "Identifier") {
                                 throw new Error("default value is not an identifier");
                             }
                             const value = prop.value.name;
                             extra_code.push(add_to_global_this_code(prop.value.name));
                         }
                         // cases like const { a,b } = { a: 1, b: 2 , c: 3}
-                        else{
+                        else {
                             // extra_code.push(`globalThis[\"${key}\"] = ${key};`);
                             extra_code.push(add_to_global_this_code(key));
                         }
                     }
 
                 }
-                else if(declaration_type == "ArrayPattern"){
+                else if (declaration_type == "ArrayPattern") {
                     // get all the keys
-                    const keys = declaration.id.elements.map((element)=>element.name);
-                    for(const key of keys){
+                    const keys = declaration.id.elements.map((element) => element.name);
+                    for (const key of keys) {
                         extra_code.push(add_to_global_this_code(key));
                     }
                 }
-                else if(declaration_type == "Identifier"){
+                else if (declaration_type == "Identifier") {
                     extra_code.push(add_to_global_this_code(declaration.id.name));
                 }
-                else{
+                else {
                     throw new Error(`unknown VariableDeclaration type ${node.id.type}`);
                 }
             }
@@ -85,13 +86,13 @@ function handle_last_statement(
 ) {
 
     // get the last node
-    const last_node = ast.body[ast.body.length-1];
+    const last_node = ast.body[ast.body.length - 1];
 
 
     // if the last node is an expression statement
     // then we need to add a return statement
     // so that the expression gets returned
-    if(last_node.type == "ExpressionStatement" && last_node.expression.type != "AssignmentExpression"){
+    if (last_node.type == "ExpressionStatement" && last_node.expression.type != "AssignmentExpression") {
 
         const last_node_expr_start = last_node.expression.start;
         const last_node_expr_end = last_node.expression.end;
@@ -102,14 +103,14 @@ function handle_last_statement(
         // if there is a semicolon then we dont need to add a return
 
         let semicolon_found = false;
-        for(let i=last_node_expr_end; i<last_node_rest_end; i++){
-            if(code_user[i] == ";"){
+        for (let i = last_node_expr_end; i < last_node_rest_end; i++) {
+            if (code_user[i] == ";") {
                 semicolon_found = true;
                 break;
             }
         }
 
-        if(!semicolon_found){
+        if (!semicolon_found) {
             //  remove the last node from the code
             const modified_user_code = code_user.substring(0, last_node_expr_start) + code_user.substring(last_node_expr_end);
             const code_of_last_node = code_user.substring(last_node_expr_start, last_node_expr_end);
@@ -135,26 +136,26 @@ function handle_last_statement(
 
 }
 
-function transform_import_source (source) {
+function transform_import_source(source) {
     const no_magic_starts = ['http://', 'https://', 'data:', 'file://', 'blob:'];
     const no_ems_ends = ['.js', '.mjs', '.cjs', '.wasm', "+esm"];
 
-    if(magic_imports.enabled){
+    if (magic_imports.enabled) {
 
-        const base_url = magic_imports.base_url.endsWith("/") ? magic_imports.base_url : magic_imports.base_url+"/";
+        const base_url = magic_imports.base_url.endsWith("/") ? magic_imports.base_url : magic_imports.base_url + "/";
 
 
-        const add_ems = !no_ems_ends.some((end)=>source.endsWith(end));
+        const add_ems = !no_ems_ends.some((end) => source.endsWith(end));
         let ems_extra_end = add_ems ? source.endsWith("/") ? "+esm" : "/+esm" : "";
         // if the source starts with http or https we dont do anything
-        if(no_magic_starts.some((start)=>source.startsWith(start))){
+        if (no_magic_starts.some((start) => source.startsWith(start))) {
             return source;
         }
-        else{
-            if(["npm/","gh/"].some((start)=>source.startsWith(start)) || !magic_imports.enable_auto_npm){
+        else {
+            if (["npm/", "gh/"].some((start) => source.startsWith(start)) || !magic_imports.enable_auto_npm) {
                 return `${base_url}${source}${ems_extra_end}`;
             }
-            else{
+            else {
                 return `${base_url}npm/${source}${ems_extra_end}`;
             }
         }
@@ -162,26 +163,25 @@ function transform_import_source (source) {
     return source;
 }
 
-function rewrite_import_statements(code, ast)
-{
+function rewrite_import_statements(code, ast) {
     let modified_user_code = code;
     let code_add_to_global_scope = "";
     // handle import statements (in reverse order)
     // so that the line numbers stay correct
-    for(let i=ast.body.length-1; i>=0; i--){
+    for (let i = ast.body.length - 1; i >= 0; i--) {
         const node = ast.body[i];
-        if(node.type == "ImportDeclaration"){
+        if (node.type == "ImportDeclaration") {
 
             const import_source = transform_import_source(node.source.value);
 
-            if(node.specifiers.length == 0){
-                if(node.source.type != "Literal"){
+            if (node.specifiers.length == 0) {
+                if (node.source.type != "Literal") {
                     throw Error("import source is not a literal");
                 }
                 modified_user_code = replace_code(modified_user_code,
                     node.start, node.end, `await import("${import_source}");\n`);
             }
-            else{
+            else {
 
                 let has_default_import = false;
                 let default_import_name = "";
@@ -193,56 +193,56 @@ function rewrite_import_statements(code, ast)
                 let local_names = [];
 
                 // get imported and local names
-                for(const specifier of node.specifiers){
-                    if(specifier.type == "ImportSpecifier"){
-                        if(specifier.imported.name == "default"){
+                for (const specifier of node.specifiers) {
+                    if (specifier.type == "ImportSpecifier") {
+                        if (specifier.imported.name == "default") {
                             has_default_import = true;
                             default_import_name = specifier.local.name;
                         }
-                        else{
+                        else {
                             imported_names.push(specifier.imported.name);
                             local_names.push(specifier.local.name);
                         }
                     }
-                    else if(specifier.type == "ImportDefaultSpecifier"){
+                    else if (specifier.type == "ImportDefaultSpecifier") {
                         has_default_import = true;
                         default_import_name = specifier.local.name;
                     }
-                    else if(specifier.type == "ImportNamespaceSpecifier"){
+                    else if (specifier.type == "ImportNamespaceSpecifier") {
                         has_namespace_import = true;
                         namespace_import_name = specifier.local.name;
 
                     }
-                    else{
+                    else {
                         throw Error(`unknown specifier type ${specifier.type}`);
                     }
                 }
 
                 let new_code_of_node = "";
-                if(has_default_import){
+                if (has_default_import) {
                     new_code_of_node += `const { default: ${default_import_name} } = await import("${import_source}");\n`;
                     code_add_to_global_scope += add_to_global_this_code(default_import_name);
                 }
 
-                if(has_namespace_import){
+                if (has_namespace_import) {
                     new_code_of_node += `const ${namespace_import_name} = await import("${import_source}");\n`;
                     code_add_to_global_scope += add_to_global_this_code(namespace_import_name);
                 }
 
 
-                if(imported_names.length > 0){
+                if (imported_names.length > 0) {
                     new_code_of_node += `const { `;
-                    for(let i=0; i<imported_names.length; i++){
+                    for (let i = 0; i < imported_names.length; i++) {
                         new_code_of_node += imported_names[i];
                         code_add_to_global_scope += add_to_global_this_code(local_names[i], imported_names[i]);
-                        if(i<imported_names.length-1){
+                        if (i < imported_names.length - 1) {
                             new_code_of_node += ", ";
                         }
                     }
                     new_code_of_node += `} = await import("${import_source}");\n`;
                 }
 
-                modified_user_code =replace_code(modified_user_code,    node.start, node.end, new_code_of_node);
+                modified_user_code = replace_code(modified_user_code, node.start, node.end, new_code_of_node);
 
             }
 
@@ -258,22 +258,22 @@ function rewrite_import_statements(code, ast)
 
 function make_async_from_code(code) {
 
-    if(code.length == 0){
+    if (code.length == 0) {
         return {
-            async_function: async function(){},
+            async_function: async function () { },
             with_return: false
         };
     }
 
-    code=anytext2js(code);
+    code = anytext2js(code);
 
-    if(code.length == 0){
+    if (code.length == 0) {
         return {
-            async_function: async function(){},
+            async_function: async function () { },
             with_return: false
         };
     }
-    
+
     const ast = globalThis["meriyah"].parseScript(code, {
         ranges: true,
         module: true,
@@ -284,7 +284,7 @@ function make_async_from_code(code) {
     let code_add_to_global_scope = add_to_global_scope(ast);
 
     // handle last statement / add return if needed
-    let {with_return, modified_user_code, extra_return_code} = handle_last_statement(
+    let { with_return, modified_user_code, extra_return_code } = handle_last_statement(
         code,
         ast
     );
@@ -321,13 +321,13 @@ function _configure() {
 
 
 
-    const url="https://cdn.jsdelivr.net/npm/meriyah@4.3.9/dist/meriyah.umd.min.js"
+    const url = "https://cdn.jsdelivr.net/npm/meriyah@4.3.9/dist/meriyah.umd.min.js"
     importScripts(url);
 
 
 
     globalThis.ijs
-    globalThis.pprint = function(...args){
+    globalThis.pprint = function (...args) {
         // stringify all with 2 spaces
         // and join with space
         // and add newline at the end
@@ -344,12 +344,7 @@ function _configure() {
     // alias
     globalThis.pp = globalThis.pprint;
 
-    globalThis.anytext2js = function(code){
-        return code;
-    }
-    globalThis["anytext2js"]=globalThis.anytext2js;
-
-    console.log = function (... args) {
+    console.log = function (...args) {
         let msg = ""
         for (let i = 0; i < args.length; i++) {
             msg += `${args[i]}`;
@@ -359,7 +354,7 @@ function _configure() {
         }
         Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}\n`);
     }
-    console.error = function (... args) {
+    console.error = function (...args) {
         let msg = ""
         for (let i = 0; i < args.length; i++) {
             msg += `${args[i]}`;
@@ -393,12 +388,12 @@ Module.get_interpreter = function () {
 async function _call_user_code(context, code) {
 
     // call _xrequest_context.delete() if it exists
-    if(Module._xrequest_context && Module._xrequest_context.delete){
+    if (Module._xrequest_context && Module._xrequest_context.delete) {
         Module._xrequest_context.delete();
     }
     Module._xrequest_context = context;
 
-    try{
+    try {
 
         const ret = make_async_from_code(code);
         const async_function = ret.async_function;
@@ -407,15 +402,15 @@ async function _call_user_code(context, code) {
 
         let data = {};
 
-        if(ret.with_return){
+        if (ret.with_return) {
             let result_holder = await result_promise;
             let result = result_holder[0];
             data = Module["ijs"]["get_mime_bundle"](result);
         }
-        else{
+        else {
             await result_promise;
         }
-        
+
         return {
             has_error: false,
             with_result: ret.with_return,
@@ -423,21 +418,21 @@ async function _call_user_code(context, code) {
             metadata: {},
         };
     }
-    catch(err){
+    catch (err) {
 
         // if the error is an integer,  then
         // its a c++ exception ptr
         // so we need to get the error message
 
-        if(typeof err === "number"){
+        if (typeof err === "number") {
             let msg = Module["get_exception_message"](err);
 
             // if promise
-            if(msg instanceof Promise){
+            if (msg instanceof Promise) {
                 msg = await msg;
             }
 
-            return{
+            return {
                 error_type: "C++ Exception",
                 error_message: `${msg}`,
                 error_stack: "",
@@ -450,8 +445,8 @@ async function _call_user_code(context, code) {
         let err_stack_str = `${err.stack || ""}`;
         let err_stack_lines = err_stack_str.split("\n");
         let used_lines = [];
-        for(const line of err_stack_lines){
-            if(line.includes("make_async_from_code ")){
+        for (const line of err_stack_lines) {
+            if (line.includes("make_async_from_code ")) {
                 break;
             }
             used_lines.push(line);
@@ -470,16 +465,16 @@ async function _call_user_code(context, code) {
 }
 
 
-function complete_line(code_line){
+function complete_line(code_line) {
 
     // remove unwanted left part:
     // ie if code is " if(postM)" then remove " if("
     // ie if code is " postM" then remove " "
     const stop_chars = " {}()=+-*/%&|^~<>,:;!?@#";
     let code_begin = 0;
-    for (let i = code_line.length-1; i >= 0; i--) {
-        if(stop_chars.includes(code_line[i])){
-            code_begin = i+1;
+    for (let i = code_line.length - 1; i >= 0; i--) {
+        if (stop_chars.includes(code_line[i])) {
+            code_begin = i + 1;
             break;
         }
     }
@@ -492,8 +487,8 @@ function complete_line(code_line){
 
     let split_pos = pseudo_expression.length;
     let found = false;
-    for (let i = split_pos-1; i >= 0; i--) {
-        if(exp_stop_chars.includes(pseudo_expression[i])){
+    for (let i = split_pos - 1; i >= 0; i--) {
+        if (exp_stop_chars.includes(pseudo_expression[i])) {
             split_pos = i;
             found = true;
             break;
@@ -504,22 +499,22 @@ function complete_line(code_line){
     let root_object_str = "";
     let to_match = pseudo_expression;
     let curser_start = code_begin;
-    if(found){
+    if (found) {
         root_object_str = pseudo_expression.substring(0, split_pos);
-        to_match = pseudo_expression.substring(split_pos+1);
-        curser_start += split_pos+1;
+        to_match = pseudo_expression.substring(split_pos + 1);
+        curser_start += split_pos + 1;
     }
 
     // find root object
     let root_object = globalThis;
-    if(root_object_str != ""){
-        try{
+    if (root_object_str != "") {
+        try {
             root_object = eval(root_object_str);
         }
-        catch(err){
+        catch (err) {
             return {
-                matches : [],
-                cursor_start : curser_start,
+                matches: [],
+                cursor_start: curser_start,
                 status: "error"
             };
         }
@@ -530,17 +525,17 @@ function complete_line(code_line){
     // loop over all variables in  global scope
     for (let key in root_object) {
         // check if variable name starts with code
-        if (key.startsWith( to_match)) {
+        if (key.startsWith(to_match)) {
             matches.push(key);
         }
     }
     return {
-        matches : matches,
-        cursor_start : curser_start
+        matches: matches,
+        cursor_start: curser_start
     };
 }
 
-function _complete_request(code, curser_pos){
+function _complete_request(code, curser_pos) {
 
 
 
@@ -554,21 +549,21 @@ function _complete_request(code, curser_pos){
 
     // loop over lines
     for (let i = 0; i < lines.length; i++) {
-       if( curser_pos>=line_begin && curser_pos<=line_begin+lines[i].length){
-           line_index = i;
-           curser_pos_in_line = curser_pos - line_begin;
-           break;
+        if (curser_pos >= line_begin && curser_pos <= line_begin + lines[i].length) {
+            line_index = i;
+            curser_pos_in_line = curser_pos - line_begin;
+            break;
         }
-        line_begin += lines[i].length+1; // +1 for the \n
+        line_begin += lines[i].length + 1; // +1 for the \n
     }
     let code_line = lines[line_index];
 
     // only match if cursor is at the end of the code line
-    if(curser_pos_in_line != code_line.length){
+    if (curser_pos_in_line != code_line.length) {
         return {
-            matches : [],
-            cursor_start : curser_pos,
-            cursor_end : curser_pos,
+            matches: [],
+            cursor_start: curser_pos,
+            cursor_end: curser_pos,
         };
     }
 
@@ -577,9 +572,9 @@ function _complete_request(code, curser_pos){
     let in_line_cursor_start = line_res.cursor_start;
 
     return {
-        matches : matches,
-        cursor_start : line_begin + in_line_cursor_start,
-        cursor_end : curser_pos,
+        matches: matches,
+        cursor_start: line_begin + in_line_cursor_start,
+        cursor_end: curser_pos,
         status: line_res.status || "ok"
     };
 
@@ -587,11 +582,11 @@ function _complete_request(code, curser_pos){
 
 let ijs = {
     magic_imports: magic_imports,
-    display : {
-        display: function (data, metadata={}, transient={}) {
+    display: {
+        display: function (data, metadata = {}, transient = {}) {
             Module.get_interpreter().display_data(Module.get_request_context(), data, metadata, transient);
         },
-        update_display_data: function (data, metadata={}, transient={}) {
+        update_display_data: function (data, metadata = {}, transient = {}) {
             Module.get_interpreter().update_display_data(Module.get_request_context(), data, metadata, transient);
         },
         mime_type: function (mime_type, data) {
@@ -601,10 +596,10 @@ let ijs = {
             this.display({ "text/html": html });
         },
         text: function (text) {
-            try{
+            try {
                 this.display({ "text/plain": `${text}` });
             }
-            catch(err){
+            catch (err) {
                 Module["_publish_stderr_stream"](`display error: ${err}\n`);
             }
         },
@@ -619,61 +614,61 @@ let ijs = {
         },
 
         best_guess: function (data) {
-            try{
-                if(data instanceof String){
+            try {
+                if (data instanceof String) {
                     this.text(data);
                 }
-                else if(data instanceof Number){
+                else if (data instanceof Number) {
                     this.text(data);
                 }
-                else if(data instanceof Boolean){
+                else if (data instanceof Boolean) {
                     this.text(data);
                 }
-                else if(data instanceof Array){
-                    try{
+                else if (data instanceof Array) {
+                    try {
                         this.json(data);
                     }
-                    catch(err){
+                    catch (err) {
                         this.text(data);
                     }
                 }
-                else if(data instanceof Object){
+                else if (data instanceof Object) {
 
-                    let fixed_data = { ... data };
+                    let fixed_data = { ...data };
 
 
                     // if object has "data" field try to display it via the "display" method
-                    if(fixed_data.hasOwnProperty("data")){
+                    if (fixed_data.hasOwnProperty("data")) {
 
-                        try{
+                        try {
                             this.display(fixed_data,
                                 fixed_data.hasOwnProperty("metadata") ? fixed_data.metadata : {},
                                 fixed_data.hasOwnProperty("transient") ? fixed_data.transient : {}
                             );
                             return;
                         }
-                        catch(err){
+                        catch (err) {
                             // just fall through
                         }
                     }
 
-                    try{
+                    try {
                         this.json(fixed_data);
                     }
-                    catch(err){
+                    catch (err) {
                         this.text(fixed_data);
                     }
                 }
-                else{
-                    try{
+                else {
+                    try {
                         this.text(data);
                     }
-                    catch(err){
+                    catch (err) {
                         this.text(data);
                     }
                 }
             }
-            catch(err){
+            catch (err) {
                 Module.interpreter.publish_stream(Module.get_request_context(), "stderr", `display error: ${err}\n`);
             }
         }
@@ -681,28 +676,28 @@ let ijs = {
 
     },
     get_mime_bundle: function (to_display) {
-        if(to_display instanceof String){
+        if (to_display instanceof String) {
             return { "text/plain": `${to_display}` };
         }
-        else if(to_display instanceof Number){
+        else if (to_display instanceof Number) {
             return { "text/plain": `${to_display}` };
         }
-        else if(to_display instanceof Boolean){
+        else if (to_display instanceof Boolean) {
             return { "text/plain": `${to_display}` };
         }
-        else if(to_display instanceof Array){
+        else if (to_display instanceof Array) {
             return { "application/json": to_display };
         }
-        else if(to_display instanceof Object){
+        else if (to_display instanceof Object) {
             return { "application/json": to_display };
         }
-        else{
+        else {
             return { "text/plain": to_display };
         }
     }
 }
 
-async function async_init( kernel_root_url, pkg_root_url, verbose){
+async function async_init(kernel_root_url, pkg_root_url, verbose) {
     Module._com_manager = new Module.CommManager();
 }
 
@@ -718,7 +713,231 @@ Module.FS = FS;
 Module.ijs = ijs;
 
 
-function get_comm_manager(){
+function get_comm_manager() {
     return Module._com_manager;
 }
 Module.get_comm_manager = get_comm_manager;
+
+
+//console.stream, a console,log without line break
+console.stream = function (...args) {
+    let msg = ""
+    for (let i = 0; i < args.length; i++) {
+        msg += `${args[i]}`;
+        if (i < args.length - 1) {
+            msg += " ";
+        }
+    }
+    Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}`);
+}
+
+console.debug = function (...args) {
+    if (AIEngine.debugMode)
+        console.log('DEBUG-' + args);
+}
+
+display_data = function (data1, metadata = {}, transient = {}) { //TODO: to upgrade to Xeus 4
+    ijs.display.display(data1, metadata, transient);
+}
+
+update_data = function (data1, metadata = {}, transient = {}) { //TODO: to upgrade to Xeus 4
+    ijs.display.update_display_data(data1, metadata, transient);
+}
+
+display_markdown = function (markdown1, metadata = {}, transient = {}) {
+    display_data({ "text/markdown": markdown1 }, metadata, transient);
+}
+
+update_markdown = function (markdown1, metadata = {}, transient = {}) {
+    update_data({ "text/markdown": markdown1 }, metadata, transient);
+}
+
+function extractMessagesAndUsers(text, users) {
+    // Create a regular expression string contains all possible users
+    let userRegexString = "@(" + users.join("|") + ")(?=[^a-zA-Z0-9.])";
+    let userRegex = new RegExp(userRegexString, "g")
+
+    // Find users mentioned in the text
+    let mentionedUsers = text.match(userRegex) || [];
+
+    // Remove the users from text
+    let finalMessage = text.replace(userRegex, "").trim();
+
+    //TODO: a bug for "@ask"!!! This is a temp paching
+    if ((mentionedUsers.trim().length === 0) && (finalMessage.startsWith("@")){
+        mentionedUsers = finalMessage;
+        finalMessage = '';
+    }
+    return [finalMessage, mentionedUsers];
+}
+
+let getGlobalStringFunctions = () => {
+    let funcList = [];
+    for (let key in globalThis) {
+        try {
+            // Check if the global property is a function
+            if (typeof globalThis[key] === 'function') {
+                // Get parameter list using toString and a regex
+                let params = globalThis[key].toString().match(/\(([^)]+)\)/)[1].split(', ');
+                // if the first parameter is string and others are optional (or no parameter)
+                // if(params[0] === 'string' && params.slice(1).every(param => param.includes('='))){
+                if (params.slice(1).every(param => param.includes('='))) {
+                    funcList.push(key);
+                }
+            }
+        } catch (err) { }
+    }
+    return funcList;
+};
+
+// The function anytext2js takes `code` as an input and modifies it.
+globalThis.anytext2js = function (code) {
+    // Retrieve the list of global string functions.
+    let funcList = getGlobalStringFunctions();
+
+    // Extract messages and users from code and functions.
+    let [message, users] = extractMessagesAndUsers(code, funcList);
+    console.debug("users", users);
+    console.debug("message", message);
+    // If there is only one user.
+    if (users.length == 1) {
+        // Retrieve the respective function from global object.
+        let func = globalThis[users[0].slice(1)];
+
+        if (!func) return code;
+
+        // Check if the function is async.
+        const isAsync = func.constructor.name === "AsyncFunction";
+
+        // Get the number of parameters.
+        const paramsCount = func.length;
+        if (message === undefined) {
+            let newCode = users[0].slice(1) + "('');";
+            if (isAsync) {
+                newCode = 'await ' + newCode;
+            };
+
+            console.debug(newCode);
+            return newCode;
+        } else {
+
+            const message_object = {
+                value: JSON.stringify(message)
+            };
+            let escapedMessage = JSON.stringify(message_object);
+            let newCode = users[0].slice(1) + "(JSON.parse(" + escapedMessage + "['value']));";
+            // If the function is async.
+            if (isAsync) {
+                newCode = 'await ' + newCode;
+            };
+
+            console.debug(newCode);
+            return newCode;
+        }
+    }
+    // If there are multiple users, return the original code.
+    return code;
+}
+
+globalThis["anytext2js"] = globalThis.anytext2js;
+
+const openai_original = new OpenAI.OpenAI({
+    baseURL:AIEngine.openai_api_base,
+    apiKey: AIEngine.openai_api_key,
+});
+
+const openai = new OpenAI.OpenAI({
+    baseURL:AIEngine.openai_api_base_decorated,
+    apiKey: AIEngine.openai_api_key,
+});
+
+import {stream } from 'fetch-event-stream';
+// This async function opens a streaming connection to OpenAI and displays the progress
+async function chatCompletion(fetchUrl, params) {     
+    // Generate a unique id for the display
+    const session_id= uuidv4();
+    
+    // NOTE: throws `Response` if not 2xx status
+    // let events = await stream('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/openai/v1/chat/completions', {
+    let events = await stream(fetchUrl, {    
+      method: 'POST',
+      headers: {
+        'Authorization': "Bearer "+ AIEngine.openai_api_key,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(params),
+    });
+
+    console.debug(JSON.stringify(params));
+
+    const decode_sse_str=function (sse_data_str, session_id){
+    Module.get_interpreter().decode_sse_str(sse_data_str, session_id, Module.get_request_context());
+    }
+
+    const process = async function (events) {
+      for await (let event of events) {
+        if (event.data) {
+          const sse_data_str=event.data;
+            console.debug(sse_data_str);
+            decode_sse_str(sse_data_str, session_id); 
+        }
+      }};
+    
+    await process(events);
+}
+
+async function ask(question, params={}) {
+    preferedParams= {
+        model: "gpt-4-0125-preview",
+        messages: [{ role: 'user', content: question }],
+        stream: true,
+    };
+    
+    let newParams = {...preferedParams, ...params};
+
+    return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/correctionfirst',newParams);
+}
+
+async function correct(question, params={}) {
+    preferedParams= {
+        model: "gpt-4-0125-preview",
+        messages: [{ role: 'user', content: question }],
+        stream: true
+    };
+    
+    let newParams = {...preferedParams, ...params};
+
+    return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/correction',newParams);
+}
+
+i=async function(prompt){
+    const uuid= uuidv4();
+    display_markdown("It may take 1 minute...", {}, {display_id: uuid});
+    const response = await openai.images.generate({
+      prompt: prompt,
+      model: 'dall-e-3',
+      n: 1,
+      quality: 'standard',
+      response_format: 'url',
+      size: '1024x1024',
+      style: 'vivid',
+    });
+
+    const imageUrl = response.data[0].url;
+
+    update_markdown("!["+prompt+"]("+ imageUrl+ ")", {}, {display_id: uuid});
+}
+
+async function mcq(question, params={}) {
+    preferedParams= {
+        model: "gpt-4-0125-preview",
+        messages: [{ role: 'user', content: question }],
+        stream: true
+    };
+    
+    let newParams = {...preferedParams, ...params};
+
+    return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/mcq',newParams);
+}
+
+const [chat, chathistory] = await createChatFunction();

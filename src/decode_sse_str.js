@@ -1,8 +1,8 @@
-// The javascript version of decode_sse_str!
+// // The javascript version of decode_sse_str!
 
 // let snapshots = {};
 
-// const decode_sse_str= function(sse_data_str){
+// const decode_sse_str_js= function(sse_data_str, uuid){
 //       const dataObj = JSON.parse(sse_data_str);
 //       const latestData = dataObj.d;
 //       const display_id = uuid+ dataObj.i;
@@ -43,14 +43,3 @@
 //       }
 // }
 
-// const process = async function (events) {
-//   for await (let event of events) {
-//     if (event.data) {
-//       const sse_data_str=event.data;
-//         // console.log(sse_data_str);
-//       // decode_sse_str(sse_data_str);  
-//         decode_sse_str_cpp(sse_data_str, global_uuid); 
-//     }
-//   }};
-
-// await process(events);
