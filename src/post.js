@@ -772,7 +772,7 @@ function extractMessagesAndUsers(text, users) {
     let finalMessage = text.replace(userRegex, "").trim();
 
     //TODO: a bug for "@ask"!!! This is a temp paching
-    if ((mentionedUsers.trim().length === 0) && (finalMessage.startsWith("@")){
+    if ((mentionedUsers.trim().length === 0) && (finalMessage.startsWith("@"))){
         mentionedUsers = finalMessage;
         finalMessage = '';
     }
@@ -952,7 +952,7 @@ async function mcq(question, params={}) {
 }
 
 
-import { createChatFunction } from 'chat';
+const { createChatFunction } =await import('chat');
 
 
 const [chat, chathistory] = await createChatFunction();
