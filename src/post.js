@@ -888,11 +888,11 @@ let stream;
 
 //------------------------------------------
 class e extends TransformStream {
-    #e = "";
+    ee = "";
     constructor(e = { allowCR: !1 }) {
       super({
         transform: (t, n) => {
-          for (t = this.#e + t; ; ) {
+          for (t = this.ee + t; ; ) {
             const r = t.indexOf("\n"),
               i = e.allowCR ? t.indexOf("\r") : -1;
             if (-1 !== i && i !== t.length - 1 && (-1 === r || r - 1 > i)) {
@@ -903,12 +903,12 @@ class e extends TransformStream {
             const u = "\r" === t[r - 1] ? r - 1 : r;
             n.enqueue(t.slice(0, u)), (t = t.slice(r + 1));
           }
-          this.#e = t;
+          this.ee = t;
         },
         flush: (t) => {
-          if ("" === this.#e) return;
+          if ("" === this.ee) return;
           const n =
-            e.allowCR && this.#e.endsWith("\r") ? this.#e.slice(0, -1) : this.#e;
+            e.allowCR && this.ee.endsWith("\r") ? this.ee.slice(0, -1) : this.ee;
           t.enqueue(n);
         },
       });
@@ -959,7 +959,7 @@ class e extends TransformStream {
     return events(u, i.signal);
   }
 //-------------------------------------------------------
-  
+
 // This async function opens a streaming connection to OpenAI and displays the progress
 async function chatCompletion(fetchUrl, params) {     
     // Generate a unique id for the display
