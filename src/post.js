@@ -888,8 +888,8 @@ let stream;
 
 //------------------------------------------
 class e extends TransformStream {
-    ee = "";
-    constructor(e = { allowCR: !1 }) {
+    // ee = "";
+    constructor(e = { allowCR: !1 }) {        
       super({
         transform: (t, n) => {
           for (t = this.ee + t; ; ) {
@@ -912,6 +912,7 @@ class e extends TransformStream {
           t.enqueue(n);
         },
       });
+      this.ee='';
     }
   }
   function t(e) {
