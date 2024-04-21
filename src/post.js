@@ -850,11 +850,9 @@ globalThis["anytext2js"] = globalThis.anytext2js;
 let OpenAI;
 let stream;
 
-const userCode=`{default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
-{stream} =await import('https://cdn.jsdelivr.net/npm/fetch-event-stream@0.1.5/+esm');`;
+const userCode=`{default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');{stream} =await import('https://cdn.jsdelivr.net/npm/fetch-event-stream@0.1.5/+esm');`;
 
-
-async function _runUserCode(userCode){
+// async function _runUserCode(userCode){
     try {
         const ret = make_async_from_code(userCode);
         const async_function = ret.async_function;
@@ -874,9 +872,9 @@ async function _runUserCode(userCode){
     } catch (err){
         console.log(`${err}`);
     }    
-};
+// };
 
-await _runUserCode(userCode);
+// await _runUserCode(userCode);
 
 const openai_original = new OpenAI.OpenAI({
     baseURL:AIEngine.openai_api_base,
