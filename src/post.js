@@ -874,20 +874,8 @@ async function runUserCode(code){
     }    
 }
 
-const userCode=`
-{default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
-{stream} =await import('https://cdn.jsdelivr.net/npm/fetch-event-stream@0.1.5/+esm');
-
-import { ChatOpenAI } from "@langchain/openai";
-import { AgentExecutor } from "langchain/agents";
-import { createOpenAIToolsAgent } from "langchain/agents";
-import { ChatMessageHistory } from "langchain/stores/message/in_memory";
-import { RunnableWithMessageHistory } from "@langchain/core/runnables";
-import { HumanMessage, AIMessage } from "@langchain/core/messages";
-import { TavilySearchResults } from "@langchain/community/tools/tavily_search";
-import { pull } from "langchain/hub";
-import {AIEngine} from "./AIEngine.js"
-`;
+const userCode=`{default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
+{stream} =await import('https://cdn.jsdelivr.net/npm/fetch-event-stream@0.1.5/+esm');`;
 
 await runUserCode(userCode);
 
