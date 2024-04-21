@@ -86,9 +86,11 @@ jobs:
       # uglify js files
       ################################################################
       - name: uglify js files
-        npm install uglify-js -g
-        # find ./dist/extensions/@jupyterlite/ai-kernel -name "*.js" -exec uglifyjs {} -o {} \;
-        # find ./dist/extensions/jupyterlite-prompts -name "*.js" -exec uglifyjs {} -o {} \;
+        shell: bash -l {0}
+        run: |
+          npm install uglify-js -g
+          # find ./dist/extensions/@jupyterlite/ai-kernel -name "*.js" -exec uglifyjs {} -o {} \;
+          # find ./dist/extensions/jupyterlite-prompts -name "*.js" -exec uglifyjs {} -o {} \;
 
 
       ################################################################
