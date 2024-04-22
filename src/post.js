@@ -1018,11 +1018,11 @@ globalThis.image=async function(prompt){
     update_markdown("!["+prompt+"]("+ imageUrl+ ")", {}, {display_id: uuid});
 };
 
-let OpenAI;
+// let OpenAI;
 
 // let stream;
 
-// const {default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
+await importScripts('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
 
 // // async function _runUserCode(userCode){
 //     try {
@@ -1048,12 +1048,12 @@ let OpenAI;
 
 // await _runUserCode(userCode);
 
-const openai_original = new OpenAI.OpenAI({
+const openai_original = new globalThis["OpenAI"].OpenAI({
     baseURL:AIEngine.openai_api_base,
     apiKey: AIEngine.openai_api_key,
 });
 
-const openai = new OpenAI.OpenAI({
+const openai = new globalThis["OpenAI"].OpenAI({
     baseURL:AIEngine.openai_api_base_decorated,
     apiKey: AIEngine.openai_api_key,
 });
