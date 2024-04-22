@@ -1022,7 +1022,7 @@ globalThis.image=async function(prompt){
 
 // let stream;
 
-await importScripts('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
+importScripts('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
 
 // // async function _runUserCode(userCode){
 //     try {
