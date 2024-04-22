@@ -47,7 +47,8 @@ namespace xeus_javascript
 
         inline std::string name()const
         {
-            return "xjavascript";
+            //return "xjavascript";
+            return "AI";
         }
 
         std::unordered_map<std::string, nlohmann::json> snapshots;

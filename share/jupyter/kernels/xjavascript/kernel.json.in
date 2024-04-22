@@ -1,11 +1,11 @@
 {
-  "display_name": "JavaScript (xjavascript)",
+  "display_name": "AI",
   "argv": [
       "@XEUS_JAVASCRIPT_KERNELSPEC_PATH@xjavascript",
       "-f",
       "{connection_file}"
   ],
-  "language": "javascript",
+  "language": "markdown",
   "metadata": {"debugger": false
   }
 }
