@@ -88,6 +88,7 @@ jobs:
       - name: uglify js files
         shell: bash -l {0}
         run: |
+          find . -name "*.js.map" -type f -exec rm {} \;
           npm install uglify-js -g
           # find ./dist/extensions/@jupyterlite/ai-kernel -name "*.js" -exec uglifyjs {} -o {} \;
           # find ./dist/extensions/jupyterlite-prompts -name "*.js" -exec uglifyjs {} -o {} \;
