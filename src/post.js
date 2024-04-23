@@ -719,16 +719,16 @@ Module.get_comm_manager = get_comm_manager;
 
 function _config_user() {
     //console.stream, a console,log without line break
-    console.stream = function (...args) {
-        let msg = ""
-        for (let i = 0; i < args.length; i++) {
-            msg += `${args[i]}`;
-            if (i < args.length - 1) {
-                msg += " ";
-            }
-        }
-        Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}`);
-    }
+    // console.stream = function (...args) {
+    //     let msg = ""
+    //     for (let i = 0; i < args.length; i++) {
+    //         msg += `${args[i]}`;
+    //         if (i < args.length - 1) {
+    //             msg += " ";
+    //         }
+    //     }
+    //     Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}`);
+    // }
 
     console.debug = function (...args) {
         if (AIEngine.debugMode)
