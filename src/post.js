@@ -935,11 +935,11 @@ function _config_user() {
     //-----------------------------------------------------------------------------------------
 
     importScripts("https://cdn.jsdelivr.net/npm/uuid@9.0.1/dist/index.min.js");
-
+    let uuidv4=globalThis["uuid"].v4;
     // This async function opens a streaming connection to OpenAI and displays the progress
     globalThis.chatCompletion = async function (fetchUrl, params) {
         // Generate a unique id for the display
-        const session_id = globalThis["uuid"].v4();
+        const session_id = uuidv4();
 
         // NOTE: throws `Response` if not 2xx status
         // let events = await stream('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/openai/v1/chat/completions', {
