@@ -1,6 +1,6 @@
 
 //import { AIEngine } from './AIEngine';
-var AIEngine = {
+globalThis.AIEngine = {
     debugMode: false,
     openai_api_base_decorated: 'https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2',
     openai_api_base: 'https://delta.helloway.workers.dev/v1',
@@ -1066,7 +1066,7 @@ function _config_user() {
             .then(response => response.json())
             .then(data => {
                 // Handle the response data
-                // ijs.display.json(data);
+                ijs.display.json(data);
                 const imageUrl = data.data[0].url;
 
                 update_markdown("![" + prompt + "](" + imageUrl + ")", {}, { display_id: uuid });
