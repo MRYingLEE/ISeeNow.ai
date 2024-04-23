@@ -1076,8 +1076,116 @@ function _config_user() {
     }
 
 
+<<<<<<< HEAD
     // const { createChatFunction } =await import('chat');
 
 
     // const [chat, chathistory] = await createChatFunction();
 }
+=======
+globalThis.ask=async function (question, params={}) {
+    preferedParams= {
+        model: "gpt-4-0125-preview",
+        messages: [{ role: 'user', content: question }],
+        stream: true,
+    };
+    
+    let newParams = {...preferedParams, ...params};
+
+    return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/correctionfirst',newParams);
+}
+
+globalThis.correct= async function(question, params={}) {
+    preferedParams= {
+        model: "gpt-4-0125-preview",
+        messages: [{ role: 'user', content: question }],
+        stream: true
+    };
+    
+    let newParams = {...preferedParams, ...params};
+
+    return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/correction',newParams);
+}
+
+globalThis.image=async function(prompt){
+    const uuid= uuidv4();
+    display_markdown("It may take 1 minute...", {}, {display_id: uuid});
+    const response = await openai.images.generate({
+      prompt: prompt,
+      model: 'dall-e-3',
+      n: 1,
+      quality: 'standard',
+      response_format: 'url',
+      size: '1024x1024',
+      style: 'vivid',
+    });
+
+    const imageUrl = response.data[0].url;
+
+    update_markdown("!["+prompt+"]("+ imageUrl+ ")", {}, {display_id: uuid});
+};
+
+// let OpenAI;
+
+// let stream;
+
+importScripts('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
+
+// // async function _runUserCode(userCode){
+//     try {
+//         const ret = make_async_from_code(userCode);
+//         const async_function = ret.async_function;
+    
+//         let result_promise = async_function();
+    
+//         let data = {};
+    
+//         if (ret.with_return) {
+//             let result_holder = await result_promise;
+//             let result = result_holder[0];
+//             data = Module["ijs"]["get_mime_bundle"](result);
+//         }
+//         else {
+//             await result_promise;
+//         }
+//     } catch (err){
+//         console.log(`${err}`);
+//     }    
+// };
+
+// await _runUserCode(userCode);
+
+const openai_original = new globalThis["OpenAI"].OpenAI({
+    baseURL:AIEngine.openai_api_base,
+    apiKey: AIEngine.openai_api_key,
+});
+
+const openai = new globalThis["OpenAI"].OpenAI({
+    baseURL:AIEngine.openai_api_base_decorated,
+    apiKey: AIEngine.openai_api_key,
+});
+
+//Multiple Choice Question Generator https://flowgpt.com/p/multiple-choice-quiz-generator
+
+// Given the corpus of text, generate {{n}} multiple choice questions based on the contents of the text. The goal of the these questions is to quiz the audience after who have read the text. Make sure to randomize the order of the answers for each question and evenly distribute the correct answer across the options. Each question should be different and not repeated. Format the questions in JSON as follows, make sure to use double quotes:\n {{ "questions": [ {{ "question": "Who did X?", "options": [ "A) Answer 1", "B) Answer 2", "C) Answer 3", "D) Answer 4" ], "correct_answer": "C) Answer 3", "explanation": "Explanation of the correct answer" }}, // More questions... ] }}
+
+// The text delimited in triple backticks: {{text}}
+
+globalThis.mcq= async function (question, params={}) {
+    preferedParams= {
+        model: "gpt-4-0125-preview",
+        messages: [{ role: 'user', content: question }],
+        stream: true
+    };
+    
+    let newParams = {...preferedParams, ...params};
+
+    return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/mcq',newParams);
+}
+
+
+// const { createChatFunction } =await import('chat');
+
+
+// const [chat, chathistory] = await createChatFunction();
+>>>>>>> c12c746f7b4fddc91ab4bf294cb0ad175ed19284
