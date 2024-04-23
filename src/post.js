@@ -1,12 +1,12 @@
 
 //import { AIEngine } from './AIEngine';
-let AIEngine = {
+var AIEngine = {
     debugMode: false,
     openai_api_base_decorated: 'https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2',
     openai_api_base: 'https://delta.helloway.workers.dev/v1',
     model: 'gpt-4-turbo',
     openai_api_key: 'test-01-user-Hong-Kong-Traditional-Chinese-20240901', // fake for testing
-    Tavily_api_key: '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'// fake for testing
+    Tavily_api_key: ''// fake for testing
 }
 
 
@@ -943,7 +943,7 @@ function _config_user() {
         const session_id = crypto.randomUUID();
 
         // NOTE: throws `Response` if not 2xx status
-        // let events = await stream('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/openai/v1/chat/completions', {
+
         let events = await stream(fetchUrl, {
             method: 'POST',
             headers: {
@@ -981,7 +981,7 @@ function _config_user() {
 
         let newParams = { ...preferedParams, ...params };
 
-        return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/correctionfirst', newParams);
+        return chatCompletion(`${AIEngine.openai_api_base_decorated}/correctionfirst`, newParams);
     }
 
     globalThis.correct = async function (question, params = {}) {
@@ -993,10 +993,10 @@ function _config_user() {
 
         let newParams = { ...preferedParams, ...params };
 
-        return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/correction', newParams);
+        return chatCompletion(`${AIEngine.openai_api_base_decorated}/correction`, newParams);
     }
 
-    
+
     //Multiple Choice Question Generator https://flowgpt.com/p/multiple-choice-quiz-generator
 
     // Given the corpus of text, generate {{n}} multiple choice questions based on the contents of the text. The goal of the these questions is to quiz the audience after who have read the text. Make sure to randomize the order of the answers for each question and evenly distribute the correct answer across the options. Each question should be different and not repeated. Format the questions in JSON as follows, make sure to use double quotes:\n {{ "questions": [ {{ "question": "Who did X?", "options": [ "A) Answer 1", "B) Answer 2", "C) Answer 3", "D) Answer 4" ], "correct_answer": "C) Answer 3", "explanation": "Explanation of the correct answer" }}, // More questions... ] }}
@@ -1012,7 +1012,7 @@ function _config_user() {
 
         let newParams = { ...preferedParams, ...params };
 
-        return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/mcq', newParams);
+        return chatCompletion(`${AIEngine.openai_api_base_decorated}/mcq`, newParams);
     }
 
 
@@ -1042,6 +1042,40 @@ function _config_user() {
     //     update_markdown("![" + prompt + "](" + imageUrl + ")", {}, { display_id: uuid });
     // };
 
+    // An implementation without openai package
+    globalThis.image = async function (prompt) {
+        const uuid = crypto.randomUUID();
+        display_markdown("It may take 1 minute...", {}, { display_id: uuid });
+        // Set up the data for the POST request
+        const postData = {
+            model: "dall-e-3",
+            prompt: prompt,
+            n: 1,
+            size: "1024x1024"
+        };
+
+        // Make the POST request to the OpenAI API
+        fetch(`${AIEngine.openai_api_base_decorated}/images/generations`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${AIEngine.OPENAI_API_KEY}`
+            },
+            body: JSON.stringify(postData)
+        })
+            .then(response => response.json())
+            .then(data => {
+                // Handle the response data
+                ijs.display.json(data);
+                const imageUrl = data.data[0].url;
+
+                update_markdown("![" + prompt + "](" + imageUrl + ")", {}, { display_id: uuid });
+            })
+            .catch(error => {
+                // Handle any errors
+                console.error('Error:', error);
+            });
+    }
 
     // const openai_original = new globalThis["OpenAI"].OpenAI({
     //     baseURL: AIEngine.openai_api_base,
