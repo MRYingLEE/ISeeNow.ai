@@ -841,239 +841,239 @@ function _config_user() {
     globalThis["anytext2js"] = globalThis.anytext2js;
 
 
-    //------------------------------------------ Adpated from https://github.com/lukeed/fetch-event-stream -----
-    class LineTransformer extends TransformStream {
-        constructor(options = { allowCR: false }) {
-            let buffer = '';
-            super({
-                transform(chunk, controller) {
-                    chunk = buffer + chunk;
-                    let pos;
-                    while (true) {
-                        const newLinePos = chunk.indexOf("\n");
-                        const carriageReturnPos = options.allowCR ? chunk.indexOf("\r") : -1;
-                        if (carriageReturnPos !== -1 && carriageReturnPos !== chunk.length - 1 && (newLinePos === -1 || newLinePos > carriageReturnPos + 1)) {
-                            controller.enqueue(chunk.slice(0, carriageReturnPos));
-                            chunk = chunk.slice(carriageReturnPos + 1);
-                            continue;
-                        }
-                        if (newLinePos === -1) break;
-                        const endIndex = chunk[newLinePos - 1] === "\r" ? newLinePos - 1 : newLinePos;
-                        controller.enqueue(chunk.slice(0, endIndex));
-                        chunk = chunk.slice(newLinePos + 1);
-                    }
-                    buffer = chunk;
-                },
-                flush(controller) {
-                    if (buffer) {
-                        const output = options.allowCR && buffer.endsWith("\r") ? buffer.slice(0, -1) : buffer;
-                        controller.enqueue(output);
-                    }
-                }
-            });
-        }
-    }
+    // //------------------------------------------ Adpated from https://github.com/lukeed/fetch-event-stream -----
+    // class LineTransformer extends TransformStream {
+    //     constructor(options = { allowCR: false }) {
+    //         let buffer = '';
+    //         super({
+    //             transform(chunk, controller) {
+    //                 chunk = buffer + chunk;
+    //                 let pos;
+    //                 while (true) {
+    //                     const newLinePos = chunk.indexOf("\n");
+    //                     const carriageReturnPos = options.allowCR ? chunk.indexOf("\r") : -1;
+    //                     if (carriageReturnPos !== -1 && carriageReturnPos !== chunk.length - 1 && (newLinePos === -1 || newLinePos > carriageReturnPos + 1)) {
+    //                         controller.enqueue(chunk.slice(0, carriageReturnPos));
+    //                         chunk = chunk.slice(carriageReturnPos + 1);
+    //                         continue;
+    //                     }
+    //                     if (newLinePos === -1) break;
+    //                     const endIndex = chunk[newLinePos - 1] === "\r" ? newLinePos - 1 : newLinePos;
+    //                     controller.enqueue(chunk.slice(0, endIndex));
+    //                     chunk = chunk.slice(newLinePos + 1);
+    //                 }
+    //                 buffer = chunk;
+    //             },
+    //             flush(controller) {
+    //                 if (buffer) {
+    //                     const output = options.allowCR && buffer.endsWith("\r") ? buffer.slice(0, -1) : buffer;
+    //                     controller.enqueue(output);
+    //                 }
+    //             }
+    //         });
+    //     }
+    // }
 
-    function parseEventLine(line) {
-        // Split the line into key and value at the first ':' occurrence
-        let colonIndex = line.indexOf(':');
-        if (colonIndex !== -1) {
-            return [line.substring(0, colonIndex), line.substring(colonIndex + 1).trimStart()];
-        }
-    }
+    // function parseEventLine(line) {
+    //     // Split the line into key and value at the first ':' occurrence
+    //     let colonIndex = line.indexOf(':');
+    //     if (colonIndex !== -1) {
+    //         return [line.substring(0, colonIndex), line.substring(colonIndex + 1).trimStart()];
+    //     }
+    // }
 
-    function ensureHeader(headers, key, value) {
-        if (!headers.has(key)) headers.set(key, value);
-    }
+    // function ensureHeader(headers, key, value) {
+    //     if (!headers.has(key)) headers.set(key, value);
+    // }
 
-    globalThis.events = async function* (source, controller) {
-        if (!source.body) return;
-        const decoderStream = new TextDecoderStream();
-        const lineTransformer = new LineTransformer({ allowCR: true });
-        const stream = source.body.pipeThrough(decoderStream).pipeThrough(lineTransformer);
-        const reader = stream.getReader();
-        let eventObject;
-        while (true) {
-            if (controller && controller.aborted) {
-                reader.cancel();
-                return;
-            }
-            const { value, done } = await reader.read();
-            if (done) return;
-            if (value === undefined) continue;
-            let [key, data] = parseEventLine(value) || [];
-            if (key) {
-                // Initialize eventObject lazily
-                eventObject = eventObject || {};
-                if (key === 'data') {
-                    // Concatenate data lines.
-                    eventObject.data = (eventObject.data || "") + data + "\n";
-                } else if (key === 'event') {
-                    eventObject.event = data;
-                } else if (key === 'id') {
-                    eventObject.id = data;
-                } else if (key === 'retry') {
-                    eventObject.retry = parseInt(data, 10);
-                }
-            } else {
-                // An empty line dispatches the event
-                if (eventObject) {
-                    yield eventObject;
-                    eventObject = undefined; // Reset for the next event
-                }
-            }
-        }
-    }
-
-    globalThis.stream = async function (url, init) {
-        const request = new Request(url, init);
-        ensureHeader(request.headers, "Accept", "text/event-stream");
-        const response = await fetch(request);
-        if (!response.ok) throw new Error('Network response was not ok.');
-        return events(response, request.signal);
-    }
-    //-----------------------------------------------------------------------------------------
-
-
-    // This async function opens a streaming connection to OpenAI and displays the progress
-    globalThis.chatCompletion = async function (fetchUrl, params) {
-        // Generate a unique id for the display
-        const session_id = uuidv4();
-
-        // NOTE: throws `Response` if not 2xx status
-        // let events = await stream('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/openai/v1/chat/completions', {
-        let events = await stream(fetchUrl, {
-            method: 'POST',
-            headers: {
-                'Authorization': "Bearer " + AIEngine.openai_api_key,
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(params),
-        });
-
-        console.debug(JSON.stringify(params));
-
-        const decode_sse_str = function (sse_data_str, session_id) {
-            Module.get_interpreter().decode_sse_str(sse_data_str, session_id, Module.get_request_context());
-        }
-
-        const process = async function (events) {
-            for await (let event of events) {
-                if (event.data) {
-                    const sse_data_str = event.data;
-                    console.debug(sse_data_str);
-                    decode_sse_str(sse_data_str, session_id);
-                }
-            }
-        };
-
-        await process(events);
-    }
-
-    globalThis.ask = async function (question, params = {}) {
-        preferedParams = {
-            model: "gpt-4-0125-preview",
-            messages: [{ role: 'user', content: question }],
-            stream: true,
-        };
-
-        let newParams = { ...preferedParams, ...params };
-
-        return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/correctionfirst', newParams);
-    }
-
-    globalThis.correct = async function (question, params = {}) {
-        preferedParams = {
-            model: "gpt-4-0125-preview",
-            messages: [{ role: 'user', content: question }],
-            stream: true
-        };
-
-        let newParams = { ...preferedParams, ...params };
-
-        return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/correction', newParams);
-    }
-
-    importScripts('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
-
-
-    globalThis.image = async function (prompt) {
-        const uuid = uuidv4();
-        display_markdown("It may take 1 minute...", {}, { display_id: uuid });
-
-        const openai = new globalThis["OpenAI"].OpenAI({
-            baseURL: AIEngine.openai_api_base_decorated,
-            apiKey: AIEngine.openai_api_key,
-        });
-
-        const response = await openai.images.generate({
-            prompt: prompt,
-            model: 'dall-e-3',
-            n: 1,
-            quality: 'standard',
-            response_format: 'url',
-            size: '1024x1024',
-            style: 'vivid',
-        });
-
-        const imageUrl = response.data[0].url;
-
-        update_markdown("![" + prompt + "](" + imageUrl + ")", {}, { display_id: uuid });
-    };
-
-
-
-    // let stream;
-
-
-    // // async function _runUserCode(userCode){
-    //     try {
-    //         const ret = make_async_from_code(userCode);
-    //         const async_function = ret.async_function;
-
-    //         let result_promise = async_function();
-
-    //         let data = {};
-
-    //         if (ret.with_return) {
-    //             let result_holder = await result_promise;
-    //             let result = result_holder[0];
-    //             data = Module["ijs"]["get_mime_bundle"](result);
+    // globalThis.events = async function* (source, controller) {
+    //     if (!source.body) return;
+    //     const decoderStream = new TextDecoderStream();
+    //     const lineTransformer = new LineTransformer({ allowCR: true });
+    //     const stream = source.body.pipeThrough(decoderStream).pipeThrough(lineTransformer);
+    //     const reader = stream.getReader();
+    //     let eventObject;
+    //     while (true) {
+    //         if (controller && controller.aborted) {
+    //             reader.cancel();
+    //             return;
     //         }
-    //         else {
-    //             await result_promise;
+    //         const { value, done } = await reader.read();
+    //         if (done) return;
+    //         if (value === undefined) continue;
+    //         let [key, data] = parseEventLine(value) || [];
+    //         if (key) {
+    //             // Initialize eventObject lazily
+    //             eventObject = eventObject || {};
+    //             if (key === 'data') {
+    //                 // Concatenate data lines.
+    //                 eventObject.data = (eventObject.data || "") + data + "\n";
+    //             } else if (key === 'event') {
+    //                 eventObject.event = data;
+    //             } else if (key === 'id') {
+    //                 eventObject.id = data;
+    //             } else if (key === 'retry') {
+    //                 eventObject.retry = parseInt(data, 10);
+    //             }
+    //         } else {
+    //             // An empty line dispatches the event
+    //             if (eventObject) {
+    //                 yield eventObject;
+    //                 eventObject = undefined; // Reset for the next event
+    //             }
     //         }
-    //     } catch (err){
-    //         console.log(`${err}`);
-    //     }    
+    //     }
+    // }
+
+    // globalThis.stream = async function (url, init) {
+    //     const request = new Request(url, init);
+    //     ensureHeader(request.headers, "Accept", "text/event-stream");
+    //     const response = await fetch(request);
+    //     if (!response.ok) throw new Error('Network response was not ok.');
+    //     return events(response, request.signal);
+    // }
+    // //-----------------------------------------------------------------------------------------
+
+
+    // // This async function opens a streaming connection to OpenAI and displays the progress
+    // globalThis.chatCompletion = async function (fetchUrl, params) {
+    //     // Generate a unique id for the display
+    //     const session_id = uuidv4();
+
+    //     // NOTE: throws `Response` if not 2xx status
+    //     // let events = await stream('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/openai/v1/chat/completions', {
+    //     let events = await stream(fetchUrl, {
+    //         method: 'POST',
+    //         headers: {
+    //             'Authorization': "Bearer " + AIEngine.openai_api_key,
+    //             'Content-Type': 'application/json',
+    //         },
+    //         body: JSON.stringify(params),
+    //     });
+
+    //     console.debug(JSON.stringify(params));
+
+    //     const decode_sse_str = function (sse_data_str, session_id) {
+    //         Module.get_interpreter().decode_sse_str(sse_data_str, session_id, Module.get_request_context());
+    //     }
+
+    //     const process = async function (events) {
+    //         for await (let event of events) {
+    //             if (event.data) {
+    //                 const sse_data_str = event.data;
+    //                 console.debug(sse_data_str);
+    //                 decode_sse_str(sse_data_str, session_id);
+    //             }
+    //         }
+    //     };
+
+    //     await process(events);
+    // }
+
+    // globalThis.ask = async function (question, params = {}) {
+    //     preferedParams = {
+    //         model: "gpt-4-0125-preview",
+    //         messages: [{ role: 'user', content: question }],
+    //         stream: true,
+    //     };
+
+    //     let newParams = { ...preferedParams, ...params };
+
+    //     return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/correctionfirst', newParams);
+    // }
+
+    // globalThis.correct = async function (question, params = {}) {
+    //     preferedParams = {
+    //         model: "gpt-4-0125-preview",
+    //         messages: [{ role: 'user', content: question }],
+    //         stream: true
+    //     };
+
+    //     let newParams = { ...preferedParams, ...params };
+
+    //     return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/correction', newParams);
+    // }
+
+    // importScripts('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
+
+
+    // globalThis.image = async function (prompt) {
+    //     const uuid = uuidv4();
+    //     display_markdown("It may take 1 minute...", {}, { display_id: uuid });
+
+    //     const openai = new globalThis["OpenAI"].OpenAI({
+    //         baseURL: AIEngine.openai_api_base_decorated,
+    //         apiKey: AIEngine.openai_api_key,
+    //     });
+
+    //     const response = await openai.images.generate({
+    //         prompt: prompt,
+    //         model: 'dall-e-3',
+    //         n: 1,
+    //         quality: 'standard',
+    //         response_format: 'url',
+    //         size: '1024x1024',
+    //         style: 'vivid',
+    //     });
+
+    //     const imageUrl = response.data[0].url;
+
+    //     update_markdown("![" + prompt + "](" + imageUrl + ")", {}, { display_id: uuid });
     // };
 
-    // await _runUserCode(userCode);
-
-    const openai_original = new globalThis["OpenAI"].OpenAI({
-        baseURL: AIEngine.openai_api_base,
-        apiKey: AIEngine.openai_api_key,
-    });
 
 
+    // // let stream;
 
-    //Multiple Choice Question Generator https://flowgpt.com/p/multiple-choice-quiz-generator
 
-    // Given the corpus of text, generate {{n}} multiple choice questions based on the contents of the text. The goal of the these questions is to quiz the audience after who have read the text. Make sure to randomize the order of the answers for each question and evenly distribute the correct answer across the options. Each question should be different and not repeated. Format the questions in JSON as follows, make sure to use double quotes:\n {{ "questions": [ {{ "question": "Who did X?", "options": [ "A) Answer 1", "B) Answer 2", "C) Answer 3", "D) Answer 4" ], "correct_answer": "C) Answer 3", "explanation": "Explanation of the correct answer" }}, // More questions... ] }}
+    // // // async function _runUserCode(userCode){
+    // //     try {
+    // //         const ret = make_async_from_code(userCode);
+    // //         const async_function = ret.async_function;
 
-    // The text delimited in triple backticks: {{text}}
+    // //         let result_promise = async_function();
 
-    globalThis.mcq = async function (question, params = {}) {
-        preferedParams = {
-            model: "gpt-4-0125-preview",
-            messages: [{ role: 'user', content: question }],
-            stream: true
-        };
+    // //         let data = {};
 
-        let newParams = { ...preferedParams, ...params };
+    // //         if (ret.with_return) {
+    // //             let result_holder = await result_promise;
+    // //             let result = result_holder[0];
+    // //             data = Module["ijs"]["get_mime_bundle"](result);
+    // //         }
+    // //         else {
+    // //             await result_promise;
+    // //         }
+    // //     } catch (err){
+    // //         console.log(`${err}`);
+    // //     }    
+    // // };
 
-        return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/mcq', newParams);
-    }
+    // // await _runUserCode(userCode);
+
+    // const openai_original = new globalThis["OpenAI"].OpenAI({
+    //     baseURL: AIEngine.openai_api_base,
+    //     apiKey: AIEngine.openai_api_key,
+    // });
+
+
+
+    // //Multiple Choice Question Generator https://flowgpt.com/p/multiple-choice-quiz-generator
+
+    // // Given the corpus of text, generate {{n}} multiple choice questions based on the contents of the text. The goal of the these questions is to quiz the audience after who have read the text. Make sure to randomize the order of the answers for each question and evenly distribute the correct answer across the options. Each question should be different and not repeated. Format the questions in JSON as follows, make sure to use double quotes:\n {{ "questions": [ {{ "question": "Who did X?", "options": [ "A) Answer 1", "B) Answer 2", "C) Answer 3", "D) Answer 4" ], "correct_answer": "C) Answer 3", "explanation": "Explanation of the correct answer" }}, // More questions... ] }}
+
+    // // The text delimited in triple backticks: {{text}}
+
+    // globalThis.mcq = async function (question, params = {}) {
+    //     preferedParams = {
+    //         model: "gpt-4-0125-preview",
+    //         messages: [{ role: 'user', content: question }],
+    //         stream: true
+    //     };
+
+    //     let newParams = { ...preferedParams, ...params };
+
+    //     return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/mcq', newParams);
+    // }
 
     // const { createChatFunction } =await import('chat');
 
