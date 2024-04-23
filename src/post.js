@@ -1,12 +1,12 @@
 
 //import { AIEngine } from './AIEngine';
-let AIEngine={
-    debugMode:false,
-    openai_api_base_decorated: 'https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2', 
-    openai_api_base :'https://delta.helloway.workers.dev/v1', 
+let AIEngine = {
+    debugMode: false,
+    openai_api_base_decorated: 'https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2',
+    openai_api_base: 'https://delta.helloway.workers.dev/v1',
     model: 'gpt-4-turbo',
-    openai_api_key:'test-01-user-Hong-Kong-Traditional-Chinese-20240901', // fake for testing
-    Tavily_api_key:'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'// fake for testing
+    openai_api_key: 'test-01-user-Hong-Kong-Traditional-Chinese-20240901', // fake for testing
+    Tavily_api_key: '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'// fake for testing
 }
 
 
@@ -322,15 +322,8 @@ function make_async_from_code(code) {
 
 
 function _configure() {
-
-
-
-
-
     const url = "https://cdn.jsdelivr.net/npm/meriyah@4.3.9/dist/meriyah.umd.min.js"
     importScripts(url);
-
-
 
     globalThis.ijs
     globalThis.pprint = function (...args) {
@@ -379,6 +372,8 @@ function _configure() {
 
     // the execute request context
     Module._xrequest_context = null;
+
+    _config_user();
 }
 
 
@@ -542,9 +537,6 @@ function complete_line(code_line) {
 }
 
 function _complete_request(code, curser_pos) {
-
-
-
     // split code into lines
     let lines = code.split("\n");
 
@@ -725,359 +717,367 @@ function get_comm_manager() {
 Module.get_comm_manager = get_comm_manager;
 
 
-//console.stream, a console,log without line break
-console.stream = function (...args) {
-    let msg = ""
-    for (let i = 0; i < args.length; i++) {
-        msg += `${args[i]}`;
-        if (i < args.length - 1) {
-            msg += " ";
+function _config_user() {
+    //console.stream, a console,log without line break
+    console.stream = function (...args) {
+        let msg = ""
+        for (let i = 0; i < args.length; i++) {
+            msg += `${args[i]}`;
+            if (i < args.length - 1) {
+                msg += " ";
+            }
+        }
+        Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}`);
+    }
+
+    console.debug = function (...args) {
+        if (AIEngine.debugMode)
+            console.log('DEBUG-' + args);
+    }
+
+    display_data = function (data1, metadata = {}, transient = {}) { //TODO: to upgrade to Xeus 4
+        ijs.display.display(data1, metadata, transient);
+    }
+
+    update_data = function (data1, metadata = {}, transient = {}) { //TODO: to upgrade to Xeus 4
+        ijs.display.update_display_data(data1, metadata, transient);
+    }
+
+    display_markdown = function (markdown1, metadata = {}, transient = {}) {
+        display_data({ "text/markdown": markdown1 }, metadata, transient);
+    }
+
+    update_markdown = function (markdown1, metadata = {}, transient = {}) {
+        update_data({ "text/markdown": markdown1 }, metadata, transient);
+    }
+
+    function extractMessagesAndUsers(text, users) {
+        // Create a regular expression string contains all possible users
+        let userRegexString = "@(" + users.join("|") + ")(?=[^a-zA-Z0-9.])";
+        let userRegex = new RegExp(userRegexString, "g")
+
+        // Find users mentioned in the text
+        let mentionedUsers = text.match(userRegex) || [];
+
+        // Remove the users from text
+        let finalMessage = text.replace(userRegex, "").trim();
+
+        // //TODO: a bug for "@ask"!!! This is a temp paching
+        // if ((mentionedUsers.length === 0) && (finalMessage.startsWith("@"))){
+        //     mentionedUsers = finalMessage;
+        //     finalMessage = '';
+        // }
+        return [finalMessage, mentionedUsers];
+    }
+
+    let getGlobalStringFunctions = () => {
+        let funcList = [];
+        for (let key in globalThis) {
+            try {
+                // Check if the global property is a function
+                if (typeof globalThis[key] === 'function') {
+                    // Get parameter list using toString and a regex
+                    let params = globalThis[key].toString().match(/\(([^)]+)\)/)[1].split(', ');
+                    // if the first parameter is string and others are optional (or no parameter)
+                    // if(params[0] === 'string' && params.slice(1).every(param => param.includes('='))){
+                    if (params.slice(1).every(param => param.includes('='))) {
+                        funcList.push(key);
+                    }
+                }
+            } catch (err) { }
+        }
+        return funcList;
+    };
+
+    // The function anytext2js takes `code` as an input and modifies it.
+    globalThis.anytext2js = function (code) {
+        // Retrieve the list of global string functions.
+        let funcList = getGlobalStringFunctions();
+
+        // Extract messages and users from code and functions.
+        let [message, users] = extractMessagesAndUsers(code, funcList);
+        console.debug("users", users);
+        console.debug("message", message);
+        // If there is only one user.
+        if (users.length == 1) {
+            // Retrieve the respective function from global object.
+            let func = globalThis[users[0].slice(1)];
+
+            if (!func) return code;
+
+            // Check if the function is async.
+            const isAsync = func.constructor.name === "AsyncFunction";
+
+            // Get the number of parameters.
+            const paramsCount = func.length;
+            if (message === undefined) {
+                let newCode = users[0].slice(1) + "('');";
+                if (isAsync) {
+                    newCode = 'await ' + newCode;
+                };
+
+                console.debug(newCode);
+                return newCode;
+            } else {
+
+                const message_object = {
+                    value: JSON.stringify(message)
+                };
+                let escapedMessage = JSON.stringify(message_object);
+                let newCode = users[0].slice(1) + "(JSON.parse(" + escapedMessage + "['value']));";
+                // If the function is async.
+                if (isAsync) {
+                    newCode = 'await ' + newCode;
+                };
+
+                console.debug(newCode);
+                return newCode;
+            }
+        }
+        // If there are multiple users, return the original code.
+        return code;
+    }
+
+    globalThis["anytext2js"] = globalThis.anytext2js;
+
+
+    //------------------------------------------ Adpated from https://github.com/lukeed/fetch-event-stream -----
+    class LineTransformer extends TransformStream {
+        constructor(options = { allowCR: false }) {
+            let buffer = '';
+            super({
+                transform(chunk, controller) {
+                    chunk = buffer + chunk;
+                    let pos;
+                    while (true) {
+                        const newLinePos = chunk.indexOf("\n");
+                        const carriageReturnPos = options.allowCR ? chunk.indexOf("\r") : -1;
+                        if (carriageReturnPos !== -1 && carriageReturnPos !== chunk.length - 1 && (newLinePos === -1 || newLinePos > carriageReturnPos + 1)) {
+                            controller.enqueue(chunk.slice(0, carriageReturnPos));
+                            chunk = chunk.slice(carriageReturnPos + 1);
+                            continue;
+                        }
+                        if (newLinePos === -1) break;
+                        const endIndex = chunk[newLinePos - 1] === "\r" ? newLinePos - 1 : newLinePos;
+                        controller.enqueue(chunk.slice(0, endIndex));
+                        chunk = chunk.slice(newLinePos + 1);
+                    }
+                    buffer = chunk;
+                },
+                flush(controller) {
+                    if (buffer) {
+                        const output = options.allowCR && buffer.endsWith("\r") ? buffer.slice(0, -1) : buffer;
+                        controller.enqueue(output);
+                    }
+                }
+            });
         }
     }
-    Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}`);
-}
 
-console.debug = function (...args) {
-    if (AIEngine.debugMode)
-        console.log('DEBUG-' + args);
-}
+    function parseEventLine(line) {
+        // Split the line into key and value at the first ':' occurrence
+        let colonIndex = line.indexOf(':');
+        if (colonIndex !== -1) {
+            return [line.substring(0, colonIndex), line.substring(colonIndex + 1).trimStart()];
+        }
+    }
 
-display_data = function (data1, metadata = {}, transient = {}) { //TODO: to upgrade to Xeus 4
-    ijs.display.display(data1, metadata, transient);
-}
+    function ensureHeader(headers, key, value) {
+        if (!headers.has(key)) headers.set(key, value);
+    }
 
-update_data = function (data1, metadata = {}, transient = {}) { //TODO: to upgrade to Xeus 4
-    ijs.display.update_display_data(data1, metadata, transient);
-}
-
-display_markdown = function (markdown1, metadata = {}, transient = {}) {
-    display_data({ "text/markdown": markdown1 }, metadata, transient);
-}
-
-update_markdown = function (markdown1, metadata = {}, transient = {}) {
-    update_data({ "text/markdown": markdown1 }, metadata, transient);
-}
-
-function extractMessagesAndUsers(text, users) {
-    // Create a regular expression string contains all possible users
-    let userRegexString = "@(" + users.join("|") + ")(?=[^a-zA-Z0-9.])";
-    let userRegex = new RegExp(userRegexString, "g")
-
-    // Find users mentioned in the text
-    let mentionedUsers = text.match(userRegex) || [];
-
-    // Remove the users from text
-    let finalMessage = text.replace(userRegex, "").trim();
-
-    // //TODO: a bug for "@ask"!!! This is a temp paching
-    // if ((mentionedUsers.length === 0) && (finalMessage.startsWith("@"))){
-    //     mentionedUsers = finalMessage;
-    //     finalMessage = '';
-    // }
-    return [finalMessage, mentionedUsers];
-}
-
-let getGlobalStringFunctions = () => {
-    let funcList = [];
-    for (let key in globalThis) {
-        try {
-            // Check if the global property is a function
-            if (typeof globalThis[key] === 'function') {
-                // Get parameter list using toString and a regex
-                let params = globalThis[key].toString().match(/\(([^)]+)\)/)[1].split(', ');
-                // if the first parameter is string and others are optional (or no parameter)
-                // if(params[0] === 'string' && params.slice(1).every(param => param.includes('='))){
-                if (params.slice(1).every(param => param.includes('='))) {
-                    funcList.push(key);
+    globalThis.events = async function* (source, controller) {
+        if (!source.body) return;
+        const decoderStream = new TextDecoderStream();
+        const lineTransformer = new LineTransformer({ allowCR: true });
+        const stream = source.body.pipeThrough(decoderStream).pipeThrough(lineTransformer);
+        const reader = stream.getReader();
+        let eventObject;
+        while (true) {
+            if (controller && controller.aborted) {
+                reader.cancel();
+                return;
+            }
+            const { value, done } = await reader.read();
+            if (done) return;
+            if (value === undefined) continue;
+            let [key, data] = parseEventLine(value) || [];
+            if (key) {
+                // Initialize eventObject lazily
+                eventObject = eventObject || {};
+                if (key === 'data') {
+                    // Concatenate data lines.
+                    eventObject.data = (eventObject.data || "") + data + "\n";
+                } else if (key === 'event') {
+                    eventObject.event = data;
+                } else if (key === 'id') {
+                    eventObject.id = data;
+                } else if (key === 'retry') {
+                    eventObject.retry = parseInt(data, 10);
+                }
+            } else {
+                // An empty line dispatches the event
+                if (eventObject) {
+                    yield eventObject;
+                    eventObject = undefined; // Reset for the next event
                 }
             }
-        } catch (err) { }
-    }
-    return funcList;
-};
-
-// The function anytext2js takes `code` as an input and modifies it.
-globalThis.anytext2js = function (code) {
-    // Retrieve the list of global string functions.
-    let funcList = getGlobalStringFunctions();
-
-    // Extract messages and users from code and functions.
-    let [message, users] = extractMessagesAndUsers(code, funcList);
-    console.debug("users", users);
-    console.debug("message", message);
-    // If there is only one user.
-    if (users.length == 1) {
-        // Retrieve the respective function from global object.
-        let func = globalThis[users[0].slice(1)];
-
-        if (!func) return code;
-
-        // Check if the function is async.
-        const isAsync = func.constructor.name === "AsyncFunction";
-
-        // Get the number of parameters.
-        const paramsCount = func.length;
-        if (message === undefined) {
-            let newCode = users[0].slice(1) + "('');";
-            if (isAsync) {
-                newCode = 'await ' + newCode;
-            };
-
-            console.debug(newCode);
-            return newCode;
-        } else {
-
-            const message_object = {
-                value: JSON.stringify(message)
-            };
-            let escapedMessage = JSON.stringify(message_object);
-            let newCode = users[0].slice(1) + "(JSON.parse(" + escapedMessage + "['value']));";
-            // If the function is async.
-            if (isAsync) {
-                newCode = 'await ' + newCode;
-            };
-
-            console.debug(newCode);
-            return newCode;
         }
     }
-    // If there are multiple users, return the original code.
-    return code;
-}
 
-globalThis["anytext2js"] = globalThis.anytext2js;
+    globalThis.stream = async function (url, init) {
+        const request = new Request(url, init);
+        ensureHeader(request.headers, "Accept", "text/event-stream");
+        const response = await fetch(request);
+        if (!response.ok) throw new Error('Network response was not ok.');
+        return events(response, request.signal);
+    }
+    //-----------------------------------------------------------------------------------------
 
 
-//------------------------------------------ Adpated from https://github.com/lukeed/fetch-event-stream -----
-class LineTransformer extends TransformStream {
-    constructor(options = { allowCR: false }) {
-      let buffer = '';
-      super({
-        transform(chunk, controller) {
-          chunk = buffer + chunk;
-          let pos;
-          while (true) {
-            const newLinePos = chunk.indexOf("\n");
-            const carriageReturnPos = options.allowCR ? chunk.indexOf("\r") : -1;
-            if (carriageReturnPos !== -1 && carriageReturnPos !== chunk.length - 1 && (newLinePos === -1 || newLinePos > carriageReturnPos + 1)) {
-              controller.enqueue(chunk.slice(0, carriageReturnPos));
-              chunk = chunk.slice(carriageReturnPos + 1);
-              continue;
+    // This async function opens a streaming connection to OpenAI and displays the progress
+    globalThis.chatCompletion = async function (fetchUrl, params) {
+        // Generate a unique id for the display
+        const session_id = uuidv4();
+
+        // NOTE: throws `Response` if not 2xx status
+        // let events = await stream('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/openai/v1/chat/completions', {
+        let events = await stream(fetchUrl, {
+            method: 'POST',
+            headers: {
+                'Authorization': "Bearer " + AIEngine.openai_api_key,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(params),
+        });
+
+        console.debug(JSON.stringify(params));
+
+        const decode_sse_str = function (sse_data_str, session_id) {
+            Module.get_interpreter().decode_sse_str(sse_data_str, session_id, Module.get_request_context());
+        }
+
+        const process = async function (events) {
+            for await (let event of events) {
+                if (event.data) {
+                    const sse_data_str = event.data;
+                    console.debug(sse_data_str);
+                    decode_sse_str(sse_data_str, session_id);
+                }
             }
-            if (newLinePos === -1) break;
-            const endIndex = chunk[newLinePos - 1] === "\r" ? newLinePos - 1 : newLinePos;
-            controller.enqueue(chunk.slice(0, endIndex));
-            chunk = chunk.slice(newLinePos + 1);
-          }
-          buffer = chunk;
-        },
-        flush(controller) {
-          if (buffer) {
-            const output = options.allowCR && buffer.endsWith("\r") ? buffer.slice(0, -1) : buffer;
-            controller.enqueue(output);
-          }
-        }
-      });
+        };
+
+        await process(events);
     }
-  }
-  
-  function parseEventLine(line) {
-    // Split the line into key and value at the first ':' occurrence
-    let colonIndex = line.indexOf(':');
-    if (colonIndex !== -1) {
-      return [line.substring(0, colonIndex), line.substring(colonIndex + 1).trimStart()];
+
+    globalThis.ask = async function (question, params = {}) {
+        preferedParams = {
+            model: "gpt-4-0125-preview",
+            messages: [{ role: 'user', content: question }],
+            stream: true,
+        };
+
+        let newParams = { ...preferedParams, ...params };
+
+        return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/correctionfirst', newParams);
     }
-  }
-  
-  function ensureHeader(headers, key, value) {
-    if (!headers.has(key)) headers.set(key, value);
-  }
-  
-  globalThis.events = async function* (source, controller) {
-    if (!source.body) return;
-    const decoderStream = new TextDecoderStream();
-    const lineTransformer = new LineTransformer({ allowCR: true });
-    const stream = source.body.pipeThrough(decoderStream).pipeThrough(lineTransformer);
-    const reader = stream.getReader();
-    let eventObject;
-    while (true) {
-      if (controller && controller.aborted) {
-        reader.cancel();
-        return;
-      }
-      const { value, done } = await reader.read();
-      if (done) return;
-      if (value === undefined) continue;
-      let [key, data] = parseEventLine(value) || [];
-      if (key) {
-        // Initialize eventObject lazily
-        eventObject = eventObject || {};
-        if (key === 'data') {
-          // Concatenate data lines.
-          eventObject.data = (eventObject.data || "") + data + "\n";
-        } else if (key === 'event') {
-          eventObject.event = data;
-        } else if (key === 'id') {
-          eventObject.id = data;
-        } else if (key === 'retry') {
-          eventObject.retry = parseInt(data, 10);
-        }
-      } else {
-        // An empty line dispatches the event
-        if (eventObject) {
-          yield eventObject;
-          eventObject = undefined; // Reset for the next event
-        }
-      }
+
+    globalThis.correct = async function (question, params = {}) {
+        preferedParams = {
+            model: "gpt-4-0125-preview",
+            messages: [{ role: 'user', content: question }],
+            stream: true
+        };
+
+        let newParams = { ...preferedParams, ...params };
+
+        return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/correction', newParams);
     }
-  }
-  
-  globalThis.stream= async function (url, init) {
-    const request = new Request(url, init);
-    ensureHeader(request.headers, "Accept", "text/event-stream");
-    const response = await fetch(request);
-    if (!response.ok) throw new Error('Network response was not ok.');
-    return events(response, request.signal);
-  }
-//-----------------------------------------------------------------------------------------
+
+    importScripts('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
 
 
-// This async function opens a streaming connection to OpenAI and displays the progress
-globalThis.chatCompletion= async function(fetchUrl, params) {     
-    // Generate a unique id for the display
-    const session_id= uuidv4();
-    
-    // NOTE: throws `Response` if not 2xx status
-    // let events = await stream('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/openai/v1/chat/completions', {
-    let events = await stream(fetchUrl, {    
-      method: 'POST',
-      headers: {
-        'Authorization': "Bearer "+ AIEngine.openai_api_key,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(params),
+    globalThis.image = async function (prompt) {
+        const uuid = uuidv4();
+        display_markdown("It may take 1 minute...", {}, { display_id: uuid });
+
+        const openai = new globalThis["OpenAI"].OpenAI({
+            baseURL: AIEngine.openai_api_base_decorated,
+            apiKey: AIEngine.openai_api_key,
+        });
+
+        const response = await openai.images.generate({
+            prompt: prompt,
+            model: 'dall-e-3',
+            n: 1,
+            quality: 'standard',
+            response_format: 'url',
+            size: '1024x1024',
+            style: 'vivid',
+        });
+
+        const imageUrl = response.data[0].url;
+
+        update_markdown("![" + prompt + "](" + imageUrl + ")", {}, { display_id: uuid });
+    };
+
+
+
+    // let stream;
+
+
+    // // async function _runUserCode(userCode){
+    //     try {
+    //         const ret = make_async_from_code(userCode);
+    //         const async_function = ret.async_function;
+
+    //         let result_promise = async_function();
+
+    //         let data = {};
+
+    //         if (ret.with_return) {
+    //             let result_holder = await result_promise;
+    //             let result = result_holder[0];
+    //             data = Module["ijs"]["get_mime_bundle"](result);
+    //         }
+    //         else {
+    //             await result_promise;
+    //         }
+    //     } catch (err){
+    //         console.log(`${err}`);
+    //     }    
+    // };
+
+    // await _runUserCode(userCode);
+
+    const openai_original = new globalThis["OpenAI"].OpenAI({
+        baseURL: AIEngine.openai_api_base,
+        apiKey: AIEngine.openai_api_key,
     });
 
-    console.debug(JSON.stringify(params));
 
-    const decode_sse_str=function (sse_data_str, session_id){
-    Module.get_interpreter().decode_sse_str(sse_data_str, session_id, Module.get_request_context());
+
+    //Multiple Choice Question Generator https://flowgpt.com/p/multiple-choice-quiz-generator
+
+    // Given the corpus of text, generate {{n}} multiple choice questions based on the contents of the text. The goal of the these questions is to quiz the audience after who have read the text. Make sure to randomize the order of the answers for each question and evenly distribute the correct answer across the options. Each question should be different and not repeated. Format the questions in JSON as follows, make sure to use double quotes:\n {{ "questions": [ {{ "question": "Who did X?", "options": [ "A) Answer 1", "B) Answer 2", "C) Answer 3", "D) Answer 4" ], "correct_answer": "C) Answer 3", "explanation": "Explanation of the correct answer" }}, // More questions... ] }}
+
+    // The text delimited in triple backticks: {{text}}
+
+    globalThis.mcq = async function (question, params = {}) {
+        preferedParams = {
+            model: "gpt-4-0125-preview",
+            messages: [{ role: 'user', content: question }],
+            stream: true
+        };
+
+        let newParams = { ...preferedParams, ...params };
+
+        return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/mcq', newParams);
     }
 
-    const process = async function (events) {
-      for await (let event of events) {
-        if (event.data) {
-          const sse_data_str=event.data;
-            console.debug(sse_data_str);
-            decode_sse_str(sse_data_str, session_id); 
-        }
-      }};
-    
-    await process(events);
+
+    // const { createChatFunction } =await import('chat');
+
+
+    // const [chat, chathistory] = await createChatFunction();
 }
-
-globalThis.ask=async function (question, params={}) {
-    preferedParams= {
-        model: "gpt-4-0125-preview",
-        messages: [{ role: 'user', content: question }],
-        stream: true,
-    };
-    
-    let newParams = {...preferedParams, ...params};
-
-    return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/correctionfirst',newParams);
-}
-
-globalThis.correct= async function(question, params={}) {
-    preferedParams= {
-        model: "gpt-4-0125-preview",
-        messages: [{ role: 'user', content: question }],
-        stream: true
-    };
-    
-    let newParams = {...preferedParams, ...params};
-
-    return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/correction',newParams);
-}
-
-globalThis.image=async function(prompt){
-    const uuid= uuidv4();
-    display_markdown("It may take 1 minute...", {}, {display_id: uuid});
-    const response = await openai.images.generate({
-      prompt: prompt,
-      model: 'dall-e-3',
-      n: 1,
-      quality: 'standard',
-      response_format: 'url',
-      size: '1024x1024',
-      style: 'vivid',
-    });
-
-    const imageUrl = response.data[0].url;
-
-    update_markdown("!["+prompt+"]("+ imageUrl+ ")", {}, {display_id: uuid});
-};
-
-// let OpenAI;
-
-// let stream;
-
-await importScripts('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
-
-// // async function _runUserCode(userCode){
-//     try {
-//         const ret = make_async_from_code(userCode);
-//         const async_function = ret.async_function;
-    
-//         let result_promise = async_function();
-    
-//         let data = {};
-    
-//         if (ret.with_return) {
-//             let result_holder = await result_promise;
-//             let result = result_holder[0];
-//             data = Module["ijs"]["get_mime_bundle"](result);
-//         }
-//         else {
-//             await result_promise;
-//         }
-//     } catch (err){
-//         console.log(`${err}`);
-//     }    
-// };
-
-// await _runUserCode(userCode);
-
-const openai_original = new globalThis["OpenAI"].OpenAI({
-    baseURL:AIEngine.openai_api_base,
-    apiKey: AIEngine.openai_api_key,
-});
-
-const openai = new globalThis["OpenAI"].OpenAI({
-    baseURL:AIEngine.openai_api_base_decorated,
-    apiKey: AIEngine.openai_api_key,
-});
-
-//Multiple Choice Question Generator https://flowgpt.com/p/multiple-choice-quiz-generator
-
-// Given the corpus of text, generate {{n}} multiple choice questions based on the contents of the text. The goal of the these questions is to quiz the audience after who have read the text. Make sure to randomize the order of the answers for each question and evenly distribute the correct answer across the options. Each question should be different and not repeated. Format the questions in JSON as follows, make sure to use double quotes:\n {{ "questions": [ {{ "question": "Who did X?", "options": [ "A) Answer 1", "B) Answer 2", "C) Answer 3", "D) Answer 4" ], "correct_answer": "C) Answer 3", "explanation": "Explanation of the correct answer" }}, // More questions... ] }}
-
-// The text delimited in triple backticks: {{text}}
-
-globalThis.mcq= async function (question, params={}) {
-    preferedParams= {
-        model: "gpt-4-0125-preview",
-        messages: [{ role: 'user', content: question }],
-        stream: true
-    };
-    
-    let newParams = {...preferedParams, ...params};
-
-    return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/mcq',newParams);
-}
-
-
-// const { createChatFunction } =await import('chat');
-
-
-// const [chat, chathistory] = await createChatFunction();
