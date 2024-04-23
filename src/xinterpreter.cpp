@@ -134,7 +134,7 @@ namespace xeus_javascript
         const std::string  protocol_version = "5.3";
         const std::string  implementation = "AI";//"xjavascript";
         const std::string  implementation_version = XEUS_JAVASCRIPT_VERSION;
-        const std::string  language_name = "markdown";//"javascript";
+        const std::string  language_name = "Markdown";//"javascript";
         const std::string  language_version = "";//"ES6";
         const std::string  language_mimetype = "text/x-markdown";//"text/x-javascript";;etype for GitHub Flavored Markdown (GFM)
         const std::string  language_file_extension = "md";//"js";;
@@ -228,11 +228,13 @@ void interpreter::decode_sse_str(const std::string &sse_data_str, const std::str
         {
             // std::cout<<"dataObj[t] :"<<dataObj["t"] <<std::endl;
             // std::cout<<"snapshots[display_id]:"<<snapshots[display_id]<<std::endl;
+            //TODO: To automatically add text/plain property!!
             update_display_data(request_context, snapshots[display_id], nlohmann::json({}), nlohmann::json({{"display_id", display_id}}));
         }
         else
         {
             //  std::cout<<"diaplay"<<std::endl;
+            //TODO: To automatically add text/plain property!!
             display_data(request_context, snapshots[display_id], nlohmann::json({}), nlohmann::json({{"display_id", display_id}}));
         }
 
