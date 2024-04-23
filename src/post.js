@@ -1075,8 +1075,6 @@ function _config_user() {
         return chatCompletion('https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2/mcq', newParams);
     }
 
-
-<<<<<<< HEAD
     // const { createChatFunction } =await import('chat');
 
 
