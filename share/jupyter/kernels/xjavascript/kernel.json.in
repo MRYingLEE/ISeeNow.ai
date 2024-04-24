@@ -5,7 +5,7 @@
       "-f",
       "{connection_file}"
   ],
-  "language": "markdown",
+  "language": "Markdown",
   "metadata": {"debugger": false
   }
 }
