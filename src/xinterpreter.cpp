@@ -134,12 +134,12 @@ namespace xeus_javascript
         const std::string  protocol_version = "5.3";
         const std::string  implementation = "AI";//"xjavascript";
         const std::string  implementation_version = XEUS_JAVASCRIPT_VERSION;
-        const std::string  language_name = "Markdown";//"javascript";
+        const std::string  language_name = "markdown";//"javascript";
         const std::string  language_version = "";//"ES6";
         const std::string  language_mimetype = "text/x-markdown";//"text/x-javascript";;etype for GitHub Flavored Markdown (GFM)
         const std::string  language_file_extension = "md";//"js";;
         const std::string  language_pygments_lexer = "";
-        const std::string  language_codemirror_mode = "";  
+        const std::string  language_codemirror_mode = "markdown";                                                                               
         const std::string  language_nbconvert_exporter = "";
         const std::string  banner = "AI";//"xjavascript";
         const bool         debugger = false;
@@ -154,7 +154,7 @@ namespace xeus_javascript
             language_name,
             language_version,
             language_mimetype,
-            language_file_extension,
+            language_file_extension,                                   
             language_pygments_lexer,
             language_codemirror_mode,
             language_nbconvert_exporter,
