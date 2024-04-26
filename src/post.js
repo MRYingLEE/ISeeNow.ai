@@ -1194,12 +1194,12 @@ async function _config_user() {
             return data;
         }
     }
-    Object.defineProperty(DallEAPIWrapper, "toolName", {
-        enumerable: true,
-        configurable: true,
-        writable: true,
-        value: "dalle_api_wrapper"
-    });
+    // Object.defineProperty(DallEAPIWrapper, "toolName", {
+    //     enumerable: true,
+    //     configurable: true,
+    //     writable: true,
+    //     value: "dalle_api_wrapper"
+    // });
 
     // const openai_original = new globalThis["OpenAI"].OpenAI({
     //     baseURL: AIEngine.openai_api_base,
