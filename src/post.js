@@ -1079,7 +1079,7 @@ async function _config_user() {
             });
     }
 
-    const Tool = await import("@langchain/core/tools");
+    const Tool = await import("https://cdn.jsdelivr.net/npm/@langchain/core/tools/+esm");
 
     globalThis.openai = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
     /**
@@ -1206,7 +1206,7 @@ async function _config_user() {
             maxDocContentLength: 4000,
         });
 
-        const tool2= new DallEAPIWrapper({
+        const tool2= new DallEAPIWrapper1({
             n: 1, // Default
             model: "dall-e-3", // Default
             apiKey: AIEngine.openai_api_key, // Default
