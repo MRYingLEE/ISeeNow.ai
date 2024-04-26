@@ -1085,7 +1085,7 @@ async function _config_user() {
     /**
      * A tool for generating images with Open AIs Dall-E 2 or 3 API.
      */
-    class DallEAPIWrapper1 extends Tool.Tool {
+    class DallEAPIWrapper extends Tool.Tool {
         static lc_name() {
             return "DallEAPIWrapper";
         }
@@ -1241,7 +1241,7 @@ async function _config_user() {
             maxDocContentLength: 4000,
         });
 
-        const tool2= new DallEAPIWrapper1({
+        const tool2= new DallEAPIWrapper({
             n: 1, // Default
             model: "dall-e-3", // Default
             apiKey: AIEngine.openai_api_key, // Default
