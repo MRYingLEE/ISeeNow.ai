@@ -1153,7 +1153,7 @@ async function _config_user() {
             });
 
             const clientConfig = {
-                apiKey: openAIApiKey,
+                apiKey: AIEngine.openai_api_key, // modified by Ying
                 organization,
                 dangerouslyAllowBrowser: true,
                 baseURL: AIEngine.openai_api_base_decorated  // added by Ying
