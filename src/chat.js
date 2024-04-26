@@ -1,12 +1,12 @@
-import { ChatOpenAI } from "@langchain/openai";
-import { AgentExecutor } from "langchain/agents";
-import { createOpenAIToolsAgent } from "langchain/agents";
-import { ChatMessageHistory } from "langchain/stores/message/in_memory";
-import { RunnableWithMessageHistory } from "@langchain/core/runnables";
-import { HumanMessage, AIMessage } from "@langchain/core/messages";
-import { TavilySearchResults } from "@langchain/community/tools/tavily_search";
-import { pull } from "langchain/hub";
-import {AIEngine} from "./AIEngine.js"
+const { default: ChatOpenAI } = await import("https://cdn.jsdelivr.net/npm/@langchain/openai@0.0.28/+esm");
+const { default: AgentExecutor } = await import("langchain/agents");
+const { default: createOpenAIToolsAgent } = await import("langchain/agents");
+const { default: ChatMessageHistory } = await import("langchain/stores/message/in_memory");
+const { default: RunnableWithMessageHistory } = await import("@langchain/core/runnables");
+const { default: HumanMessage, AIMessage } = await import("@langchain/core/messages");
+const { default: TavilySearchResults } = await import("@langchain/community/tools/tavily_search");
+const { default: pull } = await import("langchain/hub");
+// import {AIEngine} from "./AIEngine.js"
 
 /**
  * This function initializes the chat function along with
@@ -14,7 +14,7 @@ import {AIEngine} from "./AIEngine.js"
  *
  * @return {Function} - chatCore
  */
-export async function createChatFunction(template=undefined) {
+export async function createChatFunction(template = undefined) {
   // LLM
   const llm = new ChatOpenAI({
     modelName: "gpt-4-turbo",
@@ -35,10 +35,10 @@ export async function createChatFunction(template=undefined) {
     ];
   }
 
-  let prompt=template;
+  let prompt = template;
 
   if (!prompt)
-  // Template
+    // Template
     prompt = await pull("hwchase17/openai-tools-agent");
 
   // agent
