@@ -1087,38 +1087,70 @@ async function _config_user() {
      */
     class DallEAPIWrapper1 extends Tool.Tool {
         static lc_name() {
-            return "DallEAPIWrapper"
+            return "DallEAPIWrapper";
         }
-
-        name = "dalle_api_wrapper"
-
-        description =
-            "A wrapper around OpenAI DALL-E API. Useful for when you need to generate images from a text description. Input should be an image description."
-
-        static toolName = "dalle_api_wrapper"
-
-        model = "dall-e-3"
-
-        style = "vivid"
-
-        quality = "standard"
-
-        n = 1
-
-        size = "1024x1024"
-
-        responseFormat = "url"
-
         constructor(fields) {
-            super(fields)
-            const openAIApiKey =
-                //   fields?.apiKey ??
-                //   fields?.openAIApiKey ??
-                //   getEnvironmentVariable("OPENAI_API_KEY")
-                AIEngine.openai_api_key;
-
-            const organization =
-                fields?.organization ?? getEnvironmentVariable("OPENAI_ORGANIZATION")
+            super(fields);
+            Object.defineProperty(this, "name", {
+                enumerable: true,
+                configurable: true,
+                writable: true,
+                value: "dalle_api_wrapper"
+            });
+            Object.defineProperty(this, "description", {
+                enumerable: true,
+                configurable: true,
+                writable: true,
+                value: "A wrapper around OpenAI DALL-E API. Useful for when you need to generate images from a text description. Input should be an image description."
+            });
+            Object.defineProperty(this, "client", {
+                enumerable: true,
+                configurable: true,
+                writable: true,
+                value: void 0
+            });
+            Object.defineProperty(this, "model", {
+                enumerable: true,
+                configurable: true,
+                writable: true,
+                value: "dall-e-3"
+            });
+            Object.defineProperty(this, "style", {
+                enumerable: true,
+                configurable: true,
+                writable: true,
+                value: "vivid"
+            });
+            Object.defineProperty(this, "quality", {
+                enumerable: true,
+                configurable: true,
+                writable: true,
+                value: "standard"
+            });
+            Object.defineProperty(this, "n", {
+                enumerable: true,
+                configurable: true,
+                writable: true,
+                value: 1
+            });
+            Object.defineProperty(this, "size", {
+                enumerable: true,
+                configurable: true,
+                writable: true,
+                value: "1024x1024"
+            });
+            Object.defineProperty(this, "responseFormat", {
+                enumerable: true,
+                configurable: true,
+                writable: true,
+                value: "url"
+            });
+            Object.defineProperty(this, "user", {
+                enumerable: true,
+                configurable: true,
+                writable: true,
+                value: void 0
+            });
 
             const clientConfig = {
                 apiKey: openAIApiKey,
@@ -1128,15 +1160,14 @@ async function _config_user() {
             }
 
             this.client = new globalThis.openai.OpenAI(clientConfig)
-            this.model = fields?.model ?? fields?.modelName ?? this.model
-            this.style = fields?.style ?? this.style
-            this.quality = fields?.quality ?? this.quality
-            this.n = fields?.n ?? this.n
-            this.size = fields?.size ?? this.size
-            this.responseFormat = fields?.responseFormat ?? this.responseFormat
-            this.user = fields?.user
+            this.model = fields?.model ?? fields?.modelName ?? this.model;
+            this.style = fields?.style ?? this.style;
+            this.quality = fields?.quality ?? this.quality;
+            this.n = fields?.n ?? this.n;
+            this.size = fields?.size ?? this.size;
+            this.responseFormat = fields?.responseFormat ?? this.responseFormat;
+            this.user = fields?.user;
         }
-
         /** @ignore */
         async _call(input) {
             const response = await this.client.images.generate({
@@ -1147,24 +1178,28 @@ async function _config_user() {
                 response_format: this.responseFormat,
                 style: this.style,
                 quality: this.quality,
-                user: this.user
-            })
-
-            let data = ""
+                user: this.user,
+            });
+            let data = "";
             if (this.responseFormat === "url") {
-                ;[data] = response.data
-                    .map(item => item.url)
-                    .filter(url => url !== "undefined")
-            } else {
-                ;[data] = response.data
-                    .map(item => item.b64_json)
-                    .filter(b64_json => b64_json !== "undefined")
+                [data] = response.data
+                    .map((item) => item.url)
+                    .filter((url) => url !== "undefined");
             }
-
-            return data
+            else {
+                [data] = response.data
+                    .map((item) => item.b64_json)
+                    .filter((b64_json) => b64_json !== "undefined");
+            }
+            return data;
         }
     }
-
+    Object.defineProperty(DallEAPIWrapper, "toolName", {
+        enumerable: true,
+        configurable: true,
+        writable: true,
+        value: "dalle_api_wrapper"
+    });
 
     // const openai_original = new globalThis["OpenAI"].OpenAI({
     //     baseURL: AIEngine.openai_api_base,
