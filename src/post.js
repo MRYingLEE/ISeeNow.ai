@@ -1095,7 +1095,15 @@ async function _config_user() {
      * @return {Function} - chatCore
      */
     async function createChatFunction(template = undefined) {
-        // LLM
+        const { default: ChatOpenAI } = await import("https://cdn.jsdelivr.net/npm/@langchain/openai@0.0.28/+esm");
+        const { default: AgentExecutor } = await import("https://cdn.jsdelivr.net/npm/langchain/agents/+esm");
+        const { default: createOpenAIToolsAgent } = await import("https://cdn.jsdelivr.net/npm/langchain/agents/+esm");
+        const { default: ChatMessageHistory } = await import("https://cdn.jsdelivr.net/npm/langchain/stores/message/in_memory/+esm");
+        const { default: RunnableWithMessageHistory } = await import("https://cdn.jsdelivr.net/npm/@langchain/core/runnables/+esm");
+        const { default: HumanMessage, AIMessage } = await import("https://cdn.jsdelivr.net/npm/@langchain/core/messages/+esm");
+        const TavilySearchResults=await import("https://cdn.jsdelivr.net/npm/@langchain/community/tools/tavily_search/+esm");
+        const pull =await import("https://cdn.jsdelivr.net/npm/langchain/hub/+esm");
+        
         const llm = new ChatOpenAI({
             modelName: "gpt-4-turbo",
             configuration: {
@@ -1242,16 +1250,6 @@ async function _config_user() {
     globalThis._chathistory = undefined;
     async function chat(message) {
         if (globalThis._chat === undefined) {
-            const { default: ChatOpenAI } = await import("https://cdn.jsdelivr.net/npm/@langchain/openai@0.0.28/+esm");
-            const { default: AgentExecutor } = await import("https://cdn.jsdelivr.net/npm/langchain/agents/+esm");
-            const { default: createOpenAIToolsAgent } = await import("https://cdn.jsdelivr.net/npm/langchain/agents/+esm");
-            const { default: ChatMessageHistory } = await import("https://cdn.jsdelivr.net/npm/langchain/stores/message/in_memory/+esm");
-            const { default: RunnableWithMessageHistory } = await import("https://cdn.jsdelivr.net/npm/@langchain/core/runnables/+esm");
-            const { default: HumanMessage, AIMessage } = await import("https://cdn.jsdelivr.net/npm/@langchain/core/messages/+esm");
-            const TavilySearchResults=await import("https://cdn.jsdelivr.net/npm/@langchain/community/tools/tavily_search/+esm");
-            const pull =await import("https://cdn.jsdelivr.net/npm/langchain/hub/+esm");
-
-
             const [chatcore, chathistory] = await createChatFunction();
             globalThis._chat = chatcore;
             globalThis._chathistory = chathistory;
