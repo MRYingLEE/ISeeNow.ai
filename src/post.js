@@ -1096,11 +1096,11 @@ async function _config_user() {
      */
     async function createChatFunction(template = undefined) {
         const ChatOpenAI = await import("https://cdn.jsdelivr.net/npm/@langchain/openai@0.0.28/+esm");
-        const { default: AgentExecutor } = await import("https://cdn.jsdelivr.net/npm/langchain/agents/+esm");
-        const { default: createOpenAIToolsAgent } = await import("https://cdn.jsdelivr.net/npm/langchain/agents/+esm");
-        const { default: ChatMessageHistory } = await import("https://cdn.jsdelivr.net/npm/langchain/stores/message/in_memory/+esm");
-        const { default: RunnableWithMessageHistory } = await import("https://cdn.jsdelivr.net/npm/@langchain/core/runnables/+esm");
-        const { default: HumanMessage, AIMessage } = await import("https://cdn.jsdelivr.net/npm/@langchain/core/messages/+esm");
+        const AgentExecutor = await import("https://cdn.jsdelivr.net/npm/langchain/agents/+esm");
+        const createOpenAIToolsAgent = await import("https://cdn.jsdelivr.net/npm/langchain/agents/+esm");
+        const ChatMessageHistory = await import("https://cdn.jsdelivr.net/npm/langchain/stores/message/in_memory/+esm");
+        const RunnableWithMessageHistory = await import("https://cdn.jsdelivr.net/npm/@langchain/core/runnables/+esm");
+        const messages = await import("https://cdn.jsdelivr.net/npm/@langchain/core/messages/+esm");
         const TavilySearchResults=await import("https://cdn.jsdelivr.net/npm/@langchain/community/tools/tavily_search/+esm");
         const pull =await import("https://cdn.jsdelivr.net/npm/langchain/hub/+esm");
 
@@ -1130,16 +1130,16 @@ async function _config_user() {
             prompt = await pull.pull("hwchase17/openai-tools-agent");
 
         // agent
-        const agent = await createOpenAIToolsAgent({ llm, tools, prompt });
+        const agent = await createOpenAIToolsAgent.createOpenAIToolsAgent({ llm, tools, prompt });
 
-        const agentExecutor = new AgentExecutor({ agent, tools });
+        const agentExecutor = new AgentExecutor.AgentExecutor({ agent, tools });
 
         // Step 2: Initialize a history array
-        const messageHistory = new ChatMessageHistory();
+        const messageHistory = new ChatMessageHistory.ChatMessageHistory();
 
         // Create an agent with chat history. A session id is needed per user in most real world scenarios.
         // But it isn't really used here because we are using a simple in memory ChatMessageHistory.
-        const agentWithChatHistory = new RunnableWithMessageHistory({
+        const agentWithChatHistory = new RunnableWithMessageHistory.RunnableWithMessageHistory({
             runnable: agentExecutor,
             config: { configurable: { sessionId: "ignored" } },
             getMessageHistory: (_sessionId) => messageHistory,
@@ -1228,7 +1228,7 @@ async function _config_user() {
             const mh = await messageHistory.getMessages();
 
             for (let m of mh) {
-                if (m instanceof HumanMessage) {
+                if (m instanceof messages.HumanMessage) {
                     console.log("Human:");
                     console.log(m.content);
                 } else {
