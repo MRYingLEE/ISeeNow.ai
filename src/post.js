@@ -1103,6 +1103,7 @@ async function _config_user() {
         const messages = await import("https://cdn.jsdelivr.net/npm/@langchain/core/messages/+esm");
         const TavilySearchResults=await import("https://cdn.jsdelivr.net/npm/@langchain/community/tools/tavily_search/+esm");
         const pull =await import("https://cdn.jsdelivr.net/npm/langchain/hub/+esm");
+        const WikipediaQueryRun = await import("https://cdn.jsdelivr.net/npm/@langchain/community/tools/wikipedia_query_run/+esm");
 
         const llm = new ChatOpenAI.ChatOpenAI({
             modelName: "gpt-4-turbo",
@@ -1113,9 +1114,14 @@ async function _config_user() {
         });
 
         // Define the tools the agent will have access to.
-        let tools = [];
-        if (AIEngine.avily_api_key?.trim().length >= 37) {
-            tools = [
+        const tool = new WikipediaQueryRun.WikipediaQueryRun({
+            topKResults: 3,
+            maxDocContentLength: 4000,
+          });
+        let tools = [tool];
+        
+        if (AIEngine.Tavily_api_key?.trim().length >= 37) {
+            tools = [tool,
                 new TavilySearchResults.TavilySearchResults({
                     maxResults: 3,
                     apiKey: AIEngine.avily_api_key,
