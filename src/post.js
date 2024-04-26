@@ -1016,7 +1016,7 @@ function _config_user() {
     }
 
 
-    // importScripts('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
+    importScripts('https://cdn.jsdelivr.net/npm/openai@4.38.5/index.min.js');
 
     // globalThis.image = async function (prompt) {
     //     const uuid = uuidv4();
