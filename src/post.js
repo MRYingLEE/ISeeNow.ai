@@ -1085,7 +1085,7 @@ async function _config_user() {
     /**
      * A tool for generating images with Open AIs Dall-E 2 or 3 API.
      */
-    class DallEAPIWrapper1 extends Tool {
+    class DallEAPIWrapper1 extends Tool.Tool {
         static lc_name() {
             return "DallEAPIWrapper"
         }
