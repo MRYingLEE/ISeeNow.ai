@@ -1021,7 +1021,7 @@ function _config_user() {
 
     globalThis.image2 = async function (prompt) {
         const {default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
-        const uuid = uuidv4();
+        const uuid = crypto.randomUUID(); //uuidv4();
         display_markdown("It may take 1 minute...", {}, { display_id: uuid });
 
         const openai = new OpenAI.OpenAI({
