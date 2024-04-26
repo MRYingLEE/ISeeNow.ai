@@ -1152,7 +1152,7 @@ async function _config_user() {
                 return;
             }
 
-            const uuid = uuidv4();
+            const uuid = crypto.randomUUID(); //uuidv4();
 
             console.time("Answer Stream");
             const eventStream = agentWithChatHistory.streamEvents(
@@ -1237,16 +1237,27 @@ async function _config_user() {
         return [chatCore, showHistory];
     }
 
-    const { default: ChatOpenAI } = await import("https://cdn.jsdelivr.net/npm/@langchain/openai@0.0.28/+esm");
-    const { default: AgentExecutor } = await import("langchain/agents");
-    const { default: createOpenAIToolsAgent } = await import("langchain/agents");
-    const { default: ChatMessageHistory } = await import("langchain/stores/message/in_memory");
-    const { default: RunnableWithMessageHistory } = await import("@langchain/core/runnables");
-    const { default: HumanMessage, AIMessage } = await import("@langchain/core/messages");
-    const { default: TavilySearchResults } = await import("@langchain/community/tools/tavily_search");
-    const { default: pull } = await import("langchain/hub");
-    const [chat, chathistory] = await createChatFunction();
 
-    globalThis.chat=chat;
-    globalThis.chathistory=chathistory;
+    globalThis._chat = undefined;
+    globalThis._chathistory = undefined;
+    async function chat(message) {
+        if (globalThis._chat === undefined) {
+            const { default: ChatOpenAI } = await import("https://cdn.jsdelivr.net/npm/@langchain/openai@0.0.28/+esm");
+            const { default: AgentExecutor } = await import("langchain/agents");
+            const { default: createOpenAIToolsAgent } = await import("langchain/agents");
+            const { default: ChatMessageHistory } = await import("langchain/stores/message/in_memory");
+            const { default: RunnableWithMessageHistory } = await import("@langchain/core/runnables");
+            const { default: HumanMessage, AIMessage } = await import("@langchain/core/messages");
+            const { default: TavilySearchResults } = await import("@langchain/community/tools/tavily_search");
+            const { default: pull } = await import("langchain/hub");
+            const [chatcore, chathistory] = await createChatFunction();
+            globalThis._chat = chatcore;
+            globalThis._chathistory = chathistory;
+        }
+
+        return globalThis._chat(message);
+    }
+
+    globalThis.chat = chat;
+    globalThis.chathistory = _chathistory;
 }
