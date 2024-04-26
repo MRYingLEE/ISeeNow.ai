@@ -1079,6 +1079,93 @@ async function _config_user() {
             });
     }
 
+    const Tool = await import("@langchain/core/tools");
+
+    globalThis.openai = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
+    /**
+     * A tool for generating images with Open AIs Dall-E 2 or 3 API.
+     */
+    class DallEAPIWrapper1 extends Tool {
+        static lc_name() {
+            return "DallEAPIWrapper"
+        }
+
+        name = "dalle_api_wrapper"
+
+        description =
+            "A wrapper around OpenAI DALL-E API. Useful for when you need to generate images from a text description. Input should be an image description."
+
+        static toolName = "dalle_api_wrapper"
+
+        model = "dall-e-3"
+
+        style = "vivid"
+
+        quality = "standard"
+
+        n = 1
+
+        size = "1024x1024"
+
+        responseFormat = "url"
+
+        constructor(fields) {
+            super(fields)
+            const openAIApiKey =
+                //   fields?.apiKey ??
+                //   fields?.openAIApiKey ??
+                //   getEnvironmentVariable("OPENAI_API_KEY")
+                AIEngine.openai_api_key;
+
+            const organization =
+                fields?.organization ?? getEnvironmentVariable("OPENAI_ORGANIZATION")
+
+            const clientConfig = {
+                apiKey: openAIApiKey,
+                organization,
+                dangerouslyAllowBrowser: true,
+                baseURL: AIEngine.openai_api_base_decorated  // added by Ying
+            }
+
+            this.client = new globalThis.openai.OpenAI(clientConfig)
+            this.model = fields?.model ?? fields?.modelName ?? this.model
+            this.style = fields?.style ?? this.style
+            this.quality = fields?.quality ?? this.quality
+            this.n = fields?.n ?? this.n
+            this.size = fields?.size ?? this.size
+            this.responseFormat = fields?.responseFormat ?? this.responseFormat
+            this.user = fields?.user
+        }
+
+        /** @ignore */
+        async _call(input) {
+            const response = await this.client.images.generate({
+                model: this.model,
+                prompt: input,
+                n: this.n,
+                size: this.size,
+                response_format: this.responseFormat,
+                style: this.style,
+                quality: this.quality,
+                user: this.user
+            })
+
+            let data = ""
+            if (this.responseFormat === "url") {
+                ;[data] = response.data
+                    .map(item => item.url)
+                    .filter(url => url !== "undefined")
+            } else {
+                ;[data] = response.data
+                    .map(item => item.b64_json)
+                    .filter(b64_json => b64_json !== "undefined")
+            }
+
+            return data
+        }
+    }
+
+
     // const openai_original = new globalThis["OpenAI"].OpenAI({
     //     baseURL: AIEngine.openai_api_base,
     //     apiKey: AIEngine.openai_api_key,
@@ -1101,8 +1188,8 @@ async function _config_user() {
         const ChatMessageHistory = await import("https://cdn.jsdelivr.net/npm/langchain/stores/message/in_memory/+esm");
         const RunnableWithMessageHistory = await import("https://cdn.jsdelivr.net/npm/@langchain/core/runnables/+esm");
         const messages = await import("https://cdn.jsdelivr.net/npm/@langchain/core/messages/+esm");
-        const TavilySearchResults=await import("https://cdn.jsdelivr.net/npm/@langchain/community/tools/tavily_search/+esm");
-        const pull =await import("https://cdn.jsdelivr.net/npm/langchain/hub/+esm");
+        const TavilySearchResults = await import("https://cdn.jsdelivr.net/npm/@langchain/community/tools/tavily_search/+esm");
+        const pull = await import("https://cdn.jsdelivr.net/npm/langchain/hub/+esm");
         const WikipediaQueryRun = await import("https://cdn.jsdelivr.net/npm/@langchain/community/tools/wikipedia_query_run/+esm");
 
         const llm = new ChatOpenAI.ChatOpenAI({
@@ -1114,14 +1201,21 @@ async function _config_user() {
         });
 
         // Define the tools the agent will have access to.
-        const tool = new WikipediaQueryRun.WikipediaQueryRun({
+        const tool1 = new WikipediaQueryRun.WikipediaQueryRun({
             topKResults: 3,
             maxDocContentLength: 4000,
+        });
+
+        const tool2= new DallEAPIWrapper({
+            n: 1, // Default
+            model: "dall-e-3", // Default
+            apiKey: AIEngine.openai_api_key, // Default
           });
-        let tools = [tool];
-        
+
+        let tools = [tool1, tool2];
+
         if (AIEngine.Tavily_api_key?.trim().length >= 37) {
-            tools = [tool,
+            tools = [tool1, tool2,
                 new TavilySearchResults.TavilySearchResults({
                     maxResults: 3,
                     apiKey: AIEngine.avily_api_key,
