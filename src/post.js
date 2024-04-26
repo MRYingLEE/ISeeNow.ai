@@ -1242,17 +1242,17 @@ async function _config_user() {
     globalThis._chathistory = undefined;
     async function chat(message) {
         if (globalThis._chat === undefined) {
-            // const { default: ChatOpenAI } = await import("https://cdn.jsdelivr.net/npm/@langchain/openai@0.0.28/+esm");
+            const { default: ChatOpenAI } = await import("https://cdn.jsdelivr.net/npm/@langchain/openai@0.0.28/+esm");
             // const { default: AgentExecutor } = await import("langchain/agents");
             // const { default: createOpenAIToolsAgent } = await import("langchain/agents");
             // const { default: ChatMessageHistory } = await import("langchain/stores/message/in_memory");
             // const { default: RunnableWithMessageHistory } = await import("@langchain/core/runnables");
             // const { default: HumanMessage, AIMessage } = await import("@langchain/core/messages");
-            // const { default: TavilySearchResults } = await import("@langchain/community/tools/tavily_search");
+            const { default: TavilySearchResults } = await import("https://cdn.jsdelivr.net/npm/@langchain/community@0.0.52/+esm");
             // const { default: pull } = await import("langchain/hub");
-            const { ChatOpenAI, AgentExecutor, createOpenAIToolsAgent, ChatMessageHistory, RunnableWithMessageHistory, HumanMessage, AIMessage, pull, TavilySearchResults } 
-                        = await import("https://cdn.jsdelivr.net/npm/@langchain/openai@0.0.28/+esm");
-                        
+            const { AgentExecutor, createOpenAIToolsAgent, ChatMessageHistory, RunnableWithMessageHistory, HumanMessage, AIMessage, pull } 
+                        = await import("https://cdn.jsdelivr.net/npm/langchain@0.1.36/+esm");
+
             const [chatcore, chathistory] = await createChatFunction();
             globalThis._chat = chatcore;
             globalThis._chathistory = chathistory;
