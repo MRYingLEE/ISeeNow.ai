@@ -1016,31 +1016,33 @@ function _config_user() {
     }
 
 
-    importScripts('https://cdn.jsdelivr.net/npm/openai@4.38.5/index.min.js');
+    // importScripts('https://cdn.jsdelivr.net/npm/openai@4.38.5/index.min.js');
+    
 
-    // globalThis.image = async function (prompt) {
-    //     const uuid = uuidv4();
-    //     display_markdown("It may take 1 minute...", {}, { display_id: uuid });
+    globalThis.image2 = async function (prompt) {
+        const {default: OpenAI} = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
+        const uuid = uuidv4();
+        display_markdown("It may take 1 minute...", {}, { display_id: uuid });
 
-    //     const openai = new globalThis["OpenAI"].OpenAI({
-    //         baseURL: AIEngine.openai_api_base_decorated,
-    //         apiKey: AIEngine.openai_api_key,
-    //     });
+        const openai = new OpenAI.OpenAI({
+            baseURL: AIEngine.openai_api_base_decorated,
+            apiKey: AIEngine.openai_api_key,
+        });
 
-    //     const response = await openai.images.generate({
-    //         prompt: prompt,
-    //         model: 'dall-e-3',
-    //         n: 1,
-    //         quality: 'standard',
-    //         response_format: 'url',
-    //         size: '1024x1024',
-    //         style: 'vivid',
-    //     });
+        const response = await openai.images.generate({
+            prompt: prompt,
+            model: 'dall-e-3',
+            n: 1,
+            quality: 'standard',
+            response_format: 'url',
+            size: '1024x1024',
+            style: 'vivid',
+        });
 
-    //     const imageUrl = response.data[0].url;
+        const imageUrl = response.data[0].url;
 
-    //     update_markdown("![" + prompt + "](" + imageUrl + ")", {}, { display_id: uuid });
-    // };
+        update_markdown("![" + prompt + "](" + imageUrl + ")", {}, { display_id: uuid });
+    };
 
     // An implementation without openai package
     globalThis.image = async function (prompt) {
