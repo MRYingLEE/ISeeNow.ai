@@ -1151,7 +1151,8 @@ async function _config_user() {
                 writable: true,
                 value: void 0
             });
-
+            const organization = fields?.organization ?? '';
+            
             const clientConfig = {
                 apiKey: AIEngine.openai_api_key, // modified by Ying
                 organization,
