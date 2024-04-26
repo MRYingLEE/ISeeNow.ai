@@ -72,7 +72,7 @@ export async function createChatFunction(template = undefined) {
       return;
     }
 
-    const uuid = uuidv4();
+    const uuid = crypto.randomUUID();// uuidv4();
 
     console.time("Answer Stream");
     const eventStream = agentWithChatHistory.streamEvents(
@@ -87,7 +87,7 @@ export async function createChatFunction(template = undefined) {
       }
     );
 
-    const display_id = uuidv4();
+    const display_id = crypto.randomUUID();// uuidv4();
 
     let md = "";
     display_markdown(md, {}, { display_id: display_id });

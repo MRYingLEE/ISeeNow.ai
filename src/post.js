@@ -1175,7 +1175,7 @@ async function _config_user() {
                 }
             );
 
-            const display_id = uuidv4();
+            const display_id = crypto.randomUUID();// uuidv4();
 
             let md = "";
             display_markdown(md, {}, { display_id: display_id });
