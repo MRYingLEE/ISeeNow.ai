@@ -1243,15 +1243,14 @@ async function _config_user() {
     async function chat(message) {
         if (globalThis._chat === undefined) {
             const { default: ChatOpenAI } = await import("https://cdn.jsdelivr.net/npm/@langchain/openai@0.0.28/+esm");
-            // const { default: AgentExecutor } = await import("langchain/agents");
-            // const { default: createOpenAIToolsAgent } = await import("langchain/agents");
-            // const { default: ChatMessageHistory } = await import("langchain/stores/message/in_memory");
-            // const { default: RunnableWithMessageHistory } = await import("@langchain/core/runnables");
-            // const { default: HumanMessage, AIMessage } = await import("@langchain/core/messages");
-            const { default: TavilySearchResults } = await import("https://cdn.jsdelivr.net/npm/@langchain/community@0.0.52/+esm");
-            // const { default: pull } = await import("langchain/hub");
-            const { AgentExecutor, createOpenAIToolsAgent, ChatMessageHistory, RunnableWithMessageHistory, HumanMessage, AIMessage, pull } 
-                        = await import("https://cdn.jsdelivr.net/npm/langchain@0.1.36/+esm");
+            const { default: AgentExecutor } = await import("https://cdn.jsdelivr.net/npm/langchain/agents/+esm");
+            const { default: createOpenAIToolsAgent } = await import("https://cdn.jsdelivr.net/npm/langchain/agents/+esm");
+            const { default: ChatMessageHistory } = await import("https://cdn.jsdelivr.net/npm/langchain/stores/message/in_memory/+esm");
+            const { default: RunnableWithMessageHistory } = await import("https://cdn.jsdelivr.net/npm/@langchain/core/runnables/+esm");
+            const { default: HumanMessage, AIMessage } = await import("https://cdn.jsdelivr.net/npm/@langchain/core/messages/+esm");
+            const TavilySearchResults=await import("https://cdn.jsdelivr.net/npm/@langchain/community/tools/tavily_search/+esm");
+            const pull =await import("https://cdn.jsdelivr.net/npm/langchain/hub/+esm");
+
 
             const [chatcore, chathistory] = await createChatFunction();
             globalThis._chat = chatcore;
