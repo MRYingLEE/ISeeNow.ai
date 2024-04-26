@@ -1103,8 +1103,8 @@ async function _config_user() {
         const { default: HumanMessage, AIMessage } = await import("https://cdn.jsdelivr.net/npm/@langchain/core/messages/+esm");
         const TavilySearchResults=await import("https://cdn.jsdelivr.net/npm/@langchain/community/tools/tavily_search/+esm");
         const pull =await import("https://cdn.jsdelivr.net/npm/langchain/hub/+esm");
-        
-        const llm = new ChatOpenAI({
+
+        const llm = new ChatOpenAI.ChatOpenAI({
             modelName: "gpt-4-turbo",
             configuration: {
                 baseURL: AIEngine.openai_api_base,
@@ -1116,7 +1116,7 @@ async function _config_user() {
         let tools = [];
         if (AIEngine.avily_api_key?.trim().length >= 37) {
             tools = [
-                new TavilySearchResults({
+                new TavilySearchResults.TavilySearchResults({
                     maxResults: 3,
                     apiKey: AIEngine.avily_api_key,
                 }),
@@ -1127,7 +1127,7 @@ async function _config_user() {
 
         if (!prompt)
             // Template
-            prompt = await pull("hwchase17/openai-tools-agent");
+            prompt = await pull.pull("hwchase17/openai-tools-agent");
 
         // agent
         const agent = await createOpenAIToolsAgent({ llm, tools, prompt });
