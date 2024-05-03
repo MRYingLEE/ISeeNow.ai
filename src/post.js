@@ -1254,7 +1254,7 @@ async function _config_user() {
             tools = [tool1, tool2,
                 new TavilySearchResults.TavilySearchResults({
                     maxResults: 3,
-                    apiKey: AIEngine.avily_api_key,
+                    apiKey: AIEngine.Tavily_api_key,
                 }),
             ];
         }
