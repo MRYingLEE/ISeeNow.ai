@@ -974,7 +974,7 @@ async function _config_user() {
 
     globalThis.ask = async function (question, params = {}) {
         preferedParams = {
-            model: "gpt-4-0125-preview",
+            model: globalThis.AIEngine.model,
             messages: [{ role: 'user', content: question }],
             stream: true,
         };
@@ -986,7 +986,7 @@ async function _config_user() {
 
     globalThis.correct = async function (question, params = {}) {
         preferedParams = {
-            model: "gpt-4-0125-preview",
+            model: globalThis.AIEngine.model,
             messages: [{ role: 'user', content: question }],
             stream: true
         };
@@ -1005,7 +1005,7 @@ async function _config_user() {
 
     globalThis.mcq = async function (question, params = {}) {
         preferedParams = {
-            model: "gpt-4-0125-preview",
+            model: globalThis.AIEngine.model,
             messages: [{ role: 'user', content: question }],
             stream: true
         };
@@ -1229,7 +1229,7 @@ async function _config_user() {
         const WikipediaQueryRun = await import("https://cdn.jsdelivr.net/npm/@langchain/community/tools/wikipedia_query_run/+esm");
 
         const llm = new ChatOpenAI.ChatOpenAI({
-            modelName: "gpt-4-turbo",
+            modelName: globalThis.AIEngine.model,
             configuration: {
                 baseURL: AIEngine.openai_api_base,
             },
