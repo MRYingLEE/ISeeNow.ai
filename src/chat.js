@@ -17,7 +17,7 @@ const { default: pull } = await import("langchain/hub");
 export async function createChatFunction(template = undefined) {
   // LLM
   const llm = new ChatOpenAI({
-    modelName: "gpt-4-turbo",
+    modelName: "gpt-4o",
     configuration: {
       baseURL: AIEngine.openai_api_base,
     },
