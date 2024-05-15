@@ -971,12 +971,12 @@ async function _config_user() {
         let js = phrasesByUser(splitted, funcDict);
 
         if (js.length === 0) return code;
-        ijs.display.json(js);
+        // ijs.display.json(js);
 
         let newCode = [];
 
         js.forEach(j => {
-            ijs.display.json(j);
+            // ijs.display.json(j);
             const funcName = j.User.slice(1);
             console.debug(funcName);
             let func = funcDict[funcName];
