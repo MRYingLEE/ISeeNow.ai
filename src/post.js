@@ -4,9 +4,9 @@ globalThis.AIEngine = {
     debugMode: false,
     openai_api_base_decorated: 'https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2',
     openai_api_base: 'https://delta.helloway.workers.dev/v1',
-    model: 'gpt-4-turbo',
+    model: 'gpt-4o',
     openai_api_key: 'test-01-user-Hong-Kong-Traditional-Chinese-20240901', // fake for testing
-    Tavily_api_key: ''// fake for testing
+    Tavily_api_key: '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'// fake for testing
 }
 
 
@@ -1159,7 +1159,7 @@ async function _config_user() {
 
     globalThis.ask = async function (question, params = {}) {
         preferedParams = {
-            model: "gpt-4-0125-preview",
+            model: globalThis.AIEngine.model,
             messages: [{ role: 'user', content: question }],
             stream: true,
         };
@@ -1171,7 +1171,7 @@ async function _config_user() {
 
     globalThis.correct = async function (question, params = {}) {
         preferedParams = {
-            model: "gpt-4-0125-preview",
+            model: globalThis.AIEngine.model,
             messages: [{ role: 'user', content: question }],
             stream: true
         };
@@ -1190,7 +1190,7 @@ async function _config_user() {
 
     globalThis.mcq = async function (question, params = {}) {
         preferedParams = {
-            model: "gpt-4-0125-preview",
+            model: globalThis.AIEngine.model,
             messages: [{ role: 'user', content: question }],
             stream: true
         };
@@ -1414,7 +1414,7 @@ async function _config_user() {
         const WikipediaQueryRun = await import("https://cdn.jsdelivr.net/npm/@langchain/community/tools/wikipedia_query_run/+esm");
 
         const llm = new ChatOpenAI.ChatOpenAI({
-            modelName: "gpt-4-turbo",
+            modelName: globalThis.AIEngine.model,
             configuration: {
                 baseURL: AIEngine.openai_api_base,
             },
@@ -1439,7 +1439,7 @@ async function _config_user() {
             tools = [tool1, tool2,
                 new TavilySearchResults.TavilySearchResults({
                     maxResults: 3,
-                    apiKey: AIEngine.avily_api_key,
+                    apiKey: AIEngine.Tavily_api_key,
                 }),
             ];
         }
