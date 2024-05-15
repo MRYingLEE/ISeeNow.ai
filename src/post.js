@@ -751,95 +751,280 @@ async function _config_user() {
         update_data({ "text/markdown": markdown1 }, metadata, transient);
     }
 
-    function extractMessagesAndUsers(text, users) {
-        // Create a regular expression string contains all possible users
-        let userRegexString = "@(" + users.join("|") + ")(?=[^a-zA-Z0-9.])";
-        let userRegex = new RegExp(userRegexString, "g")
+    function text2Phrases(input, funcDict) {
+        const validUsers = Object.keys(funcDict);
+        // Helper function: Escape special characters for regex safety
+        const escapeRegExp = (text) => text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
 
-        // Find users mentioned in the text
-        let mentionedUsers = text.match(userRegex) || [];
+        // Ensure validUsers is an array and sort users by length (longest first) to avoid partial matching issues
+        const sortedUsers = Array.isArray(validUsers) ? validUsers.slice().sort((a, b) => b.length - a.length) : [];
 
-        // Remove the users from text
-        let finalMessage = text.replace(userRegex, "").trim();
+        // Build the regex pattern to match user names not within quotes
+        const userPattern = sortedUsers.map(u => '@' + escapeRegExp(u)).join('|');
+        const regex = new RegExp(`(?<!['"\`])(${userPattern})(?![\\-_\\.])`, 'g');
 
-        // //TODO: a bug for "@ask"!!! This is a temp paching
-        // if ((mentionedUsers.length === 0) && (finalMessage.startsWith("@"))){
-        //     mentionedUsers = finalMessage;
-        //     finalMessage = '';
-        // }
-        return [finalMessage, mentionedUsers];
+        // Plain text quote match pattern for single ('), double ("), and backticks (`)
+        const quotePattern = /(['"`])(?:(?=(\\?))\2.)*?\1/g;
+
+        // Replace quoted segments with placeholders to avoid splitting them
+        const placeholders = [];
+        let index = 0;
+        const sanitizedInput = input.replace(quotePattern, (match) => {
+            const placeholder = `<<${index++}>>`;
+            placeholders.push(match);
+            return placeholder;
+        });
+
+        // Capture splitting points and user mentions
+        let lastEndIndex = 0;
+        const extracts = [];
+        let match;
+        while ((match = regex.exec(sanitizedInput)) !== null) {
+            const mentionedUser = match[0];
+            const startIdx = match.index;
+            if (startIdx > lastEndIndex) {
+                extracts.push(sanitizedInput.slice(lastEndIndex, startIdx).replace(/<<(\d+)>>/g, (_, i) => placeholders[i]));
+            }
+            extracts.push(mentionedUser);
+            lastEndIndex = regex.lastIndex;
+        }
+        if (lastEndIndex < sanitizedInput.length) {
+            extracts.push(sanitizedInput.slice(lastEndIndex).replace(/<<(\d+)>>/g, (_, i) => placeholders[i]));
+        }
+
+        return extracts;
     }
 
-    let getGlobalStringFunctions = () => {
-        let funcList = [];
-        for (let key in globalThis) {
+    function phrasesByUser(phrases, funcDict) {
+        const validUsers = Object.keys(funcDict);
+        // Convert validUsers array to a Set prefixed with '@'
+        const userSet = new Set(validUsers.map(user => '@' + user));
+
+        // Initialize pre-text and post-text arrays
+        const preTextList = Array(phrases.length).fill('');
+        const postTextList = Array(phrases.length).fill('');
+
+        // Prepare preTextList
+        phrases.forEach((phrase, index) => {
+            if (userSet.has(phrase)) {
+                // If current phrase is a user, carry forward the previous pre-text value
+                preTextList[index] = index > 0 ? preTextList[index - 1] : '';
+            } else {
+                // Otherwise, append current phrase to the previous pre-text value
+                preTextList[index] = (index > 0 ? preTextList[index - 1] + " " : '') + phrase.trim();
+            }
+        });
+
+        // Prepare postTextList in reverse order
+        for (let i = phrases.length - 1; i >= 0; i--) {
+            if (i === phrases.length - 1) {
+                postTextList[i] = "";
+            } else {
+                const nxt = userSet.has(phrases[i + 1]) ? "" : phrases[i + 1].trim();
+
+                // If current phrase is a user, carry forward the next post-text value
+                postTextList[i] = nxt + " " + postTextList[i + 1];
+            }
+        }
+
+        // Construct the structured data list
+        const result = phrases.reduce((acc, phrase, index) => {
+            if (userSet.has(phrase)) {
+                acc.push({
+                    User: phrase,
+                    Pre_text: preTextList[index],
+                    Post_text: postTextList[index]
+                });
+            }
+            return acc;
+        }, []);
+
+        // // Debug output (optional)
+        // console.debug("Pre_text:", JSON.stringify(preTextList));
+        // console.debug("Post_text:", JSON.stringify(postTextList));
+        // console.debug("result:", JSON.stringify(result));
+
+        return result;
+    }
+
+    // function runTests() {
+    //     // Common validUsers
+    //     const validUsers = ['user', 'User.Name', 'Data1', 'then', 'boss', 'Super_User17', 'vitalic.89', 'ユーザー', '用户', 'carl_0', 'alice', 'bob.eve', 'Charlie_Liu', 'علی', 'Иван', 'έλενα', '山田太郎', 'Anna-Marie', 'Ólafur', 'Brontë'];
+
+    //     const testCases = [
+    //         { input: "Hello @User.Name nice to meet you.", expected: ["Hello ", "@User.Name", " nice to meet you."] },
+    //         { input: "Please inform @then and @boss about the meeting.", expected: ["Please inform ", "@then", " and ", "@boss", " about the meeting."] },
+    //         { input: "@Super_User17 finished the task!", expected: ["@Super_User17", " finished the task!"] },
+    //         { input: "Is @vitalic.89 confirmed for the event?", expected: ["Is ", "@vitalic.89", " confirmed for the event?"] },
+    //         { input: "さようなら、@ユーザー!", expected: ["さようなら、", "@ユーザー", "!"] },
+    //         { input: "@用户, can you check this issue?", expected: ["@用户", ", can you check this issue?"] },
+    //         { input: "Call @carl_0 about the budget issue.", expected: ["Call ", "@carl_0", " about the budget issue."] },
+    //         { input: "I trust @alice will handle @bob.eve's reports.", expected: ["I trust ", "@alice", " will handle ", "@bob.eve", "'s reports."] },
+    //         { input: "What was @Charlie_Liu saying in the chat?", expected: ["What was ", "@Charlie_Liu", " saying in the chat?"] },
+    //         { input: "Did @علی submit the files yesterday?", expected: ["Did ", "@علی", " submit the files yesterday?"] },
+    //         { input: "Please, @Иван, finish the translation.", expected: ["Please, ", "@Иван", ", finish the translation."] },
+    //         { input: "Call @έλενα about the new proposal.", expected: ["Call ", "@έλενα", " about the new proposal."] },
+    //         { input: "@山田太郎, 状況はどうですか?", expected: ["@山田太郎", ", 状況はどうですか?"] },
+    //         { input: "@Anna-Marie's schedule is packed tomorrow.", expected: ["@Anna-Marie", "'s schedule is packed tomorrow."] },
+    //         { input: "Has anybody seen @Ólafur today?", expected: ["Has anybody seen ", "@Ólafur", " today?"] },
+    //         { input: "@Brontë has the results of the experiment.", expected: ["@Brontë", " has the results of the experiment."] },
+    //         { input: "The update, mentioned by @boss, was crucial.", expected: ["The update, mentioned by ", "@boss", ", was crucial."] },
+    //         { input: "@Super_User17 and @then will join later.", expected: ["@Super_User17", " and ", "@then", " will join later."] },
+    //         { input: "'@user' is not the same as @user in terms of mentions.", expected: ["'@user' is not the same as ", "@user", " in terms of mentions."] },
+    //         { input: "The developers, @alice, @bob.eve, and @Charlie_Liu, are on the project.", expected: ["The developers, ", "@alice", ", ", "@bob.eve", ", and ", "@Charlie_Liu", ", are on the project."] },
+    //         { input: "@alice", expected: ["@alice"] },
+    //     ];
+
+    //     testCases.forEach((testCase, index) => {
+    //         const { input, expected } = testCase;
+    //         const result = text2Phrases(input, validUsers);
+    //         console.debug(`Test Case ${index + 1}: ${JSON.stringify(input)}`);
+    //         console.debug(`Expected: ${JSON.stringify(expected)}`);
+    //         console.debug(`Received: ${JSON.stringify(result)}`);
+    //         console.debug(`Result: ${JSON.stringify(result) === JSON.stringify(expected) ? 'PASS' : 'FAIL'}`);
+    //         console.debug('-----------------------------------------');
+    //     });
+
+    // // Test sample functions
+    // let fun1 = function (a) { };
+    // function fun2(a = 5 * 6 / 3, b) { };
+    // let fun3 = (a, b, c = "4", ...d) => { };
+    // function then(a, b) { }
+
+    // console.debug(`List of parameters of ${fun1.name || 'fun1'}:`, getParamsCount(fun1));
+    // console.debug(`List of parameters of ${fun2.name || 'fun2'}:`, getParamsCount(fun2));
+    // console.debug(`List of parameters of ${fun3.name || 'fun3'}:`, getParamsCount(fun3));
+    // console.debug(`List of parameters of ${then.name || 'then'}:`, getParamsCount(then));
+    // }
+
+    function getParamsCount(func) {
+        // Convert function to string
+        let str = func.toString();
+
+        // Remove comments of the form /* ... */
+        // and those of the form //
+        str = str.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/(.)*/g, '');
+        console.debug(`str1:${str}`);
+
+        // Trim spaces and remove function body if present
+        str = str.replace(/=>\s*{[\s\S]*}/, '').replace(/{[\s\S]*}/, '') + ")";
+        console.debug(`str2:${str}`);
+
+        // Extract the argument string
+        let args = str.slice(str.indexOf('(') + 1, str.indexOf(')'));
+        console.debug(`args:${args}`);
+
+        // Use a regex to match arguments, ignoring spaces and handling spread and defaults properly
+        let params = args.split(',').map(param => param.trim());
+        console.debug(`params:${JSON.stringify(params)}`);
+        // Count parameters that do not have default values and don't include '...'
+        let paramsCount = params.filter(param => {
+            // Remove inline comments inside parameters
+            param = param.replace(/\/\*[\s\S]*?\*\//g, '');
+
+            return param.length > 0 && !/=[\s\S]*$/.test(param) && !param.includes('...');
+        }).length;
+
+        return paramsCount;
+    }
+
+    const getFunctionsDict = (hidenFunctions) => {
+        const funcDict = {};
+
+        for (const key in globalThis) {
+            if (hidenFunctions[key]) continue;
+
             try {
+                const func = globalThis[key];
+                if (!func) continue;
+
                 // Check if the global property is a function
-                if (typeof globalThis[key] === 'function') {
-                    // Get parameter list using toString and a regex
-                    let params = globalThis[key].toString().match(/\(([^)]+)\)/)[1].split(', ');
-                    // if the first parameter is string and others are optional (or no parameter)
-                    // if(params[0] === 'string' && params.slice(1).every(param => param.includes('='))){
-                    if (params.slice(1).every(param => param.includes('='))) {
-                        funcList.push(key);
+                if (typeof func === 'function') {
+                    if (!func.constructor) {
+                        console.log(`func ${key} has no constructor!`);
+                        continue;
+                    }
+                    const isAsync = func.constructor.name === "AsyncFunction";
+                    const paramsCount = getParamsCount(func); // Use the function's length property to get parameter count
+
+                    if (paramsCount < 3) {
+                        funcDict[key] = { iAsync: isAsync, paramsCount: paramsCount };
                     }
                 }
-            } catch (err) { }
+            } catch (err) {
+                // Handle potential errors (Accommodate specific scenarios where property access may fail)
+                console.error(`Error processing global property ${key}:`, err);
+            }
         }
-        return funcList;
+
+        return funcDict;
     };
 
     // The function anytext2js takes `code` as an input and modifies it.
-    globalThis.anytext2js = function (code) {
+    anytext2js = function (code) {
         // Retrieve the list of global string functions.
-        let funcList = getGlobalStringFunctions();
+        if (!code.includes("@")) return code;
 
-        // Extract messages and users from code and functions.
-        let [message, users] = extractMessagesAndUsers(code, funcList);
-        console.debug("users", users);
-        console.debug("message", message);
-        // If there is only one user.
-        if (users.length == 1) {
-            // Retrieve the respective function from global object.
-            let func = globalThis[users[0].slice(1)];
+        let funcDict = getFunctionsDict(AIEngine.hiddenFuncs);
 
-            if (!func) return code;
+        const splitted = text2Phrases(code, funcDict);
+        let js = phrasesByUser(splitted, funcDict);
 
-            // Check if the function is async.
-            const isAsync = func.constructor.name === "AsyncFunction";
+        if (js.length === 0) return code;
+        ijs.display.json(js);
 
-            // Get the number of parameters.
-            const paramsCount = func.length;
-            if (message === undefined) {
-                let newCode = users[0].slice(1) + "('');";
-                if (isAsync) {
-                    newCode = 'await ' + newCode;
-                };
+        let newCode = [];
 
-                console.debug(newCode);
-                return newCode;
-            } else {
+        js.forEach(j => {
+            ijs.display.json(j);
+            const funcName = j.User.slice(1);
+            console.debug(funcName);
+            let func = funcDict[funcName];
 
-                const message_object = {
-                    value: JSON.stringify(message)
-                };
-                let escapedMessage = JSON.stringify(message_object);
-                let newCode = users[0].slice(1) + "(JSON.parse(" + escapedMessage + "['value']));";
-                // If the function is async.
-                if (isAsync) {
-                    newCode = 'await ' + newCode;
-                };
+            if (func) {
 
-                console.debug(newCode);
-                return newCode;
+                // Check if the function is async.
+                const isAsync = func.isAsync;
+                const codePrefix = isAsync ? 'await ' : '';
+
+                // Get the number of parameters.
+                const paramsCount = func.paramsCount;
+
+                if (paramsCount === 0) {
+                    newCode.push(codePrefix + funcName);
+                } else if (paramsCount === 1) {
+                    const whole_text = j.Pre_text + ' ' + j.Post_text;
+                    console.debug(`whole_text:${whole_text}`);
+
+                    const message_object = {
+                        value: JSON.stringify(whole_text)
+                    };
+                    let escapedMessage = JSON.stringify(message_object);
+                    newCode.push(codePrefix + funcName + "(JSON.parse(" + escapedMessage + "['value']));");
+
+                } else if (paramsCount === 2) {
+                    const message_object_pre = {
+                        value: JSON.stringify(j.Pre_text)
+                    };
+                    const message_object_post = {
+                        value: JSON.stringify(j.Post_text)
+                    };
+                    let escapedMessage_pre = JSON.stringify(message_object_pre);
+                    let escapedMessage_post = JSON.stringify(message_object_post);
+
+                    console.debug(funcName);
+                    newCode.push(codePrefix + funcName + "(JSON.parse(" + escapedMessage_pre + "['value']), JSON.parse(" + escapedMessage_post + "['value']));");
+                }
             }
         }
-        // If there are multiple users, return the original code.
-        return code;
+        );
+
+        return newCode.join(' ');
     }
 
     globalThis["anytext2js"] = globalThis.anytext2js;
-
+    
+    AIEngine.hiddenFuncs=getFunctionsDict({});
 
     //------------------------------------------ Adpated from https://github.com/lukeed/fetch-event-stream -----
     class LineTransformer extends TransformStream {
@@ -1152,7 +1337,7 @@ async function _config_user() {
                 value: void 0
             });
             const organization = fields?.organization ?? '';
-            
+
             const clientConfig = {
                 apiKey: AIEngine.openai_api_key, // modified by Ying
                 organization,
@@ -1242,11 +1427,11 @@ async function _config_user() {
             maxDocContentLength: 4000,
         });
 
-        const tool2= new DallEAPIWrapper({
+        const tool2 = new DallEAPIWrapper({
             n: 1, // Default
             model: "dall-e-3", // Default
             apiKey: AIEngine.openai_api_key, // Default
-          });
+        });
 
         let tools = [tool1, tool2];
 
