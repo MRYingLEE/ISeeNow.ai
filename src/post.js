@@ -950,7 +950,7 @@ async function _config_user() {
                     const paramsCount = getParamsCount(func); // Use the function's length property to get parameter count
 
                     if (paramsCount < 3) {
-                        funcDict[key] = { iAsync: isAsync, paramsCount: paramsCount };
+                        funcDict[key] = { isAsync: isAsync, paramsCount: paramsCount };
                     }
                 }
             } catch (err) {
