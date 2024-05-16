@@ -1024,9 +1024,16 @@ async function _config_user() {
         return newCode.join(' ');
     }
 
-    globalThis["anytext2js"] = globalThis.anytext2js;
+    // for debug convenience
+    globalThis.text2Phrases = text2Phrases;
+    globalThis.phrasesByUser = phrasesByUser;
+    globalThis.getParamsCount = getParamsCount;
+    globalThis.getFunctionsDict = getFunctionsDict;
+
     
-    AIEngine.hiddenFuncs=getFunctionsDict({});
+    globalThis["anytext2js"] = globalThis.anytext2js;
+
+    AIEngine.hiddenFuncs = getFunctionsDict({});
 
     //------------------------------------------ Adpated from https://github.com/lukeed/fetch-event-stream -----
     class LineTransformer extends TransformStream {
