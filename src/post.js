@@ -1575,10 +1575,22 @@ async function _config_user() {
         return [chatCore, showHistory];
     }
 
-
+    globalThis._chatWithRoles={}
     globalThis._chat = undefined;
     globalThis._chathistory = undefined;
-    async function chat(message) {
+    async function chat(message, roleName=undefined) {
+        if (roleName) {
+            if (!globalThis._chatWithRoles[roleName]) {
+                const template = AIEngine.roles[roleName];
+
+                const [chatcore, chathistory] = await createChatFunction(template);
+    
+                globalThis._chatWithRoles[roleName]=chatcore;
+                // globalThis._chathistory = chathistory;
+            }          
+            return globalThis._chatWithRoles[roleName]._chat(message);
+        }
+            
         if (globalThis._chat === undefined) {
             const [chatcore, chathistory] = await createChatFunction();
             globalThis._chat = chatcore;
