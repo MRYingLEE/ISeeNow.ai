@@ -1580,6 +1580,7 @@ async function _config_user() {
             // Check if the message is empty, if so, clear the history
             if (message.trim().length === 0) {
                 messageHistory.clear();
+                console.log("The chat history has been cleared!");
                 return;
             }
 
