@@ -1030,7 +1030,7 @@ async function _config_user() {
     globalThis.getParamsCount = getParamsCount;
     globalThis.getFunctionsDict = getFunctionsDict;
 
-    
+
     globalThis["anytext2js"] = globalThis.anytext2js;
 
     AIEngine.hiddenFuncs = getFunctionsDict({});
@@ -1422,6 +1422,8 @@ async function _config_user() {
         const pull = await import("https://cdn.jsdelivr.net/npm/langchain/hub/+esm");
         const WikipediaQueryRun = await import("https://cdn.jsdelivr.net/npm/@langchain/community/tools/wikipedia_query_run/+esm");
 
+        const { SystemMessagePromptTemplate, ChatPromptTemplate, MessagesPlaceholder, HumanMessagePromptTemplate } = await import('https://cdn.jsdelivr.net/npm/langchain@0.1.37/prompts/+esm');
+
         const llm = new ChatOpenAI.ChatOpenAI({
             modelName: globalThis.AIEngine.model,
             configuration: {
@@ -1453,11 +1455,18 @@ async function _config_user() {
             ];
         }
 
-        let prompt = template;
-
-        if (!prompt)
+        let prompt;
+        if (!template)
             // Template
-            prompt = await pull.pull("hwchase17/openai-tools-agent");
+            prompt = await pull.pull("hwchase17/openai-tools-agent")
+        else {
+            prompt = ChatPromptTemplate.fromMessages([
+                ["system", AIEngine.roles[template]],
+                new MessagesPlaceholder("chat_history"),
+                ["human", "{input}"],
+                new MessagesPlaceholder("agent_scratchpad"),
+            ]);
+        }
 
         // agent
         const agent = await createOpenAIToolsAgent.createOpenAIToolsAgent({ llm, tools, prompt });
@@ -1575,22 +1584,25 @@ async function _config_user() {
         return [chatCore, showHistory];
     }
 
-    globalThis._chatWithRoles={}
+    globalThis._chatWithRoles = {}
     globalThis._chat = undefined;
     globalThis._chathistory = undefined;
-    async function chat(message, roleName=undefined) {
+
+    async function chat(message, roleName = undefined) {
+        console.log(roleName);
         if (roleName) {
             if (!globalThis._chatWithRoles[roleName]) {
                 const template = AIEngine.roles[roleName];
 
-                const [chatcore, chathistory] = await createChatFunction(template);
-    
-                globalThis._chatWithRoles[roleName]=chatcore;
+                const [chatcore, chathistory] = await createChatFunction(roleName);
+
+                globalThis._chatWithRoles[roleName] = chatcore;
                 // globalThis._chathistory = chathistory;
-            }          
-            return globalThis._chatWithRoles[roleName]._chat(message);
+                console.log(roleName);
+            }
+            return globalThis._chatWithRoles[roleName](message);
         }
-            
+
         if (globalThis._chat === undefined) {
             const [chatcore, chathistory] = await createChatFunction();
             globalThis._chat = chatcore;
