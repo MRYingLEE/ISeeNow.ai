@@ -1104,7 +1104,7 @@ async function _config_user() {
     }
 
     function asName(a, b) {
-        be(b, a);
+        nameFor(b, a);
     }
 
     globalThis.isValidUsername = isValidUsername;
