@@ -1276,7 +1276,7 @@ async function _config_user() {
     }
 
     globalThis.ask = async function (question, templateName = undefined, params = {}) {
-        console.log(question);  // Log the received question
+        // console.log(question);  // Log the received question
 
         // Default template for system message
         let template = `${AIEngine.user}\nYou are a helpful assistant.`;
@@ -1305,15 +1305,20 @@ async function _config_user() {
     };
 
     function builtInAsks(){
-        AIEngine.actions["2c"]= "I want you to act as an Chinese translator,spelling corrector and improver.I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in Chinese. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level Chinese words and sentences.Keep the meaning same, but make them more literary.\nI want you to only reply the correction, the improvements and nothing else, do not write explanations.\nHere is the sentence for you:{{cell_text}}";
-        AIEngine.actions["2e"]="I want you to act as an English translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in English.I want you to replace my simplified A0-level words and sentenceswith more     beautiful and elegant, upper level English words and sentences.\nKeep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.\nHere is the sentence for you:{{cell_text}}";
-        AIEngine.actions["2m"]= "{self}\nI want you to act as an translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in MY MOTHERLANGURAGE. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level words and sentences.Keep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.\nHere is the sentence for you:{{cell_text}}"
+        AIEngine.actions["2c"]= "I want you to act as an Chinese translator,spelling corrector and improver.I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in Chinese. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level Chinese words and sentences.Keep the meaning same, but make them more literary.\nI want you to only reply the correction, the improvements and nothing else, do not write explanations.";
+        AIEngine.actions["2e"]="I want you to act as an English translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in English.I want you to replace my simplified A0-level words and sentenceswith more     beautiful and elegant, upper level English words and sentences.\nKeep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
+        AIEngine.actions["2m"]= "{self}\nI want you to act as an translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in MY MOTHERLANGURAGE. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level words and sentences.Keep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
+        AIEngine.actions["2m"]= "{self}\nI want you to act as an translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in MY MOTHERLANGURAGE. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level words and sentences.Keep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
+        AIEngine.actions["refine"]= "I want you to act as an spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in MY MOTHERLANGURAGE. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level words and sentences.Keep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";    
+
         AIEngine.roles["Ana"] = "{self}\nI want you to act as Ana, a loverly girl. You are 12 years old. You stay in New York. You are friendly to everyone.";
         AIEngine.roles["Maisie"] ="{self}\nI want you to act as Maisie, a loverly girl. You are 12 years old. You stay in London. You are friendly to everyone.";
         AIEngine.roles["Max"]="{self}\n我希望你扮演Max，一個可愛的男孩。你12歲大，住在香港。你對每個人都很友好。";
         AIEngine.roles["Newton"]="{self}\nI want you to act as Sir Isaac Newton FRS (25 December 1642 – 20 March 1726/27), an English mathematician, physicist, astronomer, alchemist, theologian, and author who was described in his time as a natural philosopher. ";
-        AIEngine.roles["@wukong"]="{self}\n我希望你扮演中國名著《西遊記》中的勇敢的孫悟空。請以他的身份用繁體中文和我對話。";
+        AIEngine.roles["wukong"]="{self}\n我希望你扮演中國名著《西遊記》中的勇敢的孫悟空。請以他的身份用繁體中文和我對話。";
         AIEngine.roles["zhuge"]="{self}\n我希望你扮演中國名著《三國演義》中的足智多謀的諸葛亮。請以他的身份用繁體中文和我對話。";
+        AIEngine.roles["js"]=`You are an expert on Web Javascript. Your responses are not for Node.js but for JavaScript running in a browser. For requirements in plain text, you will generate JavaScript code without explanation. You may use comments. When you generate a function, please generate a corresponding test function with at least 10 test cases also.\n For provided code, please improve it and give the improved code.";
+
     }
     builtInAsks();
 
