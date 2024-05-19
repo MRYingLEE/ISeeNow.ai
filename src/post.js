@@ -7,8 +7,13 @@ globalThis.AIEngine = {
     model: 'gpt-4o',
     openai_api_key: 'test-01-user-Hong-Kong-Traditional-Chinese-20240901', // fake for testing
     Tavily_api_key: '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',// fake for testing
+
+    roles: {},
+    actions: {},
+// The following are for internal usage.
     hiddenFuncs: {},
-    roles: {}
+    roleFunctions: {},
+    actionFunctions:{}
 }
 
 
@@ -966,7 +971,7 @@ async function _config_user() {
     const anytext2js = function (code) {
         // console.log(code);
         // If the code does not include '@', return it as is.
-        if (code.trim().toLowerCase().startsWith("```javascript")) return code;
+        if (code.trim().toLowerCase().startsWith("```javascript")) return code.slice("```javascript".length);
 
         // Retrieve the list of global string functions.
         let funcDict = getFunctionsDict(AIEngine.hiddenFuncs);
@@ -1043,6 +1048,8 @@ async function _config_user() {
 
                     if (AIEngine.roles[funcName]) {
                         newCode.push(`${codePrefix}chat(JSON.parse(${escapedMessage}['a']), '${funcName}');`);
+                    } else if (AIEngine.actions[funcName]) {
+                        newCode.push(`${codePrefix}ask(JSON.parse(${escapedMessage}['a']), '${funcName}');`);
                     }
                 }
                 else {
@@ -1102,45 +1109,54 @@ async function _config_user() {
     // console.log(isValidUsername("user.name.")); // false
     // console.log(isValidUsername("js2")); // false
 
-    function nameFor(a, b) {
-        // console.log('Names started');
+    function updateMapping(type, a, b) {
         a = a.trim();
         b = b.trim();
-        // console.log(`a : ${a}, b:${b}`);
+    
         if (!isValidUsername(a)) {
             console.log(`${a} is not a valid user name!`);
             return;
         }
-
-        // console.log('b');
+    
+        const mapping = AIEngine[type];
+        const cache = type === 'roles' ? 'roleFunctions' : 'actionFunctions';
+    
         if (b.length === 0) {
-            console.log(`The role definination of ${a} has been erased.`);
-            delete AIEngine.roles[a];
-            return
+            console.log(`The ${type.slice(0, -1)} definition of ${a} has been erased.`);
+            delete mapping[a];
+            return;
         }
-
-        if (AIEngine.roles[b]) {
-            if (AIEngine.roles[a] != AIEngine.roles[b]) {
-                AIEngine.roles[a] = AIEngine.roles[b];
-                delete AIEngine._chatWithRoles[a];
-            }
+    
+        const target = mapping[b] || b;
+    
+        if (mapping[a] !== target) {
+            mapping[a] = target;
+            delete AIEngine[cache][a];
         }
-        else {
-            if (AIEngine.roles[a] != b) {
-                AIEngine.roles[a] = b;
-                delete AIEngine._chatWithRoles[a];
-            }
-        }
-        console.log(`${a} has be described as ${AIEngine.roles[a]}`);
+    
+        console.log(`${a} has been described as ${mapping[a]}`);
     }
-
-    function asName(a, b) {
-        nameFor(b, a);
+    
+    function roleFor(a, b) {
+        updateMapping('roles', a, b);
     }
-
-    globalThis.isValidUsername = isValidUsername;
-    globalThis.nameFor = nameFor;
-    globalThis.asName = asName;
+    
+    function asRole(a, b) {
+        roleFor(b, a);
+    }
+    
+    function actionFor(a, b) {
+        updateMapping('actions', a, b);
+    }
+    
+    function asAction(a, b) {
+        actionFor(b, a);
+    }
+    
+    globalThis.actionFor = actionFor;
+    globalThis.asAction = asAction;
+    globalThis.roleFor = roleFor;
+    globalThis.asRole = asRole;
 
     //--------------------
 
@@ -1561,7 +1577,7 @@ async function _config_user() {
         });
 
         if (AIEngine.roles[template])
-            if (AIEngine.roles[template] === "agent"){
+            if (AIEngine.roles[template] === "agent") {
                 tools = [tool1, tool2];
                 if (AIEngine.Tavily_api_key?.trim().length >= 37) {
                     tools = [tool1, tool2,
@@ -1703,23 +1719,23 @@ async function _config_user() {
         return [chatCore, showHistory];
     }
 
-    globalThis._chatWithRoles = {}
+    globalThis.roleFunctions = {}
     globalThis._chat = undefined;
     globalThis._chathistory = undefined;
 
     async function chat(message, roleName = undefined) {
         // console.log(roleName);
         if (roleName) {
-            if (!globalThis._chatWithRoles[roleName]) {
+            if (!globalThis.roleFunctions[roleName]) {
                 const template = AIEngine.roles[roleName];
 
                 const [chatcore, chathistory] = await createChatFunction(roleName);
 
-                globalThis._chatWithRoles[roleName] = chatcore;
+                globalThis.roleFunctions[roleName] = chatcore;
                 // globalThis._chathistory = chathistory;
                 // console.log(roleName);
             }
-            return globalThis._chatWithRoles[roleName](message);
+            return globalThis.roleFunctions[roleName](message);
         }
 
         if (globalThis._chat === undefined) {
