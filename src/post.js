@@ -1030,6 +1030,61 @@ async function _config_user() {
     globalThis.getParamsCount = getParamsCount;
     globalThis.getFunctionsDict = getFunctionsDict;
 
+    //----------------- built-in functions
+    function isValidUsername(username) {
+        // Validate the username with a regular expression
+        const regex = /^[\p{L}\p{N}_\-.]+(?<![_\-.])$/u;
+
+        return regex.test(username);
+    }
+
+    // Example Usage:
+
+    // console.log(isValidUsername("user-name")); // true
+    // console.log(isValidUsername("username_123")); // true
+    // console.log(isValidUsername("user.name")); // true
+    // console.log(isValidUsername("1username")); // true
+    // console.log(isValidUsername("-username")); // true
+    // console.log(isValidUsername("username!")); // false
+    // console.log(isValidUsername("user-name-")); // false
+    // console.log(isValidUsername("user_name_")); // false
+    // console.log(isValidUsername("user.name.")); // false
+    // console.log(isValidUsername("js2")); // false
+
+    function nameFor(a, b) {
+        // console.log('Names started');
+        a = a.trim();
+        b = b.trim();
+        // console.log(`a : ${a}, b:${b}`);
+        if (!isValidUsername(a)) {
+            console.log(`${a} is not a valid user name!`);
+            return;
+        }
+
+        // console.log('b');
+        if (b.length === 0) {
+            console.log(`The role definination should not be empty.`);
+            return
+        }
+
+        if (AIEngine.roles[b]) {
+            AIEngine.roles[a] = AIEngine.roles[b];
+        }
+        else {
+            AIEngine.roles[a] = b;
+        }
+        console.log(`${a} has be described as ${AIEngine.roles[a]}`);
+    }
+
+    function asName(a, b) {
+        be(b, a);
+    }
+
+    globalThis.isValidUsername=isValidUsername;
+    globalThis.nameFor=nameFor;
+    globalThis.asName=asName;
+
+    //--------------------
 
     globalThis["anytext2js"] = globalThis.anytext2js;
 
