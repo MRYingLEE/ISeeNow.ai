@@ -1166,10 +1166,15 @@ async function _config_user() {
         await process(events);
     }
 
-    globalThis.ask = async function (question, params = {}) {
+    globalThis.ask = async function (question, templateName = undefined, params = {}) {
+        template = "You are a helpful assistant."
+        if (templateName)
+            if (AIEngine.roles[templateName])
+                template = AIEngine.roles[templateName];
+        console.log(template);
         preferedParams = {
             model: globalThis.AIEngine.model,
-            messages: [{ role: 'user', content: question }],
+            messages: [{ role: 'system', content: template }, { role: 'user', content: question }],
             stream: true,
         };
 
