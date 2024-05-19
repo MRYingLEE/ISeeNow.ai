@@ -1296,7 +1296,7 @@ async function _config_user() {
 
         // Ensure the API base URL and the final completion call
         // Correct endpoint for your specific API should replace '/correctionfirst'
-        return chatCompletion(`${AIEngine.openai_api_base_decorated}/path_to_endpoint`, newParams);
+        return chatCompletion(`${AIEngine.openai_api_base_decorated}/correctionfirst`, newParams);
     };
 
 
