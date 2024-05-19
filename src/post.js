@@ -1052,6 +1052,10 @@ async function _config_user() {
     globalThis.getParamsCount = getParamsCount;
     globalThis.getFunctionsDict = getFunctionsDict;
 
+    globalThis["anytext2js"] = globalThis.anytext2js;
+
+    AIEngine.hiddenFuncs = getFunctionsDict({}); //All above functions will be ignored in AI Language!
+
     //----------------- built-in functions
     function isValidUsername(username) {
         // Validate the username with a regular expression
@@ -1085,7 +1089,8 @@ async function _config_user() {
 
         // console.log('b');
         if (b.length === 0) {
-            console.log(`The role definination should not be empty.`);
+            console.log(`The role definination of ${a} has been erased.`);
+            delete AIEngine.roles[a];
             return
         }
 
@@ -1108,9 +1113,6 @@ async function _config_user() {
 
     //--------------------
 
-    globalThis["anytext2js"] = globalThis.anytext2js;
-
-    AIEngine.hiddenFuncs = getFunctionsDict({});
 
     //------------------------------------------ Adpated from https://github.com/lukeed/fetch-event-stream -----
     class LineTransformer extends TransformStream {
@@ -1248,7 +1250,7 @@ async function _config_user() {
         if (templateName)
             if (AIEngine.roles[templateName])
                 template = AIEngine.roles[templateName];
-        console.log(template);
+        // console.log(template);
         preferedParams = {
             model: globalThis.AIEngine.model,
             messages: [{ role: 'system', content: template }, { role: 'user', content: question }],
@@ -1671,7 +1673,7 @@ async function _config_user() {
     globalThis._chathistory = undefined;
 
     async function chat(message, roleName = undefined) {
-        console.log(roleName);
+        // console.log(roleName);
         if (roleName) {
             if (!globalThis._chatWithRoles[roleName]) {
                 const template = AIEngine.roles[roleName];
@@ -1680,7 +1682,7 @@ async function _config_user() {
 
                 globalThis._chatWithRoles[roleName] = chatcore;
                 // globalThis._chathistory = chathistory;
-                console.log(roleName);
+                // console.log(roleName);
             }
             return globalThis._chatWithRoles[roleName](message);
         }
