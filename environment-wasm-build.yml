@@ -9,4 +9,5 @@ dependencies:
   - jupyter_server  # to enable contents
   - jupyterlite-core
   - jupyterlite-xeus
+  - jlab-enhanced-cell-toolbar
   - notebook >=7,<8  # to include the extension to switch between JupyterLab and Notebook
