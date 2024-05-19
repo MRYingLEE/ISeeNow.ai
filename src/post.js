@@ -10,10 +10,10 @@ globalThis.AIEngine = {
 
     roles: {},
     actions: {},
-// The following are for internal usage.
+    // The following are for internal usage.
     hiddenFuncs: {},
     roleFunctions: {},
-    actionFunctions:{}
+    actionFunctions: {}
 }
 
 
@@ -967,112 +967,90 @@ async function _config_user() {
         return funcDict;
     };
 
-    // The function anytext2js takes `code` as input and modifies it.
     const anytext2js = function (code) {
-        // console.log(code);
-        // If the code does not include '@', return it as is.
-        if (code.trim().toLowerCase().startsWith("```javascript")) return code.slice("```javascript".length);
+        if (code.trim().toLowerCase().startsWith("```javascript")) {
+            return code.slice("```javascript".length);
+        }
 
-        // Retrieve the list of global string functions.
         let funcDict = getFunctionsDict(AIEngine.hiddenFuncs);
-        // ijs.display.json(funcDict);
+        let rolesDict = createRoleOrActionDict(AIEngine.roles);
+        let actionsDict = createRoleOrActionDict(AIEngine.actions);
 
-        let rolesDict = {};
-        // Add roles to function dictionary with async property.
-        Object.keys(AIEngine.roles).forEach(role => {
-            rolesDict[role] = { isAsync: true, paramsCount: -1 };
-        });
-        // ijs.display.json(rolesDict);
+        let allNamesDict = { ...funcDict, ...rolesDict, ...actionsDict };
+        const splittedPhrases = text2Phrases(code, allNamesDict);
+        let parsedJS = phrasesByUser(splittedPhrases, allNamesDict);
 
-        let funcsRolesDict = { ...funcDict, ...rolesDict };
-        // ijs.display.json(funcsRolesDict);
+        let finalCode = [];
 
-        // Split the code into phrases using the function dictionary.
-        const splitted = text2Phrases(code, funcsRolesDict);
-        let js = phrasesByUser(splitted, funcsRolesDict);
+        parsedJS.forEach(phrase => {
+            let funcName = phrase.User.slice(1);
+            let funcInfo = getFunctionInfo(funcName, funcDict, rolesDict, actionsDict);
 
-        // ijs.display.json(js);
-
-        // if (js.length === 0) return code;
-
-        let newCode = [];
-
-        // Iterate over the parsed JavaScript phrases.
-        js.forEach(j => {
-            let funcName = j.User.slice(1);
-            console.debug(funcName);
-
-            let func = funcDict[funcName]; //functions have preference
-            if (!func) {
-                func = rolesDict[funcName];
-                if (AIEngine.roles[funcName])
-                    if (globalThis[AIEngine.roles[funcName]]) {
-                        funcName = AIEngine.roles[funcName];
-                        func = funcDict[funcName];
-                    }
-            }
-
-            if (func) {
-                const { isAsync, paramsCount } = func;
-                const codePrefix = isAsync ? 'await ' : '';
-
-                // Handle different cases based on the number of parameters the function takes.
-                if (paramsCount === 0) {
-                    newCode.push(codePrefix + funcName);
-                }
-                else if (paramsCount === 1) {
-                    const wholeText = `${j.Pre_text} ${j.Post_text}`;
-                    console.debug(`whole_text: ${wholeText}`);
-
-                    const messageObject = { a: JSON.stringify(wholeText) };
-                    let escapedMessage = JSON.stringify(messageObject);
-
-                    newCode.push(`${codePrefix}${funcName}(JSON.parse(${escapedMessage}['a']));`);
-                }
-                else if (paramsCount === 2) {
-                    const preMessageObject = { a: JSON.stringify(j.Pre_text) };
-                    const postMessageObject = { a: JSON.stringify(j.Post_text) };
-
-                    let escapedPreMessage = JSON.stringify(preMessageObject);
-                    let escapedPostMessage = JSON.stringify(postMessageObject);
-
-                    console.debug(funcName);
-                    newCode.push(`${codePrefix}${funcName}(JSON.parse(${escapedPreMessage}['a']), JSON.parse(${escapedPostMessage}['a']));`);
-                }
-                else if (paramsCount === -1) {
-                    const wholeText = `${item.Pre_text} ${item.Post_text}`;
-                    console.debug(`whole_text: ${wholeText}`);
-
-                    const messageObject = { a: JSON.stringify(wholeText) };
-                    let escapedMessage = JSON.stringify(messageObject);
-
-                    if (AIEngine.roles[funcName]) {
-                        newCode.push(`${codePrefix}chat(JSON.parse(${escapedMessage}['a']), '${funcName}');`);
-                    } else if (AIEngine.actions[funcName]) {
-                        newCode.push(`${codePrefix}ask(JSON.parse(${escapedMessage}['a']), '${funcName}');`);
-                    }
-                }
-                else {
-                    console.log(`Unsupported paramsCount: ${paramsCount}`);
-                }
-            }
-            else {
-                ijs.display.json(j);
+            if (funcInfo) {
+                finalCode.push(generateCodeSegment(phrase, funcName, funcInfo));
             }
         });
 
-        if (newCode.length === 0) {
-            // if (AIEngine.lastActRole){
-            //     just1user(j, lastActRole.name, newCode, lastActRole.kind)
-            // } else 
-            {
-                const messageObject = { a: JSON.stringify(code) };
-                let escapedMessage = JSON.stringify(messageObject);
-                newCode.push(`await ask(JSON.parse(${escapedMessage}['a']));`);
+        if (finalCode.length === 0) {
+            const escapedMessage = escapeTextForJSON(code);
+            finalCode.push(`await ask(JSON.parse(${escapedMessage}['a']));`);
+        }
+
+        console.debug(`finalCode: ${finalCode.join(' ')}`);
+        return finalCode.join(' ');
+    };
+
+    const createRoleOrActionDict = (dict) => {
+        return Object.keys(dict).reduce((acc, key) => {
+            acc[key] = { isAsync: true, paramsCount: -1 };
+            return acc;
+        }, {});
+    };
+
+    const getFunctionInfo = (funcName, funcDict, rolesDict, actionsDict) => {
+        return funcDict[funcName] || rolesDict[funcName] || actionsDict[funcName];
+    };
+
+    const generateCodeSegment = (phrase, funcName, { isAsync, paramsCount }) => {
+        const codePrefix = isAsync ? 'await ' : '';
+
+        if (paramsCount === 0) {
+            return `${codePrefix}${funcName}`;
+        }
+
+        if (paramsCount >= 1) {
+            let wholeText = `${phrase.Pre_text} ${phrase.Post_text}`.trim();
+            let escapedMessage = escapeTextForJSON(wholeText);
+
+            if (paramsCount === 1) {
+                return `${codePrefix}${funcName}(JSON.parse(${escapedMessage}['a']));`;
+            }
+
+            if (paramsCount === 2) {
+                let escapedPreMessage = escapeTextForJSON(phrase.Pre_text);
+                let escapedPostMessage = escapeTextForJSON(phrase.Post_text);
+                return `${codePrefix}${funcName}(JSON.parse(${escapedPreMessage}['a']), JSON.parse(${escapedPostMessage}['a']));`;
             }
         }
-        console.debug(`newcode: ${newCode.join(' ')}`);
-        return newCode.join(' ');
+
+        if (paramsCount === -1) {
+            let wholeText = `${phrase.Pre_text} ${phrase.Post_text}`.trim();
+            let escapedMessage = escapeTextForJSON(wholeText);
+
+            if (AIEngine.roles[funcName]) {
+                return `${codePrefix}chat(JSON.parse(${escapedMessage}['a']), '${funcName}');`;
+            }
+            if (AIEngine.actions[funcName]) {
+                return `${codePrefix}ask(JSON.parse(${escapedMessage}['a']), '${funcName}');`;
+            }
+        }
+
+        console.error(`Unsupported paramsCount: ${paramsCount}`);
+        return '';
+    };
+
+    const escapeTextForJSON = (text) => {
+        return JSON.stringify({ a: JSON.stringify(text) });
     };
 
     // Export the function to the global scope.
@@ -1112,47 +1090,47 @@ async function _config_user() {
     function updateMapping(type, a, b) {
         a = a.trim();
         b = b.trim();
-    
+
         if (!isValidUsername(a)) {
             console.log(`${a} is not a valid user name!`);
             return;
         }
-    
+
         const mapping = AIEngine[type];
         const cache = type === 'roles' ? 'roleFunctions' : 'actionFunctions';
-    
+
         if (b.length === 0) {
             console.log(`The ${type.slice(0, -1)} definition of ${a} has been erased.`);
             delete mapping[a];
             return;
         }
-    
+
         const target = mapping[b] || b;
-    
+
         if (mapping[a] !== target) {
             mapping[a] = target;
             delete AIEngine[cache][a];
         }
-    
+
         console.log(`${a} has been described as ${mapping[a]}`);
     }
-    
+
     function roleFor(a, b) {
         updateMapping('roles', a, b);
     }
-    
+
     function asRole(a, b) {
         roleFor(b, a);
     }
-    
+
     function actionFor(a, b) {
         updateMapping('actions', a, b);
     }
-    
+
     function asAction(a, b) {
         actionFor(b, a);
     }
-    
+
     globalThis.actionFor = actionFor;
     globalThis.asAction = asAction;
     globalThis.roleFor = roleFor;
@@ -1293,21 +1271,34 @@ async function _config_user() {
     }
 
     globalThis.ask = async function (question, templateName = undefined, params = {}) {
-        template = "You are a helpful assistant."
-        if (templateName)
-            if (AIEngine.roles[templateName])
-                template = AIEngine.roles[templateName];
-        // console.log(template);
-        preferedParams = {
+        console.log(question);  // Log the received question
+
+        // Default template for system message
+        let template = "You are a helpful assistant.";
+
+        // Check if a specific template is requested and available
+        if (templateName && AIEngine.roles && AIEngine.roles[templateName]) {
+            template = AIEngine.roles[templateName];
+        }
+
+        // Prepare the preferred parameters for the chat completion API call
+        let preferredParams = {
             model: globalThis.AIEngine.model,
-            messages: [{ role: 'system', content: template }, { role: 'user', content: question }],
+            messages: [
+                { role: 'system', content: template },
+                { role: 'user', content: question }
+            ],
             stream: true,
         };
 
-        let newParams = { ...preferedParams, ...params };
+        // Merge preferred parameters with any additional parameters provided
+        let newParams = { ...preferredParams, ...params };
 
-        return chatCompletion(`${AIEngine.openai_api_base_decorated}/correctionfirst`, newParams);
-    }
+        // Ensure the API base URL and the final completion call
+        // Correct endpoint for your specific API should replace '/correctionfirst'
+        return chatCompletion(`${AIEngine.openai_api_base_decorated}/path_to_endpoint`, newParams);
+    };
+
 
     globalThis.correct = async function (question, params = {}) {
         preferedParams = {
