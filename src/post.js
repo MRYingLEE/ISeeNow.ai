@@ -964,33 +964,48 @@ async function _config_user() {
 
     // The function anytext2js takes `code` as input and modifies it.
     const anytext2js = function (code) {
+        // console.log(code);
         // If the code does not include '@', return it as is.
-        if (!code.includes("@")) return code;
+        if (code.trim().toLowerCase().startsWith("```javascript")) return code;
 
         // Retrieve the list of global string functions.
         let funcDict = getFunctionsDict(AIEngine.hiddenFuncs);
+        // ijs.display.json(funcDict);
 
+        let rolesDict = {};
         // Add roles to function dictionary with async property.
         Object.keys(AIEngine.roles).forEach(role => {
-            funcDict[role] = { isAsync: true, paramsCount: -1 };
+            rolesDict[role] = { isAsync: true, paramsCount: -1 };
         });
+        // ijs.display.json(rolesDict);
+
+        let funcsRolesDict = { ...funcDict, ...rolesDict };
+        // ijs.display.json(funcsRolesDict);
 
         // Split the code into phrases using the function dictionary.
-        const splitted = text2Phrases(code, funcDict);
-        let js = phrasesByUser(splitted, funcDict);
+        const splitted = text2Phrases(code, funcsRolesDict);
+        let js = phrasesByUser(splitted, funcsRolesDict);
 
         // ijs.display.json(js);
 
-        if (js.length === 0) return code;
+        // if (js.length === 0) return code;
 
         let newCode = [];
 
         // Iterate over the parsed JavaScript phrases.
         js.forEach(j => {
-            const funcName = j.User.slice(1);
-            // console.debug(funcName);
+            let funcName = j.User.slice(1);
+            console.debug(funcName);
 
-            let func = funcDict[funcName];
+            let func = funcDict[funcName]; //functions have preference
+            if (!func) {
+                func = rolesDict[funcName];
+                if (AIEngine.roles[funcName])
+                    if (globalThis[AIEngine.roles[funcName]]) {
+                        funcName = AIEngine.roles[funcName];
+                        func = funcDict[funcName];
+                    }
+            }
 
             if (func) {
                 const { isAsync, paramsCount } = func;
@@ -1020,7 +1035,7 @@ async function _config_user() {
                     newCode.push(`${codePrefix}${funcName}(JSON.parse(${escapedPreMessage}['a']), JSON.parse(${escapedPostMessage}['a']));`);
                 }
                 else if (paramsCount === -1) {
-                    const wholeText = `${j.Pre_text} ${j.Post_text}`;
+                    const wholeText = `${item.Pre_text} ${item.Post_text}`;
                     console.debug(`whole_text: ${wholeText}`);
 
                     const messageObject = { a: JSON.stringify(wholeText) };
@@ -1039,6 +1054,16 @@ async function _config_user() {
             }
         });
 
+        if (newCode.length === 0) {
+            // if (AIEngine.lastActRole){
+            //     just1user(j, lastActRole.name, newCode, lastActRole.kind)
+            // } else 
+            {
+                const messageObject = { a: JSON.stringify(code) };
+                let escapedMessage = JSON.stringify(messageObject);
+                newCode.push(`await ask(JSON.parse(${escapedMessage}['a']));`);
+            }
+        }
         console.debug(`newcode: ${newCode.join(' ')}`);
         return newCode.join(' ');
     };
@@ -1095,10 +1120,16 @@ async function _config_user() {
         }
 
         if (AIEngine.roles[b]) {
-            AIEngine.roles[a] = AIEngine.roles[b];
+            if (AIEngine.roles[a] != AIEngine.roles[b]){
+                AIEngine.roles[a] = AIEngine.roles[b];
+                delete AIEngine._chatWithRoles[a];
+            }
         }
         else {
-            AIEngine.roles[a] = b;
+            if (AIEngine.roles[a] != b){
+                AIEngine.roles[a] = b;
+                delete AIEngine._chatWithRoles[a];
+            }
         }
         console.log(`${a} has be described as ${AIEngine.roles[a]}`);
     }
