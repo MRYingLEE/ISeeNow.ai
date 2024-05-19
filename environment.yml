@@ -6,3 +6,4 @@ dependencies:
   - notebook
   - ipywidgets>=7.6
   - jupyterlab
+  - jlab-enhanced-cell-toolbar
