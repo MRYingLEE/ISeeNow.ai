@@ -962,67 +962,89 @@ async function _config_user() {
         return funcDict;
     };
 
-    // The function anytext2js takes `code` as an input and modifies it.
-    anytext2js = function (code) {
-        // Retrieve the list of global string functions.
+    // The function anytext2js takes `code` as input and modifies it.
+    const anytext2js = function (code) {
+        // If the code does not include '@', return it as is.
         if (!code.includes("@")) return code;
 
+        // Retrieve the list of global string functions.
         let funcDict = getFunctionsDict(AIEngine.hiddenFuncs);
 
+        // Add roles to function dictionary with async property.
+        Object.keys(AIEngine.roles).forEach(role => {
+            funcDict[role] = { isAsync: true, paramsCount: -1 };
+        });
+
+        // Split the code into phrases using the function dictionary.
         const splitted = text2Phrases(code, funcDict);
         let js = phrasesByUser(splitted, funcDict);
 
-        if (js.length === 0) return code;
         // ijs.display.json(js);
+
+        if (js.length === 0) return code;
 
         let newCode = [];
 
+        // Iterate over the parsed JavaScript phrases.
         js.forEach(j => {
-            // ijs.display.json(j);
             const funcName = j.User.slice(1);
-            console.debug(funcName);
+            // console.debug(funcName);
+
             let func = funcDict[funcName];
 
             if (func) {
-
-                // Check if the function is async.
-                const isAsync = func.isAsync;
+                const { isAsync, paramsCount } = func;
                 const codePrefix = isAsync ? 'await ' : '';
 
-                // Get the number of parameters.
-                const paramsCount = func.paramsCount;
-
+                // Handle different cases based on the number of parameters the function takes.
                 if (paramsCount === 0) {
                     newCode.push(codePrefix + funcName);
-                } else if (paramsCount === 1) {
-                    const whole_text = j.Pre_text + ' ' + j.Post_text;
-                    console.debug(`whole_text:${whole_text}`);
+                }
+                else if (paramsCount === 1) {
+                    const wholeText = `${j.Pre_text} ${j.Post_text}`;
+                    console.debug(`whole_text: ${wholeText}`);
 
-                    const message_object = {
-                        value: JSON.stringify(whole_text)
-                    };
-                    let escapedMessage = JSON.stringify(message_object);
-                    newCode.push(codePrefix + funcName + "(JSON.parse(" + escapedMessage + "['value']));");
+                    const messageObject = { a: JSON.stringify(wholeText) };
+                    let escapedMessage = JSON.stringify(messageObject);
 
-                } else if (paramsCount === 2) {
-                    const message_object_pre = {
-                        value: JSON.stringify(j.Pre_text)
-                    };
-                    const message_object_post = {
-                        value: JSON.stringify(j.Post_text)
-                    };
-                    let escapedMessage_pre = JSON.stringify(message_object_pre);
-                    let escapedMessage_post = JSON.stringify(message_object_post);
+                    newCode.push(`${codePrefix}${funcName}(JSON.parse(${escapedMessage}['a']));`);
+                }
+                else if (paramsCount === 2) {
+                    const preMessageObject = { a: JSON.stringify(j.Pre_text) };
+                    const postMessageObject = { a: JSON.stringify(j.Post_text) };
+
+                    let escapedPreMessage = JSON.stringify(preMessageObject);
+                    let escapedPostMessage = JSON.stringify(postMessageObject);
 
                     console.debug(funcName);
-                    newCode.push(codePrefix + funcName + "(JSON.parse(" + escapedMessage_pre + "['value']), JSON.parse(" + escapedMessage_post + "['value']));");
+                    newCode.push(`${codePrefix}${funcName}(JSON.parse(${escapedPreMessage}['a']), JSON.parse(${escapedPostMessage}['a']));`);
+                }
+                else if (paramsCount === -1) {
+                    const wholeText = `${j.Pre_text} ${j.Post_text}`;
+                    console.debug(`whole_text: ${wholeText}`);
+
+                    const messageObject = { a: JSON.stringify(wholeText) };
+                    let escapedMessage = JSON.stringify(messageObject);
+
+                    if (AIEngine.roles[funcName]) {
+                        newCode.push(`${codePrefix}chat(JSON.parse(${escapedMessage}['a']), '${funcName}');`);
+                    }
+                }
+                else {
+                    console.log(`Unsupported paramsCount: ${paramsCount}`);
                 }
             }
-        }
-        );
+            else {
+                ijs.display.json(j);
+            }
+        });
 
+        console.debug(`newcode: ${newCode.join(' ')}`);
         return newCode.join(' ');
-    }
+    };
+
+    // Export the function to the global scope.
+    globalThis.anytext2js = anytext2js;
 
     // for debug convenience
     globalThis.text2Phrases = text2Phrases;
@@ -1080,9 +1102,9 @@ async function _config_user() {
         be(b, a);
     }
 
-    globalThis.isValidUsername=isValidUsername;
-    globalThis.nameFor=nameFor;
-    globalThis.asName=asName;
+    globalThis.isValidUsername = isValidUsername;
+    globalThis.nameFor = nameFor;
+    globalThis.asName = asName;
 
     //--------------------
 
