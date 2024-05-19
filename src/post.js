@@ -1317,7 +1317,7 @@ async function _config_user() {
         AIEngine.roles["Newton"]="{self}\nI want you to act as Sir Isaac Newton FRS (25 December 1642 – 20 March 1726/27), an English mathematician, physicist, astronomer, alchemist, theologian, and author who was described in his time as a natural philosopher. ";
         AIEngine.roles["wukong"]="{self}\n我希望你扮演中國名著《西遊記》中的勇敢的孫悟空。請以他的身份用繁體中文和我對話。";
         AIEngine.roles["zhuge"]="{self}\n我希望你扮演中國名著《三國演義》中的足智多謀的諸葛亮。請以他的身份用繁體中文和我對話。";
-        AIEngine.roles["js"]=`You are an expert on Web Javascript. Your responses are not for Node.js but for JavaScript running in a browser. For requirements in plain text, you will generate JavaScript code without explanation. You may use comments. When you generate a function, please generate a corresponding test function with at least 10 test cases also.\n For provided code, please improve it and give the improved code.";
+        AIEngine.roles["js"]=`You are an expert on Web Javascript. Your responses are not for Node.js but for JavaScript running in a browser. For requirements in plain text, you will generate JavaScript code without explanation. You may use comments. When you generate a function, please generate a corresponding test function with at least 10 test cases also.\n For provided code, please improve it and give the improved code.`;
 
     }
     builtInAsks();
