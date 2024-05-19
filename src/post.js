@@ -1120,13 +1120,13 @@ async function _config_user() {
         }
 
         if (AIEngine.roles[b]) {
-            if (AIEngine.roles[a] != AIEngine.roles[b]){
+            if (AIEngine.roles[a] != AIEngine.roles[b]) {
                 AIEngine.roles[a] = AIEngine.roles[b];
                 delete AIEngine._chatWithRoles[a];
             }
         }
         else {
-            if (AIEngine.roles[a] != b){
+            if (AIEngine.roles[a] != b) {
                 AIEngine.roles[a] = b;
                 delete AIEngine._chatWithRoles[a];
             }
@@ -1547,28 +1547,31 @@ async function _config_user() {
             openAIApiKey: AIEngine.openai_api_key,
         });
 
-        // Define the tools the agent will have access to.
-        const tool1 = new WikipediaQueryRun.WikipediaQueryRun({
-            topKResults: 3,
-            maxDocContentLength: 4000,
-        });
-
-        const tool2 = new DallEAPIWrapper({
+        const tool1 = new DallEAPIWrapper({
             n: 1, // Default
             model: "dall-e-3", // Default
             apiKey: AIEngine.openai_api_key, // Default
         });
 
-        let tools = [tool1, tool2];
+        let tools = [tool1];
+        // Define the tools the agent will have access to.
+        const tool2 = new WikipediaQueryRun.WikipediaQueryRun({
+            topKResults: 3,
+            maxDocContentLength: 4000,
+        });
 
-        if (AIEngine.Tavily_api_key?.trim().length >= 37) {
-            tools = [tool1, tool2,
-                new TavilySearchResults.TavilySearchResults({
-                    maxResults: 3,
-                    apiKey: AIEngine.Tavily_api_key,
-                }),
-            ];
-        }
+        if (AIEngine.roles[template])
+            if (AIEngine.roles[template] === "agent"){
+                tools = [tool1, tool2];
+                if (AIEngine.Tavily_api_key?.trim().length >= 37) {
+                    tools = [tool1, tool2,
+                        new TavilySearchResults.TavilySearchResults({
+                            maxResults: 3,
+                            apiKey: AIEngine.Tavily_api_key,
+                        }),
+                    ];
+                }
+            }
 
         let prompt;
         if (!template)
