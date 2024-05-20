@@ -1302,6 +1302,7 @@ async function _config_user() {
         // Check if a specific template is requested and available
         if (templateName && AIEngine.roles && AIEngine.actions[templateName]) {
             template = AIEngine.actions[templateName];
+            template = template.replace("{self}",AIEngine.user);
         }
 
         // Prepare the preferred parameters for the chat completion API call
