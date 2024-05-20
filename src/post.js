@@ -737,10 +737,6 @@ async function _config_user() {
     //     }
     //     Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}`);
     // }
-    globalThis.user= function(text){
-        AIEngine.user=text;
-        console.log("Welcome");
-    }
 
     console.debug = function (...args) {
         if (AIEngine.debugMode)
@@ -1087,6 +1083,11 @@ async function _config_user() {
         ijs.display.json(AIEngine.roles);
     }
 
+    globalThis.user= function(text){
+        AIEngine.user=text;
+        console.log("Welcome");
+    }
+
     function isValidUsername(username) {
         // Validate the username with a regular expression
         const regex = /^[\p{L}\p{N}_\-.]+(?<![_\-.])$/u;
@@ -1322,10 +1323,11 @@ async function _config_user() {
     };
 
     function builtInAsks(){
-        AIEngine.actions["2c"]= "I want you to act as an Chinese translator,spelling corrector and improver.I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in Chinese. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level Chinese words and sentences.Keep the meaning same, but make them more literary.\nI want you to only reply the correction, the improvements and nothing else, do not write explanations.";
+        AIEngine.actions["2c"]= "I want you to act as an Traditional Chinese translator,spelling corrector and improver.I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in Traditional Chinese. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level Chinese words and sentences.Keep the meaning same, but make them more literary.\nI want you to only reply the correction, the improvements and nothing else, do not write explanations.";
         AIEngine.actions["2e"]="I want you to act as an English translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in English.I want you to replace my simplified A0-level words and sentenceswith more     beautiful and elegant, upper level English words and sentences.\nKeep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
         AIEngine.actions["2m"]= "{self}\nI want you to act as an translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in MY MOTHERLANGURAGE. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level words and sentences.Keep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
-        AIEngine.actions["2m"]= "{self}\nI want you to act as an translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in MY MOTHERLANGURAGE. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level words and sentences.Keep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
+        AIEngine.actions["2tc"]= "I want you to act as an translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in Traditional Chinese. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level words and sentences.Keep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
+        AIEngine.actions["2sc"]= "I want you to act as an translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in Simplified Chinese. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level words and sentences.Keep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
         AIEngine.actions["refine"]= "I want you to act as an spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in MY MOTHERLANGURAGE. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level words and sentences.Keep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";    
 
         AIEngine.roles["Ana"] = "{self}\nI want you to act as Ana, a loverly girl. You are 12 years old. You stay in New York. You are friendly to everyone.";
