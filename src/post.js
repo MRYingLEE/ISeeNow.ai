@@ -14,7 +14,7 @@ globalThis.AIEngine = {
     hiddenFuncs: {},
     roleFunctions: {},
     actionFunctions: {},
-    user:"I am Max, 12 years old. My mother tongue is Cantonese. I use Traditional Chinese. My English level is about B1 on the CEFR scale."
+    user:"I am Max, 12 years old. I stay in Hong Kong. My mother tongue is Cantonese. My mother language is Traditional Chinese. My English level is about B1 on the CEFR scale."
 }
 
 
@@ -977,6 +977,14 @@ async function _config_user() {
             return code.slice("```javascript".length);
         }
 
+        if (code.trim().length<2) {
+            return "help();";
+        }
+
+        if (["h", "help","@h","@help"].includes(code.trim().toLowerCase())) {
+            return "help();";
+        }
+
         let funcDict = getFunctionsDict(AIEngine.hiddenFuncs);
         let rolesDict = createRoleOrActionDict(AIEngine.roles);
         let actionsDict = createRoleOrActionDict(AIEngine.actions);
@@ -1020,7 +1028,7 @@ async function _config_user() {
         const codePrefix = isAsync ? 'await ' : '';
 
         if (paramsCount === 0) {
-            return `${codePrefix}${funcName}`;
+            return `${codePrefix}${funcName}()`;
         }
 
         if (paramsCount >= 1) {
@@ -1072,6 +1080,13 @@ async function _config_user() {
     AIEngine.hiddenFuncs = getFunctionsDict({}); //All above functions will be ignored in AI Language!
 
     //----------------- built-in functions
+    globalThis.help=function(){
+        console.log("You may '@' the following actions:");
+        ijs.display.json(AIEngine.actions);
+        console.log("You may '@' the following roles:");
+        ijs.display.json(AIEngine.roles);
+    }
+
     function isValidUsername(username) {
         // Validate the username with a regular expression
         const regex = /^[\p{L}\p{N}_\-.]+(?<![_\-.])$/u;
@@ -1279,7 +1294,9 @@ async function _config_user() {
         // console.log(question);  // Log the received question
 
         // Default template for system message
-        let template = `${AIEngine.user}\nYou are a helpful assistant.`;
+        let template = `${AIEngine.user}\nYou are a helpful assistant. If not specified, respond in the same language as the input.
+        When dealing with JavaScript-related input, please note that your response should work for web JavaScript, which runs in the browser.
+        When dealing with diagram-related input, please prefer the Mermaid format. The Mermaid diagram definition should be surrounded by "\`\`\`mermaid" and "\`\`\`".`;
 
         // Check if a specific template is requested and available
         if (templateName && AIEngine.roles && AIEngine.actions[templateName]) {
