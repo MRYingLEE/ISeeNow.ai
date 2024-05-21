@@ -393,15 +393,7 @@ Module.get_interpreter = function () {
     return Module.interpreter;
 }
 
-
-async function _call_user_code(context, code) {
-
-    // call _xrequest_context.delete() if it exists
-    if (Module._xrequest_context && Module._xrequest_context.delete) {
-        Module._xrequest_context.delete();
-    }
-    Module._xrequest_context = context;
-
+async function runCode(code){
     try {
 
         const ret = make_async_from_code(code);
@@ -470,6 +462,19 @@ async function _call_user_code(context, code) {
             has_error: true
         };
     }
+}
+
+globalThis.runCode=runCode;
+
+async function _call_user_code(context, code) {
+
+    // call _xrequest_context.delete() if it exists
+    if (Module._xrequest_context && Module._xrequest_context.delete) {
+        Module._xrequest_context.delete();
+    }
+    Module._xrequest_context = context;
+
+    return runCode(code);
 
 }
 
