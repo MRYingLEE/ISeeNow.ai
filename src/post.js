@@ -270,7 +270,7 @@ function rewrite_import_statements(code, ast) {
 }
 
 
-function make_async_from_code(code) {
+function make_async_from_code(code,to_convert=false) {
 
     if (code.length == 0) {
         return {
@@ -279,7 +279,8 @@ function make_async_from_code(code) {
         };
     }
 
-    code = anytext2js(code);
+    if (to_convert)
+        code = anytext2js(code);
 
     if (code.length == 0) {
         return {
@@ -394,9 +395,13 @@ Module.get_interpreter = function () {
 }
 
 async function runCode(code){
+    return _runCode(code, false);
+}
+
+async function _runCode(code, to_convert=false){
     try {
 
-        const ret = make_async_from_code(code);
+        const ret = make_async_from_code(code, to_convert);
         const async_function = ret.async_function;
 
         let result_promise = async_function();
@@ -474,7 +479,7 @@ async function _call_user_code(context, code) {
     }
     Module._xrequest_context = context;
 
-    return runCode(code);
+    return _runCode(code, true);
 
 }
 
@@ -732,16 +737,16 @@ Module.get_comm_manager = get_comm_manager;
 
 async function _config_user() {
     //console.stream, a console,log without line break
-    // console.stream = function (...args) {
-    //     let msg = ""
-    //     for (let i = 0; i < args.length; i++) {
-    //         msg += `${args[i]}`;
-    //         if (i < args.length - 1) {
-    //             msg += " ";
-    //         }
-    //     }
-    //     Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}`);
-    // }
+    console.stream = function (...args) {
+        let msg = ""
+        for (let i = 0; i < args.length; i++) {
+            msg += `${args[i]}`;
+            if (i < args.length - 1) {
+                msg += " ";
+            }
+        }
+        Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}`);
+    }
 
     console.debug = function (...args) {
         if (AIEngine.debugMode)
@@ -1258,8 +1263,7 @@ async function _config_user() {
     }
     //-----------------------------------------------------------------------------------------
 
-    // importScripts("https://cdn.jsdelivr.net/npm/uuid@9.0.1/dist/index.min.js");
-    // let uuidv4=globalThis["uuid"].v4;
+
     // This async function opens a streaming connection to OpenAI and displays the progress
     globalThis.chatCompletion = async function (fetchUrl, params) {
         // Generate a unique id for the display
@@ -1294,6 +1298,8 @@ async function _config_user() {
         };
 
         await process(events);
+
+        //return How to get the final output?
     }
 
     globalThis.ask = async function (question, templateName = undefined, params = {}) {
