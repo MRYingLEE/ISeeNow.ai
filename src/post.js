@@ -1333,7 +1333,7 @@ async function _config_user() {
             return Module.get_interpreter().decode_sse_str(sse_data_str, session_id, Module.get_request_context());
         }
 
-        let snapshot;
+        let snapshot={};
 
         // Wrap the async process in a Promise
         const finalOutput = await new Promise((resolve, reject) => {
