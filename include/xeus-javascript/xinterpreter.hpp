@@ -53,7 +53,7 @@ namespace xeus_javascript
 
         std::unordered_map<std::string, nlohmann::json> snapshots;
 
-        void decode_sse_str(const std::string &sse_data_str, const std::string& session_id, xeus::xrequest_context request_context);
+        nlohmann::json decode_sse_str(const std::string &sse_data_str, const std::string& session_id, xeus::xrequest_context request_context);
 
     protected:
 

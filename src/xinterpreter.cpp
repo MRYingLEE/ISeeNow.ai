@@ -164,7 +164,7 @@ namespace xeus_javascript
         );
     }
 
-void interpreter::decode_sse_str(const std::string &sse_data_str, const std::string& session_id, xeus::xrequest_context request_context)
+nlohmann::json interpreter::decode_sse_str(const std::string &sse_data_str, const std::string& session_id, xeus::xrequest_context request_context)
     {
         nlohmann::json dataObj = nlohmann::json::parse(sse_data_str);
         nlohmann::json latestData = dataObj["d"];
