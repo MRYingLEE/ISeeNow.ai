@@ -1333,27 +1333,29 @@ async function _config_user() {
             return Module.get_interpreter().decode_sse_str(sse_data_str, session_id, Module.get_request_context());
         }
 
-        let snapshot={};
+        let snapshot = {};
 
         // Wrap the async process in a Promise
         const finalOutput = await new Promise((resolve, reject) => {
-          const process = async function (events) {
-            for await (let event of events) {
-              if (event.data) {
-                const sse_data_str = event.data;
-                console.debug(sse_data_str);
-                snapshot = decode_sse_str(sse_data_str, session_id);
-              }
-            }
-            // Resolve the Promise with the final output
-            resolve(snapshot);
-          };
-      
-          process(events).catch(reject);
+            const process = async function (events) {
+                try {
+                    for await (let event of events) {
+                        if (event.data) {
+                            const sse_data_str = event.data;
+                            console.debug(sse_data_str);
+                            snapshot = decode_sse_str(sse_data_str, session_id);
+                        }
+                    }
+                    resolve(snapshot);
+                } catch (error) {
+                    reject(error);
+                }
+            };
+            process(events);
         });
-      
+
         return finalOutput;
-      }
+    }
 
     globalThis.ask = async function (question, templateName = undefined, params = {}) {
         // console.log(question);  // Log the received question
