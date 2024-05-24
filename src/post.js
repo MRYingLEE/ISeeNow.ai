@@ -1309,47 +1309,44 @@ async function _config_user() {
     }
     //-----------------------------------------------------------------------------------------
 
+    globalThis.decode_sse_str = function(sse_data_str, session_id) {
+        return Module.get_interpreter().decode_sse_str(sse_data_str, session_id, Module.get_request_context());
+      }
 
-    // This async function opens a streaming connection to OpenAI and displays the progress
-    globalThis.chatCompletion = async function (fetchUrl, params) {
-        // Generate a unique id for the display
-        // const session_id = uuidv4();
+
+    globalThis.chatCompletion = function(fetchUrl, params) {
         const session_id = crypto.randomUUID();
-
-        // NOTE: throws `Response` if not 2xx status
-
-        let events = await stream(fetchUrl, {
+      
+        return new Promise((resolve, reject) => {
+          stream(fetchUrl, {
             method: 'POST',
             headers: {
-                'Authorization': "Bearer " + AIEngine.openai_api_key,
-                'Content-Type': 'application/json',
+              'Authorization': "Bearer " + AIEngine.openai_api_key,
+              'Content-Type': 'application/json',
             },
             body: JSON.stringify(params),
-        });
-
-        console.debug(JSON.stringify(params));
-
-        const decode_sse_str = function (sse_data_str, session_id) {
-            return Module.get_interpreter().decode_sse_str(sse_data_str, session_id, Module.get_request_context());
-        }
-
-        let snapshot = {};
-
-        try {
-            for await (const event of events) {
+          })
+          .then(events => {
+            // console.debug(JSON.stringify(params));
+        
+            let snapshot = {};
+      
+            const process = async function(events) {
+              for await (let event of events) {
                 if (event.data) {
-                    const sse_data_str = event.data;
-                    // console.debug(sse_data_str);
-                    snapshot = decode_sse_str(sse_data_str, session_id);
+                  const sse_data_str = event.data;
+                  console.debug(sse_data_str);
+                  snapshot = decode_sse_str(sse_data_str, session_id);
                 }
-            }
-        } catch (error) {
-            console.error('Error processing events:', error);
-            throw error;
-        }
-    
-        return snapshot;
-    }
+              }
+              resolve(snapshot);
+            };
+      
+            process(events).catch(reject);
+          })
+          .catch(reject);
+        });
+      }
 
     globalThis.ask = async function (question, templateName = undefined, params = {}) {
         // console.log(question);  // Log the received question
