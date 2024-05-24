@@ -238,8 +238,8 @@ nlohmann::json interpreter::decode_sse_str(const std::string &sse_data_str, cons
             display_data(request_context, snapshots[display_id], nlohmann::json({}), nlohmann::json({{"display_id", display_id}}));
         }
 
-        // return snapshots[display_id];
-        return snapshots[session_id];
+        return snapshots[display_id];
+        // return snapshots[session_id];
     }
 
     void export_xinterpreter()
