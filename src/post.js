@@ -1335,26 +1335,20 @@ async function _config_user() {
 
         let snapshot = {};
 
-        // Wrap the async process in a Promise
-        const finalOutput = await new Promise((resolve, reject) => {
-            const process = async function (events) {
-                try {
-                    for await (let event of events) {
-                        if (event.data) {
-                            const sse_data_str = event.data;
-                            console.debug(sse_data_str);
-                            snapshot = decode_sse_str(sse_data_str, session_id);
-                        }
-                    }
-                    resolve(snapshot);
-                } catch (error) {
-                    reject(error);
+        try {
+            for await (const event of events) {
+                if (event.data) {
+                    const sse_data_str = event.data;
+                    // console.debug(sse_data_str);
+                    snapshot = decode_sse_str(sse_data_str, session_id);
                 }
-            };
-            process(events);
-        });
-
-        return finalOutput;
+            }
+        } catch (error) {
+            console.error('Error processing events:', error);
+            throw error;
+        }
+    
+        return snapshot;
     }
 
     globalThis.ask = async function (question, templateName = undefined, params = {}) {
