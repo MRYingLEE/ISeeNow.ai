@@ -239,6 +239,7 @@ void interpreter::decode_sse_str(const std::string &sse_data_str, const std::str
         }
 
         // return snapshots[display_id];
+        return snapshots[session_id];
     }
 
     void export_xinterpreter()

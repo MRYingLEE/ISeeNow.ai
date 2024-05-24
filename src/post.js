@@ -493,7 +493,7 @@ async function jsCoder(text) {
     const stream = await openai.chat.completions.create({
         model: 'gpt-4o',
         messages: [
-            { role: 'system', content: `You are an expert on Web Javascript. Your responses are not for Node.js but for JavaScript running in a browser. For requirements in plain text, you will generate JavaScript code without explanation. You may use comments. When you generate a function, please generate a corresponding test function with at least 10 test cases also.\n For provided code, please improve it and give the improved code.`},
+            { role: 'system', content: `You are an expert on Web Javascript. Your responses are not for Node.js but for JavaScript running in a browser. For requirements in plain text, you will generate JavaScript code without explanation. You may use comments. When you generate a function, please generate a corresponding test function with at least 10 test cases also.\n For provided code, please improve it and give the improved code.` },
             { role: 'user', content: text }],
         stream: true,
 
@@ -1330,15 +1330,16 @@ async function _config_user() {
         console.debug(JSON.stringify(params));
 
         const decode_sse_str = function (sse_data_str, session_id) {
-            Module.get_interpreter().decode_sse_str(sse_data_str, session_id, Module.get_request_context());
+            return Module.get_interpreter().decode_sse_str(sse_data_str, session_id, Module.get_request_context());
         }
 
+        let snapshot;
         const process = async function (events) {
             for await (let event of events) {
                 if (event.data) {
                     const sse_data_str = event.data;
                     console.debug(sse_data_str);
-                    decode_sse_str(sse_data_str, session_id);
+                    snapshot = decode_sse_str(sse_data_str, session_id);
                 }
             }
         };
@@ -1346,6 +1347,7 @@ async function _config_user() {
         await process(events);
 
         //return How to get the final output?
+        return snapshot
     }
 
     globalThis.ask = async function (question, templateName = undefined, params = {}) {
