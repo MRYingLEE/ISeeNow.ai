@@ -1334,21 +1334,26 @@ async function _config_user() {
         }
 
         let snapshot;
-        const process = async function (events) {
+
+        // Wrap the async process in a Promise
+        const finalOutput = await new Promise((resolve, reject) => {
+          const process = async function (events) {
             for await (let event of events) {
-                if (event.data) {
-                    const sse_data_str = event.data;
-                    console.debug(sse_data_str);
-                    snapshot = decode_sse_str(sse_data_str, session_id);
-                }
+              if (event.data) {
+                const sse_data_str = event.data;
+                console.debug(sse_data_str);
+                snapshot = decode_sse_str(sse_data_str, session_id);
+              }
             }
-        };
-
-        await process(events);
-
-        //return How to get the final output?
-        return snapshot
-    }
+            // Resolve the Promise with the final output
+            resolve(snapshot);
+          };
+      
+          process(events).catch(reject);
+        });
+      
+        return finalOutput;
+      }
 
     globalThis.ask = async function (question, templateName = undefined, params = {}) {
         // console.log(question);  // Log the received question
