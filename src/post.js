@@ -1841,4 +1841,10 @@ async function _config_user() {
 
     globalThis.chat = chat;
     globalThis.chathistory = _chathistory;
+
+    globalThis.hanzi= function(chr){
+        const svgUrl='https://raw.githubusercontent.com/skishore/makemeahanzi/618dbab8a8ddefb958763c8b4afbaa741a4460de/svgs/21127.svg';
+        const md=`<img src="${svgUrl}" alt="test" width="50" height="50">`;
+        display_markdown(md);
+        }
 }
