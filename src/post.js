@@ -1343,8 +1343,8 @@ async function _config_user() {
             }
         };
 
-        //await process(events);
-        process(events).then(()=>{return snapshot;}); //TODO: A bug here, snapshot is always undefined. 
+        await process(events);
+        //process(events).then(()=>{return snapshot;}); //TODO: A bug here, snapshot is always undefined. 
         //return How to get the final output?
     }
 
