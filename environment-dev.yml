@@ -17,3 +17,4 @@ dependencies:
   - nbval
   - pytest-rerunfailures
   - jlab-enhanced-cell-toolbar
+  - jupyterlab-topbar-text

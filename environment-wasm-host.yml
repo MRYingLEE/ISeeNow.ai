@@ -8,3 +8,4 @@ dependencies:
   - xeus >=4.0.1,<5.0
   - xtl >=0.7,<0.8
   - jlab-enhanced-cell-toolbar
+  - jupyterlab-topbar-text

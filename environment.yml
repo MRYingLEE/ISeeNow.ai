@@ -7,3 +7,4 @@ dependencies:
   - ipywidgets>=7.6
   - jupyterlab
   - jlab-enhanced-cell-toolbar
+  - jupyterlab-topbar-text

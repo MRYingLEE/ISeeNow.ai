@@ -10,3 +10,5 @@ dependencies:
   - jupyterlite-core
   - jupyterlite-xeus
   - notebook >=7,<8  # to include the extension to switch between JupyterLab and Notebook
+  - jlab-enhanced-cell-toolbar
+  - jupyterlab-topbar-text
