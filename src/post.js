@@ -1314,39 +1314,40 @@ async function _config_user() {
       }
 
 
-    globalThis.chatCompletion = function(fetchUrl, params) {
+      globalThis.chatCompletion = async function (fetchUrl, params) {
+        // Generate a unique id for the display
+        // const session_id = uuidv4();
         const session_id = crypto.randomUUID();
-      
-        return new Promise((resolve, reject) => {
-          stream(fetchUrl, {
+
+        // NOTE: throws `Response` if not 2xx status
+
+        let events = await stream(fetchUrl, {
             method: 'POST',
             headers: {
-              'Authorization': "Bearer " + AIEngine.openai_api_key,
-              'Content-Type': 'application/json',
+                'Authorization': "Bearer " + AIEngine.openai_api_key,
+                'Content-Type': 'application/json',
             },
             body: JSON.stringify(params),
-          })
-          .then(events => {
-            // console.debug(JSON.stringify(params));
-        
-            let snapshot = {};
-      
-            const process = async function(events) {
-              for await (let event of events) {
-                if (event.data) {
-                  const sse_data_str = event.data;
-                  console.debug(sse_data_str);
-                  snapshot = decode_sse_str(sse_data_str, session_id);
-                }
-              }
-              resolve(snapshot);
-            };
-      
-            process(events).catch(reject);
-          })
-          .catch(reject);
         });
-      }
+
+        console.debug(JSON.stringify(params));
+
+        let snapshot={};
+        const process = async function (events) {
+            for await (let event of events) {
+                if (event.data) {
+                    const sse_data_str = event.data;
+                    console.debug(sse_data_str);
+                    snapshot=decode_sse_str(sse_data_str, session_id);
+                }
+            }
+        };
+
+        //await process(events);
+        process(events).then(()=>{return snapshot;}); //TODO: A bug here, snapshot is always undefined. 
+        //return How to get the final output?
+    }
+
 
     globalThis.ask = async function (question, templateName = undefined, params = {}) {
         // console.log(question);  // Log the received question
