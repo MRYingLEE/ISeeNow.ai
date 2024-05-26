@@ -16,4 +16,4 @@ dependencies:
   - jupyter_kernel_test>=0.4.3
   - nbval
   - pytest-rerunfailures
-  - jupyterlab_execute_time
+  - lckr_jupyterlab_variableinspector

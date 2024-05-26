@@ -10,4 +10,4 @@ dependencies:
   - jupyterlite-core
   - jupyterlite-xeus
   - notebook >=7,<8  # to include the extension to switch between JupyterLab and Notebook
-  - jupyterlab_execute_time
+  - lckr_jupyterlab_variableinspector
