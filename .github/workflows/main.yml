@@ -69,7 +69,11 @@ jobs:
             ..
 
           make -j${{ steps.cpu-cores.outputs.count }} install
-
+      
+      - name: Install inhouse dependencies
+        run: |
+          for f in ./built-in-wheels/*.whl; do pip install "$f"; done
+      
       ################################################################
       # jupyterlite page
       ################################################################
