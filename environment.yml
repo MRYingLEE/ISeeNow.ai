@@ -6,4 +6,3 @@ dependencies:
   - notebook
   - ipywidgets>=7.6
   - jupyterlab
-  - lckr_jupyterlab_variableinspector

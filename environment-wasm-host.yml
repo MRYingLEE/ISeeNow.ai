@@ -7,4 +7,3 @@ dependencies:
   - xeus-lite >=2.0.0,<3.0
   - xeus >=4.0.1,<5.0
   - xtl >=0.7,<0.8
-  - lckr_jupyterlab_variableinspector
