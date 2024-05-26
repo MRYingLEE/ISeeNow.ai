@@ -6,4 +6,4 @@ dependencies:
   - notebook
   - ipywidgets>=7.6
   - jupyterlab
-  - jupyterlab-topbar-text
+  - jupyterlab_execute_time
