@@ -1434,8 +1434,7 @@ async function _config_user() {
 
     // importScripts('https://cdn.jsdelivr.net/npm/openai@4.38.5/index.min.js');
 
-
-    globalThis.image2 = async function (prompt) {
+    globalThis.image = async function (prompt) {
         const { default: OpenAI } = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
         const uuid = crypto.randomUUID(); //uuidv4();
         display_markdown("It may take 1 minute...", {}, { display_id: uuid });
@@ -1459,41 +1458,6 @@ async function _config_user() {
 
         update_markdown("![" + prompt + "](" + imageUrl + ")", {}, { display_id: uuid });
     };
-
-    // An implementation without openai package
-    globalThis.image = async function (prompt) {
-        const uuid = crypto.randomUUID();
-        display_markdown("It may take 1 minute...", {}, { display_id: uuid });
-        // Set up the data for the POST request
-        const postData = {
-            model: "dall-e-3",
-            prompt: prompt,
-            n: 1,
-            size: "1024x1024"
-        };
-
-        // Make the POST request to the OpenAI API
-        fetch(`${AIEngine.openai_api_base_decorated}/images/generations`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${AIEngine.OPENAI_API_KEY}`
-            },
-            body: JSON.stringify(postData)
-        })
-            .then(response => response.json())
-            .then(data => {
-                // Handle the response data
-                // ijs.display.json(data);
-                const imageUrl = data.data[0].url;
-
-                update_markdown("![" + prompt + "](" + imageUrl + ")", {}, { display_id: uuid });
-            })
-            .catch(error => {
-                // Handle any errors
-                console.error('Error:', error);
-            });
-    }
 
     const Tool = await import("https://cdn.jsdelivr.net/npm/@langchain/core/tools/+esm");
 
