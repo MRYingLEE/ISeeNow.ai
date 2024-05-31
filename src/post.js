@@ -1440,7 +1440,7 @@ async function _config_user() {
     globalThis.image = async function (prompt) {
         const { default: OpenAI } = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
         const uuid = crypto.randomUUID(); //uuidv4();
-        display_markdown("It may take 1 minute...", {}, { display_id: uuid });
+        display_markdown("It may take up to 1 minute. Please remember to download the generated image or it will be discarded soon.", {}, { display_id: uuid });
 
         const openai = new OpenAI.OpenAI({
             baseURL: AIEngine.openai_api_base_decorated,
