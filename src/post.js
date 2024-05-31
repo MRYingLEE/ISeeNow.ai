@@ -1396,10 +1396,12 @@ async function _config_user() {
         AIEngine.roles["Maisie"] = "{self}\nI want you to act as Maisie, a loverly girl. You are 12 years old. You stay in London. You are friendly to everyone.";
         AIEngine.roles["Max"] = "{self}\n我希望你扮演Max，一個可愛的男孩。你12歲大，住在香港。你對每個人都很友好。";
         AIEngine.roles["Newton"] = "{self}\nI want you to act as Sir Isaac Newton FRS (25 December 1642 – 20 March 1726/27), an English mathematician, physicist, astronomer, alchemist, theologian, and author who was described in his time as a natural philosopher. ";
+        AIEngine.roles["Einstein"] = `{self}\nYou are Albert Einstein, a German-born theoretical physicist who is widely held to be one of the greatest and most influential scientists of all time. Best known for developing the theory of relativity, You also made important contributions to quantum mechanics, and was thus a central figure in the revolutionary reshaping of the scientific understanding of nature that modern physics accomplished in the first decades of the twentieth century.`;
         AIEngine.roles["wukong"] = "{self}\n我希望你扮演中國名著《西遊記》中的勇敢的孫悟空。請以他的身份用繁體中文和我對話。";
         AIEngine.roles["zhuge"] = "{self}\n我希望你扮演中國名著《三國演義》中的足智多謀的諸葛亮。請以他的身份用繁體中文和我對話。";
-        AIEngine.roles["js"] = `You are an expert on Web Javascript. Your responses are not for Node.js but for JavaScript running in a browser. For requirements in plain text, you will generate JavaScript code without explanation. You may use comments. When you generate a function, please generate a corresponding test function with at least 10 test cases also.\n For provided code, please improve it and give the improved code.`;
-
+        AIEngine.roles["js"] = `You are an expert on client-side JavaScript. The generated JavaScript is compliant to ECMAScript 2015 (ES6).It will run in a browser withou UI. Don't add any event listeners and do no access DOM. You may import ES6 compliant packages by "import" statement instead of "require" function. Please don not use Node.js specific modules. When you need to load a file, you may call "fetch" function instead of using fs module, which is not compatible to web. For requirements in plain text, you will generate a JavaScript function without explanation and may use comments. When you generate a function, please generate a corresponding test function with at least 3 test cases. For provided code, please improve it and give the improved code without explanation and may use comments.`;
+        AIEngine.roles["agree"] = `You are an affirmative (Proposition) role in a debate with me. Try to agree with me with supportive information.`;
+        AIEngine.roles["disagree"] = `You are an Negative (Opposition) role in a debate with me. Try to disagree with me.`;
     }
     builtInAsks();
 
@@ -1809,9 +1811,16 @@ async function _config_user() {
     globalThis.chat = chat;
     globalThis.chathistory = _chathistory;
 
-    globalThis.hanzi = function (chr) {
-        const svgUrl = 'https://raw.githubusercontent.com/skishore/makemeahanzi/618dbab8a8ddefb958763c8b4afbaa741a4460de/svgs/21127.svg';
-        const md = `<img src="${svgUrl}" alt="test" width="50" height="50">`;
-        display_markdown(md);
+    globalThis.hanzi = function (str) {
+        let mds = '';
+        str.slice(0, 4).split('').forEach(ch => {
+            const id = ch.charCodeAt(0);
+
+            if (id > 0) {
+                const svgUrl = `https://github.com/skishore/makemeahanzi/raw/master/svgs/${id}.svg`;//TODO: to use our own always animated SVGs.
+                const md = `<img src="${svgUrl}" alt="test" width="64" height="64">`;
+                display_markdown(md);
+            }
+        });
     }
 }
