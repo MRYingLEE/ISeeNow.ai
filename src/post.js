@@ -483,6 +483,7 @@ async function _call_user_code(context, code) {
 
 }
 
+//TODO: to use ChatCompletion instead of direct OpenAI access
 async function jsCoder(text) {
     const { default: OpenAI } = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
     const openai = new OpenAI.OpenAI({
@@ -493,7 +494,9 @@ async function jsCoder(text) {
     const stream = await openai.chat.completions.create({
         model: 'gpt-4o',
         messages: [
-            { role: 'system', content: `You are an expert on Web Javascript. Your responses are not for Node.js but for JavaScript running in a browser. For requirements in plain text, you will generate JavaScript code without explanation. You may use comments. When you generate a function, please generate a corresponding test function with at least 10 test cases also.\n For provided code, please improve it and give the improved code.` },
+            {
+                role: 'system', content: `You are an expert on client-side JavaScript. The generated JavaScript is compliant to ECMAScript 2015 (ES6).It will run in a browser withou UI. Don't add any event listeners and do no access DOM. You may import ES6 compliant packages by "import" statement instead of "require" function. Please don not use Node.js specific modules.
+            When you need to load a file, you may call "fetch" function instead of using fs module, which is not compatible to web. For requirements in plain text, you will generate a JavaScript function without explanation and may use comments. When you generate a function, please generate a corresponding test function with at least 3 test cases. For provided code, please improve it and give the improved code without explanation and may use comments.` },
             { role: 'user', content: text }],
         stream: true,
 
@@ -1309,12 +1312,12 @@ async function _config_user() {
     }
     //-----------------------------------------------------------------------------------------
 
-    globalThis.decode_sse_str = function(sse_data_str, session_id) {
+    globalThis.decode_sse_str = function (sse_data_str, session_id) {
         return Module.get_interpreter().decode_sse_str(sse_data_str, session_id, Module.get_request_context());
-      }
+    }
 
 
-      globalThis.chatCompletion = async function (fetchUrl, params) {
+    globalThis.chatCompletion = async function (fetchUrl, params) {
         // Generate a unique id for the display
         // const session_id = uuidv4();
         const session_id = crypto.randomUUID();
@@ -1332,13 +1335,13 @@ async function _config_user() {
 
         console.debug(JSON.stringify(params));
 
-        let snapshot={};
+        let snapshot = {};
         const process = async function (events) {
             for await (let event of events) {
                 if (event.data) {
                     const sse_data_str = event.data;
                     console.debug(sse_data_str);
-                    snapshot=decode_sse_str(sse_data_str, session_id);
+                    snapshot = decode_sse_str(sse_data_str, session_id);
                 }
             }
         };
@@ -1806,9 +1809,9 @@ async function _config_user() {
     globalThis.chat = chat;
     globalThis.chathistory = _chathistory;
 
-    globalThis.hanzi= function(chr){
-        const svgUrl='https://raw.githubusercontent.com/skishore/makemeahanzi/618dbab8a8ddefb958763c8b4afbaa741a4460de/svgs/21127.svg';
-        const md=`<img src="${svgUrl}" alt="test" width="50" height="50">`;
+    globalThis.hanzi = function (chr) {
+        const svgUrl = 'https://raw.githubusercontent.com/skishore/makemeahanzi/618dbab8a8ddefb958763c8b4afbaa741a4460de/svgs/21127.svg';
+        const md = `<img src="${svgUrl}" alt="test" width="50" height="50">`;
         display_markdown(md);
-        }
+    }
 }
