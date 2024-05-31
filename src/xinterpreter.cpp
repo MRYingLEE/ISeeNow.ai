@@ -74,15 +74,14 @@ namespace xeus_javascript
         if ((duration <= 90) && (duration >= -2))
         {
             // assuming you have a class xeus and it has a function `register_interpreter`
-            // xeus::register_interpreter(this);
+            xeus::register_interpreter(this);
+            std::cout << "The compile time is: " << compile_time << std::endl;
             std::cout << "The current date is within 90 days of the compile date." << std::endl;
         }
         else
         {
             std::cout << "The current date is NOT within 90 days of the compile date." << std::endl;
         }
-
-        return 0;
     }
 
     void interpreter::execute_request_impl(xeus::xrequest_context request_context,
