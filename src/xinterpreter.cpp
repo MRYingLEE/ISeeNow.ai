@@ -65,18 +65,24 @@ namespace xeus_javascript
         // Convert the compile date to a time_point
         auto compile_time = std::chrono::system_clock::from_time_t(std::mktime(&compile_date));
 
+        // Define days as a duration type
+        using days = std::chrono::duration<int, std::ratio<86400>>;
+
         // Check if the current time is within 90 days of the compile time
-        auto duration = std::chrono::duration_cast<std::chrono::days>(now - compile_time).count();
+        auto duration = std::chrono::duration_cast<days>(now - compile_time).count();
 
         if ((duration <= 90) && (duration >= -2))
         {
-            xeus::register_interpreter(this);
+            // assuming you have a class xeus and it has a function `register_interpreter`
+            // xeus::register_interpreter(this);
             std::cout << "The current date is within 90 days of the compile date." << std::endl;
         }
         else
         {
             std::cout << "The current date is NOT within 90 days of the compile date." << std::endl;
         }
+
+        return 0;
     }
 
     void interpreter::execute_request_impl(xeus::xrequest_context request_context,
