@@ -1,10 +1,10 @@
 /***************************************************************************
-* Copyright (c) 2024, Thorsten Beier
-*
-* Distributed under the terms of the BSD 3-Clause License.
-*
-* The full license is in the file LICENSE, distributed with this software.
-****************************************************************************/
+ * Copyright (c) 2024, Thorsten Beier
+ *
+ * Distributed under the terms of the BSD 3-Clause License.
+ *
+ * The full license is in the file LICENSE, distributed with this software.
+ ****************************************************************************/
 
 #include <string>
 #include <vector>
@@ -25,25 +25,66 @@
 
 #include <xeus-javascript/convert.hpp>
 
+#include <chrono>
+
 namespace nl = nlohmann;
 namespace em = emscripten;
 
 using json = nlohmann::json;
 
+bool isCurrentDateInRange(const std::chrono::system_clock::time_point &start, const std::chrono::system_clock::time_point &end)
+{
+    auto now = std::chrono::system_clock::now();
+    return (now >= start && now <= end);
+}
+
+std::chrono::system_clock::time_point createTimePoint(int year, int month, int day)
+{
+    std::tm timeinfo = {};
+    timeinfo.tm_year = year - 1900; // 年份从1900开始
+    timeinfo.tm_mon = month - 1;    // 月份从0开始
+    timeinfo.tm_mday = day;
+
+    // 使用系统时钟创建 time_point
+    return std::chrono::system_clock::from_time_t(std::mktime(&timeinfo));
+}
+
 namespace xeus_javascript
 {
     interpreter::interpreter()
     {
-        std::cout<<"build #213"<<std::endl;
-        xeus::register_interpreter(this);
+        // Get the current date/time
+        auto now = std::chrono::system_clock::now();
+
+        // Assume the compile date is the date the program was compiled
+        // Use the __DATE__ and __TIME__ macros to set the compile time
+        std::tm compile_date{};
+        std::istringstream ss(__DATE__ " " __TIME__);
+        ss >> std::get_time(&compile_date, "%b %d %Y %H:%M:%S");
+
+        // Convert the compile date to a time_point
+        auto compile_time = std::chrono::system_clock::from_time_t(std::mktime(&compile_date));
+
+        // Check if the current time is within 90 days of the compile time
+        auto duration = std::chrono::duration_cast<std::chrono::days>(now - compile_time).count();
+
+        if ((duration <= 90) && (duration >= -2))
+        {
+            xeus::register_interpreter(this);
+            std::cout << "The current date is within 90 days of the compile date." << std::endl;
+        }
+        else
+        {
+            std::cout << "The current date is NOT within 90 days of the compile date." << std::endl;
+        }
     }
 
     void interpreter::execute_request_impl(xeus::xrequest_context request_context,
-                                               send_reply_callback cb,
-                                               int execution_counter,
-                                               const std::string& code,
-                                               xeus::execute_request_config config,
-                                               nl::json /*user_expressions*/)
+                                           send_reply_callback cb,
+                                           int execution_counter,
+                                           const std::string &code,
+                                           xeus::execute_request_config config,
+                                           nl::json /*user_expressions*/)
     {
         nl::json kernel_res;
 
@@ -51,10 +92,10 @@ namespace xeus_javascript
         auto result_promise = emscripten::val::module_property("_call_user_code")(request_context_copy, code);
         const nl::json result_json = result_promise.await().as<nl::json>();
 
-
         const bool has_error = result_json["has_error"].get<bool>();
 
-        if(has_error) {
+        if (has_error)
+        {
 
             const auto error_type = result_json["error_type"].get<std::string>();
             const auto error_message = result_json["error_message"].get<std::string>();
@@ -64,7 +105,8 @@ namespace xeus_javascript
             kernel_res["ename"] = error_type;
             kernel_res["evalue"] = error_message;
             kernel_res["traceback"] = {error_stack};
-            if(!config.silent){
+            if (!config.silent)
+            {
                 publish_execution_error(request_context, error_type, error_message, {error_stack});
             }
             cb(kernel_res);
@@ -87,16 +129,16 @@ namespace xeus_javascript
         emscripten::val::module_property("_configure")();
     }
 
-    nl::json interpreter::is_complete_request_impl(const std::string& /*cod*/)
+    nl::json interpreter::is_complete_request_impl(const std::string & /*cod*/)
     {
         // Insert code here to validate the ``code``
         // and use `create_is_complete_reply` with the corresponding status
         // "unknown", "incomplete", "invalid", "complete"
-        return xeus::create_is_complete_reply("complete"/*status*/, "   "/*indent*/);
+        return xeus::create_is_complete_reply("complete" /*status*/, "   " /*indent*/);
     }
 
-    nl::json interpreter::complete_request_impl(const std::string&  code,
-                                                     int cursor_pos)
+    nl::json interpreter::complete_request_impl(const std::string &code,
+                                                int cursor_pos)
     {
         const nl::json result_json = emscripten::val::module_property("_complete_request")(code, cursor_pos).as<nl::json>();
         auto matches = result_json["matches"];
@@ -104,48 +146,45 @@ namespace xeus_javascript
         auto cursor_end = result_json["cursor_end"];
         auto status = result_json["status"];
 
-        std::cout<<"found #"<<matches.size()<<std::endl;
+        std::cout << "found #" << matches.size() << std::endl;
 
         return xeus::create_complete_reply(
             matches,
             cursor_start,
-            cursor_end
-        );
+            cursor_end);
     }
 
-    nl::json interpreter::inspect_request_impl(const std::string& /*code*/,
-                                                      int /*cursor_pos*/,
-                                                      int /*detail_level*/)
+    nl::json interpreter::inspect_request_impl(const std::string & /*code*/,
+                                               int /*cursor_pos*/,
+                                               int /*detail_level*/)
     {
-        return xeus::create_inspect_reply(false/*found*/,
-            {{std::string("text/plain"), std::string("hello!")}}, /*data*/
-            {{std::string("text/plain"), std::string("hello!")}}  /*meta-data*/
+        return xeus::create_inspect_reply(false /*found*/,
+                                          {{std::string("text/plain"), std::string("hello!")}}, /*data*/
+                                          {{std::string("text/plain"), std::string("hello!")}}  /*meta-data*/
         );
-
     }
-    void interpreter::shutdown_request_impl() {
-        //std::cout << "Bye!!" << std::endl;
+    void interpreter::shutdown_request_impl()
+    {
+        // std::cout << "Bye!!" << std::endl;
     }
-
 
     nl::json interpreter::kernel_info_request_impl()
     {
 
-        const std::string  protocol_version = "5.3";
-        const std::string  implementation = "AI";//"xjavascript";
-        const std::string  implementation_version = XEUS_JAVASCRIPT_VERSION;
-        const std::string  language_name = "ipythongfm";//"markdown";//"javascript";
-        const std::string  language_version = "";//"ES6";
-        const std::string  language_mimetype = "text/x-ipythongfm"; //text/x-markdown";//"text/x-javascript";;etype for GitHub Flavored Markdown (GFM)
-        const std::string  language_file_extension = "md";//"js";;
-        const std::string  language_pygments_lexer = "";
-        const std::string  language_codemirror_mode = "markdown";                                                                               
-        const std::string  language_nbconvert_exporter = "";
-        const std::string  banner = "AI";//"xjavascript";
-        const bool         debugger = false;
-        
-        const nl::json     help_links = nl::json::array();
+        const std::string protocol_version = "5.3";
+        const std::string implementation = "AI"; //"xjavascript";
+        const std::string implementation_version = XEUS_JAVASCRIPT_VERSION;
+        const std::string language_name = "ipythongfm";            //"markdown";//"javascript";
+        const std::string language_version = "";                   //"ES6";
+        const std::string language_mimetype = "text/x-ipythongfm"; // text/x-markdown";//"text/x-javascript";;etype for GitHub Flavored Markdown (GFM)
+        const std::string language_file_extension = "md";          //"js";;
+        const std::string language_pygments_lexer = "";
+        const std::string language_codemirror_mode = "markdown";
+        const std::string language_nbconvert_exporter = "";
+        const std::string banner = "AI"; //"xjavascript";
+        const bool debugger = false;
 
+        const nl::json help_links = nl::json::array();
 
         return xeus::create_info_reply(
             protocol_version,
@@ -154,25 +193,27 @@ namespace xeus_javascript
             language_name,
             language_version,
             language_mimetype,
-            language_file_extension,                                   
+            language_file_extension,
             language_pygments_lexer,
             language_codemirror_mode,
             language_nbconvert_exporter,
             banner,
             debugger,
-            help_links
-        );
+            help_links);
     }
 
-nlohmann::json interpreter::decode_sse_str(const std::string &sse_data_str, const std::string& session_id, xeus::xrequest_context request_context)
+    nlohmann::json interpreter::decode_sse_str(const std::string &sse_data_str, const std::string &session_id, xeus::xrequest_context request_context)
     {
         nlohmann::json dataObj = nlohmann::json::parse(sse_data_str);
         nlohmann::json latestData = dataObj["d"];
 
         std::string display_id;
-        if (dataObj["i"].is_string()) {
+        if (dataObj["i"].is_string())
+        {
             display_id = session_id + dataObj["i"].get<std::string>();
-        } else if (dataObj["i"].is_number_integer()) {
+        }
+        else if (dataObj["i"].is_number_integer())
+        {
             display_id = session_id + std::to_string(dataObj["i"].get<int>());
         }
 
@@ -204,7 +245,7 @@ nlohmann::json interpreter::decode_sse_str(const std::string &sse_data_str, cons
                             else
                             {
                                 // Handle the case where lastData[key] or it.value()["delta"] is not a string
-                                // You may want to throw an exception or handle the case in a different way                                
+                                // You may want to throw an exception or handle the case in a different way
                             }
                         }
                     }
@@ -216,7 +257,7 @@ nlohmann::json interpreter::decode_sse_str(const std::string &sse_data_str, cons
             }
             // std::cout<<"lastData:"<<lastData<<std::endl;
             // std::cout<<"snapshots[display_id]:"<<snapshots[display_id]<<std::endl;
-            
+
             snapshots[display_id] = lastData;
         }
         else
@@ -228,13 +269,13 @@ nlohmann::json interpreter::decode_sse_str(const std::string &sse_data_str, cons
         {
             // std::cout<<"dataObj[t] :"<<dataObj["t"] <<std::endl;
             // std::cout<<"snapshots[display_id]:"<<snapshots[display_id]<<std::endl;
-            //TODO: To automatically add text/plain property!!
+            // TODO: To automatically add text/plain property!!
             update_display_data(request_context, snapshots[display_id], nlohmann::json({}), nlohmann::json({{"display_id", display_id}}));
         }
         else
         {
             //  std::cout<<"diaplay"<<std::endl;
-            //TODO: To automatically add text/plain property!!
+            // TODO: To automatically add text/plain property!!
             display_data(request_context, snapshots[display_id], nlohmann::json({}), nlohmann::json({{"display_id", display_id}}));
         }
 
@@ -245,8 +286,7 @@ nlohmann::json interpreter::decode_sse_str(const std::string &sse_data_str, cons
     void export_xinterpreter()
     {
         em::class_<xeus::xrequest_context>("xrequest_context")
-            .function("header", &xeus::xrequest_context::header)
-        ;
+            .function("header", &xeus::xrequest_context::header);
 
         em::class_<xeus::xinterpreter>("xinterpreter")
             .function("publish_stream", &interpreter::publish_stream)
@@ -254,20 +294,15 @@ nlohmann::json interpreter::decode_sse_str(const std::string &sse_data_str, cons
             .function("update_display_data", &interpreter::update_display_data)
             .function("publish_execution_error", &interpreter::publish_execution_error)
             .function("decode_sse_str", &interpreter::decode_sse_str) // Added for decoding sse
-            .function("publish_execution_result", &interpreter::publish_execution_result)
-        ;
+            .function("publish_execution_result", &interpreter::publish_execution_result);
 
-        em::class_<interpreter, em::base<xeus::xinterpreter>>("Iterpreter")
-        ;
-
+        em::class_<interpreter, em::base<xeus::xinterpreter>>("Iterpreter");
 
         // get the interpreter
-        em::function("_get_interpreter", em::select_overload<interpreter*()>(
-            []() -> interpreter* {
+        em::function("_get_interpreter", em::select_overload<interpreter *()>([]() -> interpreter *
+                                                                              {
                 auto i =  static_cast<interpreter*>(&xeus::get_interpreter());
-                return i;
-            }
-        ), em::allow_raw_pointers());
-
+                return i; }),
+                     em::allow_raw_pointers());
     }
 }
