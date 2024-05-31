@@ -1064,7 +1064,7 @@ async function _config_user() {
             finalCode.push(`await ask(JSON.parse(${escapedMessage}['a']));`);
         }
 
-        console.debug(`finalCode: ${finalCode.join(' ')}`);
+        console.debug(`finalCode: ${finalCode.join(' display_markdown("---"); ')}`);
         return finalCode.join(' ');
     };
 
