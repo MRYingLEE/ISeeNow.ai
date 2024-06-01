@@ -1091,7 +1091,7 @@ async function _config_user() {
     //-------------------------------------------------- built-in functions ---------------------------------------------------------
     // All the above functions will be ignored by anytext2js!!!!!!!!!
     //
-    
+
     globalThis.help = function () {
         console.log("You may '@' the following actions:");
         ijs.display.json(AIEngine.actions);
@@ -1208,7 +1208,7 @@ async function _config_user() {
             // 获取提取的 JavaScript 代码
             const jsCode = match ? match[1].trim() : markdownContent;
 
-            ijs.display.json(runCode(jsCode));
+            runCode(jsCode);
         }
         catch {
             console.log("Something wrong in the generated Javascipt code:");
