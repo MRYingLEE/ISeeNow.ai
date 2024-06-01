@@ -1176,6 +1176,9 @@ async function _config_user() {
             apiKey: AIEngine.openai_api_key,
         });
 
+        const session_id = crypto.randomUUID();
+
+        display_markdown("",{}, {display_id:session_id});
         const stream = await openai.chat.completions.create({
             model: 'gpt-4o',
             messages: [
@@ -1189,7 +1192,8 @@ async function _config_user() {
         let fullText = '';
         for await (const chunk of stream) {
             fullText += chunk.choices[0]?.delta?.content || '';
-            console.stream(chunk.choices[0]?.delta?.content || '');
+            // console.stream(chunk.choices[0]?.delta?.content || '');
+            update_markdown(fullText,{}, {display_id:session_id});
         }
 
         return fullText;
