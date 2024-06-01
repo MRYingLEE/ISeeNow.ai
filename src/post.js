@@ -1046,8 +1046,9 @@ async function _config_user() {
 
         let allNamesDict = { ...funcDict, ...rolesDict, ...actionsDict };
         const splittedPhrases = text2Phrases(code, allNamesDict);
+        console.debug("splittedPhrases",splittedPhrases);
         let parsedJS = phrasesByUser(splittedPhrases, allNamesDict);
-
+        console.debug("parsedJS", parsedJS);
         let finalCode = [];
 
         parsedJS.forEach(phrase => {
@@ -1129,7 +1130,8 @@ async function _config_user() {
     globalThis.phrasesByUser = phrasesByUser;
     globalThis.getParamsCount = getParamsCount;
     globalThis.getFunctionsDict = getFunctionsDict;
-
+    globalThis.createRoleOrActionDict= createRoleOrActionDict; //for debug
+    
     globalThis["anytext2js"] = globalThis.anytext2js;
 
     AIEngine.hiddenFuncs = getFunctionsDict({}); //All above functions will be ignored in AI Language!
