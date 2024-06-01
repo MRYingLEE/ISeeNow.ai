@@ -1461,7 +1461,7 @@ async function _config_user() {
 
         const imageUrl = response.data[0].url;
 
-        update_markdown("![" + prompt + "](" + imageUrl + ")", {}, { display_id: uuid });
+        update_markdown("![" + prompt + "](" + imageUrl + ") <br> (" + imageUrl +")", {}, { display_id: uuid });
     };
 
     const Tool = await import("https://cdn.jsdelivr.net/npm/@langchain/core/tools/+esm");
