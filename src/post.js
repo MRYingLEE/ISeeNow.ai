@@ -826,6 +826,7 @@ async function _config_user() {
         // Ensure validUsers is an array and sort users by length (longest first) to avoid partial matching issues
         const sortedUsers = Array.isArray(validUsers) ? validUsers.slice().sort((a, b) => b.length - a.length) : [];
 
+        console.debug(`sortedUsers:${sortedUsers}`);
         // Build the regex pattern to match user names not within quotes
         const userPattern = sortedUsers.map(u => '@' + escapeRegExp(u)).join('|');
         const regex = new RegExp(`(?<!['"\`])(${userPattern})(?![\\-_\\.])`, 'g');
@@ -1131,7 +1132,7 @@ async function _config_user() {
     globalThis.getParamsCount = getParamsCount;
     globalThis.getFunctionsDict = getFunctionsDict;
     globalThis.createRoleOrActionDict= createRoleOrActionDict; //for debug
-    
+
     globalThis["anytext2js"] = globalThis.anytext2js;
 
     AIEngine.hiddenFuncs = getFunctionsDict({}); //All above functions will be ignored in AI Language!
