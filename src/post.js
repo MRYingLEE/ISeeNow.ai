@@ -521,13 +521,13 @@ async function jsgo(text) {
         const match = markdownContent.match(regex);
 
         // 获取提取的 JavaScript 代码
-        const jsCode = match ? match[1].trim() : '';
+        const jsCode = match ? match[1].trim() : markdownContent;
 
         ijs.display.json(runCode(jsCode));
     }
     catch {
         console.log("Something wrong in the generated Javascipt code:");
-        console.log(jsCode);
+        //console.log(jsCode);
     }
 }
 
