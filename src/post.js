@@ -1065,7 +1065,7 @@ async function _config_user() {
         }
 
         console.debug(`finalCode: ${finalCode.join(' display_markdown("---"); ')}`);
-        return finalCode.join(' ');
+        return finalCode.join(' display_markdown("---"); ');
     };
 
     const createRoleOrActionDict = (dict) => {
