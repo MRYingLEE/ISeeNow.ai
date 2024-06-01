@@ -483,55 +483,6 @@ async function _call_user_code(context, code) {
 
 }
 
-//TODO: to use ChatCompletion instead of direct OpenAI access
-async function jsCoder(text) {
-    const { default: OpenAI } = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
-    const openai = new OpenAI.OpenAI({
-        baseURL: AIEngine.openai_api_base,
-        apiKey: AIEngine.openai_api_key,
-    });
-
-    const stream = await openai.chat.completions.create({
-        model: 'gpt-4o',
-        messages: [
-            {
-                role: 'system', content: `You are an expert on client-side JavaScript. The generated JavaScript is compliant to ECMAScript 2015 (ES6).It will run in a browser withou UI. Don't add any event listeners and do no access DOM. You may import ES6 compliant packages by "import" statement instead of "require" function. Please don not use Node.js specific modules.
-            When you need to load a file, you may call "fetch" function instead of using fs module, which is not compatible to web. For requirements in plain text, you will generate a JavaScript function without explanation and may use comments. When you generate a function, please generate a corresponding test function with at least 3 test cases. For provided code, please improve it and give the improved code without explanation and may use comments.` },
-            { role: 'user', content: text }],
-        stream: true,
-
-    });
-    let fullText = '';
-    for await (const chunk of stream) {
-        fullText += chunk.choices[0]?.delta?.content || '';
-        console.stream(chunk.choices[0]?.delta?.content || '');
-    }
-
-    return fullText;
-}
-
-async function jsgo(text) {
-    const markdownContent = await jsCoder(text);
-
-    try {
-        // 使用正则表达式匹配 JavaScript 代码块
-        const regex = /```javascript([\s\S]*?)```/;
-
-        // 提取 JavaScript 代码块
-        const match = markdownContent.match(regex);
-
-        // 获取提取的 JavaScript 代码
-        const jsCode = match ? match[1].trim() : markdownContent;
-
-        ijs.display.json(runCode(jsCode));
-    }
-    catch {
-        console.log("Something wrong in the generated Javascipt code:");
-        //console.log(jsCode);
-    }
-}
-
-globalThis.jsgo = jsgo;
 
 function complete_line(code_line) {
 
@@ -1047,7 +998,7 @@ async function _config_user() {
 
         let allNamesDict = { ...funcDict, ...rolesDict, ...actionsDict };
         const splittedPhrases = text2Phrases(code, allNamesDict);
-        console.debug("splittedPhrases",splittedPhrases);
+        console.debug("splittedPhrases", splittedPhrases);
         let parsedJS = phrasesByUser(splittedPhrases, allNamesDict);
         console.debug("parsedJS", parsedJS);
         let finalCode = [];
@@ -1131,13 +1082,16 @@ async function _config_user() {
     globalThis.phrasesByUser = phrasesByUser;
     globalThis.getParamsCount = getParamsCount;
     globalThis.getFunctionsDict = getFunctionsDict;
-    globalThis.createRoleOrActionDict= createRoleOrActionDict; //for debug
+    globalThis.createRoleOrActionDict = createRoleOrActionDict; //for debug
 
     globalThis["anytext2js"] = globalThis.anytext2js;
 
     AIEngine.hiddenFuncs = getFunctionsDict({}); //All above functions will be ignored in AI Language!
 
-    //----------------- built-in functions
+    //-------------------------------------------------- built-in functions ---------------------------------------------------------
+    // All the above functions will be ignored by anytext2js!!!!!!!!!
+    //
+    
     globalThis.help = function () {
         console.log("You may '@' the following actions:");
         ijs.display.json(AIEngine.actions);
@@ -1213,6 +1167,56 @@ async function _config_user() {
     function asAction(a, b) {
         actionFor(b, a);
     }
+
+    //TODO: to use ChatCompletion instead of direct OpenAI access
+    async function jsCoder(text) {
+        const { default: OpenAI } = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
+        const openai = new OpenAI.OpenAI({
+            baseURL: AIEngine.openai_api_base,
+            apiKey: AIEngine.openai_api_key,
+        });
+
+        const stream = await openai.chat.completions.create({
+            model: 'gpt-4o',
+            messages: [
+                {
+                    role: 'system', content: `You are an expert on client-side JavaScript. The generated JavaScript is compliant to ECMAScript 2015 (ES6).It will run in a browser withou UI. Don't add any event listeners and do no access DOM. You may import ES6 compliant packages by "import" statement instead of "require" function. Please don not use Node.js specific modules.
+            When you need to load a file, you may call "fetch" function instead of using fs module, which is not compatible to web. For requirements in plain text, you will generate a JavaScript function without explanation and may use comments. When you generate a function, please generate a corresponding test function with at least 3 test cases. For provided code, please improve it and give the improved code without explanation and may use comments.` },
+                { role: 'user', content: text }],
+            stream: true,
+
+        });
+        let fullText = '';
+        for await (const chunk of stream) {
+            fullText += chunk.choices[0]?.delta?.content || '';
+            console.stream(chunk.choices[0]?.delta?.content || '');
+        }
+
+        return fullText;
+    }
+
+    async function jsgo(text) {
+        const markdownContent = await jsCoder(text);
+
+        try {
+            // 使用正则表达式匹配 JavaScript 代码块
+            const regex = /```javascript([\s\S]*?)```/;
+
+            // 提取 JavaScript 代码块
+            const match = markdownContent.match(regex);
+
+            // 获取提取的 JavaScript 代码
+            const jsCode = match ? match[1].trim() : markdownContent;
+
+            ijs.display.json(runCode(jsCode));
+        }
+        catch {
+            console.log("Something wrong in the generated Javascipt code:");
+            //console.log(jsCode);
+        }
+    }
+
+    globalThis.jsgo = jsgo;
 
     globalThis.actionFor = actionFor;
     globalThis.asAction = asAction;
@@ -1464,7 +1468,7 @@ async function _config_user() {
 
         const imageUrl = response.data[0].url;
 
-        update_markdown("![" + prompt + "](" + imageUrl + ") <br> (" + imageUrl +")", {}, { display_id: uuid });
+        update_markdown("![" + prompt + "](" + imageUrl + ") <br> (" + imageUrl + ")", {}, { display_id: uuid });
     };
 
     const Tool = await import("https://cdn.jsdelivr.net/npm/@langchain/core/tools/+esm");
