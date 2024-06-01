@@ -769,6 +769,7 @@ async function _config_user() {
         update_data({ "text/markdown": markdown1 }, metadata, transient);
     }
 
+    //TODO: There are still issues for complicated matching. @Ana should not match @Ana1!!!!!
     function text2Phrases(input, funcDict) {
         const validUsers = Object.keys(funcDict);
         // Helper function: Escape special characters for regex safety
@@ -997,7 +998,7 @@ async function _config_user() {
         let actionsDict = createRoleOrActionDict(AIEngine.actions);
 
         let allNamesDict = { ...funcDict, ...rolesDict, ...actionsDict };
-        const splittedPhrases = text2Phrases(code, allNamesDict);
+        const splittedPhrases = text2Phrases(code, allNamesDict); 
         console.debug("splittedPhrases", splittedPhrases);
         let parsedJS = phrasesByUser(splittedPhrases, allNamesDict);
         console.debug("parsedJS", parsedJS);
