@@ -906,7 +906,7 @@ async function _config_user() {
         let current = "";
 
         splits.forEach(split => {
-            if (names.includes(split)) {
+            if (names[split]) {
                 if (current.length > 0) selected.push(current);
                 selected.push(split);
                 current = "";
