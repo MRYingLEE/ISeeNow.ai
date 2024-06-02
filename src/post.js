@@ -901,7 +901,9 @@ async function _config_user() {
 
     //A new implementation
     function text2Phrases2(message, names) {
+        ijs.display.json(names);
         const splits = splitChatMessage(message);
+        console.debug(`splits:${splits}`);
         let selected = [];
         let current = "";
 
