@@ -1333,7 +1333,7 @@ async function _config_user() {
             console.debug(`jsCode:${jsCode}`);
             runCode(jsCode);
         }
-        catch {
+        catch { //TODO: A big improve space here. We should implement reflection pattern.
             console.log("Something wrong in the generated Javascipt code:");
             //console.log(jsCode);
         }
