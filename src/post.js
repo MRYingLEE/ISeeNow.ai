@@ -769,7 +769,7 @@ async function _config_user() {
         update_data({ "text/markdown": markdown1 }, metadata, transient);
     }
 
-    //TODO: There are still issues for complicated matching. @Ana should not match @Ana1!!!!!
+    //TODO: There are still issues for complicated matching. @Ana should not match @Ana1!!!!! Tobedeleted!!!
     function text2Phrases(input, funcDict) {
         const validUsers = Object.keys(funcDict);
         // Helper function: Escape special characters for regex safety
@@ -814,6 +814,117 @@ async function _config_user() {
 
         return extracts;
     }
+
+    function splitChatMessage(message) {
+        const pattern = /(@[\p{L}\p{N}\-_.]*[\p{L}\p{N}])|(#[\p{L}\p{N}\-_.]*[\p{L}\p{N}])|(\/[\p{L}\p{N}\-_.]*[\p{L}\p{N}])|(["'`])(?:(?=(\\?))\2.)*?\4/gu;
+        let components = [];
+        let lastEnd = 0;
+
+        message.matchAll(pattern).forEach(match => {
+            const matchStart = match.index;
+            const matchEnd = match.index + match[0].length;
+
+            // Text before special symbol or quote
+            if (matchStart > lastEnd) {
+                components.push(message.slice(lastEnd, matchStart));
+            }
+
+            // Special symbol or quote
+            components.push(match[0]);
+
+            lastEnd = matchEnd;
+        });
+
+        // Remaining text after last special symbol or quote
+        if (lastEnd < message.length) {
+            components.push(message.slice(lastEnd));
+        }
+
+        return components;
+    }
+
+    //   // Test cases, covering different languages and scenarios including quoted strings
+    //   const testMessages = [
+    //       "Hello @user123, let's discuss #development and use the /start_command to begin!",
+    //       "Hey! Here's an update @john_doe: check out #news. Use `/don't_parse_me` please.",
+    //       "Nested quotes in text: 'Check this out `@notAUser because` it's tricky' indeed.",
+    //       "“你好 @王五, 这里是#最好的地方, and we use `/test_command`.”",
+    //       "@진호_92 #건강하게 /시작해요",
+    //       "@alice said, 'This should not @names_parsed nor #this.' But outside should @work.",
+    //       "`@no_command_here please` but #outside_here_is_fine.",
+    //       "Hello @user with dot.com email styled user, and #tags.like.this one.",
+    //       "Edge 'inner `quotes @not_this_one either` remain' parsed.",
+    //       "Simple text and a URL: https://www.example.com/@butNotAUserHere then #noTag.",
+    //       "He said, \"@not_a_user inside quotes, but @user_outside here.\"",
+    //       "Russian text inside 'quotes `do /not parse` this' or this #notATag.",
+    //       "Japanese characters don't get parsed 'inside \"quotes like @これはないね or /これもない' right.",
+    //       "#outside_of_quotes works but not 'inside #quotes at all'",
+    //       "/command_outside but `not /command_inside` just so you know.",
+    //       "/outside_command and also@outside_user but 'nothing in here @orHere'.",
+    //       "Normal text followed by a command /start and a hashtag #yes.",
+    //       "Only a normal text with various signs & symbols, no entities.",
+    //       "A complicated, nested scenario: 'She said, \"Do not parse `/notThisCommand`, said @she.\"'",
+    //       "@user.name_with.dot and specials #tag-name_good",
+    //       "Hello @user123, let's discuss #development and use the /start_command to begin!",
+    //       "Hey! Here's an update for you @john_doe: check out #news.",
+    //       "Use the /help command to get assistance.",
+    //       "A normal message without any special entities.",
+    //       "こんにちは @東京_123, #美しい日ですね /命令を開始しましょう",
+    //       "你好 @王五, 这里是#最好的地方 /开始命令",
+    //       "@진호_92 #건강하게 #잘지내세요 /시작해요",
+    //       "Обновления для @ivan_ivanov, #обновления /update_command",
+    //       "@alice How are you today? #goodDay",
+    //       "It was great seeing you @bob123! #MeetUp #Friends",
+    //       "Please stop by the office @carol_92 and /register for the event.",
+    //       "@david, please update the document. Here is the command: /update_docs",
+    //       "Happy Friday! @eva_123 #TGIF",
+    //       "#NoUser Just a solo hashtag followed by normal text.",
+    //       "/NoTagJustCommand followed by more text and another user @frank.",
+    //       "Lot's of text followed by a user @greg and more text #hashTag /command and some text after.",
+    //       "Edge cases like @george or #2021 or /startCommand are tricky.",
+    //       "@السلام عليكم #مرحبا /بدء",
+    //       "Привет @сергей89 как дела? #погода /начать",
+    //       "Слушай @анна_мария #праздник /помощь",
+    //       " @李四港聞 @张三 日報及網上(祇適用廣告查詢)： 3181 3000（星島日報）/ 3181 3666（頭條日報）"
+    //   ];
+
+    //   testMessages.forEach(message => {
+    //       console.log(`Message: "${message}"`);
+    //       const parsed=splitChatMessage(message);
+    //       // console.log(`Parsed Parts: `, parseChatMessage(message));
+
+    //       for (let p in parsed){
+    //           console.log(`${p}:${parsed[p]}`);
+    //       }
+    //       console.log('-----------------------------------');
+    //   });
+
+    //A new implementation
+    function text2Phrases2(message, names) {
+        const splits = splitChatMessage(message);
+        let selected = [];
+        let current = "";
+
+        splits.forEach(split => {
+            if (names.includes(split)) {
+                if (current.length > 0) selected.push(current);
+                selected.push(split);
+                current = "";
+            } else {
+                current += split;
+            }
+        });
+
+        if (current.length > 0) selected.push(current);
+
+        return selected;
+    }
+
+    // console.log(selectedSplit(" @李四港聞 @张三 日報及網上(祇適用廣告查詢)： 3181 3000（星島日報）/ 3181 3666（頭條日報）",["@张三"]));
+
+    // console.log(selectedSplit("@jsgo a function to validate email text", ["@js"]));
+
+    // console.log(selectedSplit("@jsgo a function to validate email text", ["@jsgo"]));
 
     function phrasesByUser(phrases, funcDict) {
         const validUsers = Object.keys(funcDict);
@@ -980,6 +1091,8 @@ async function _config_user() {
         return funcDict;
     };
 
+
+
     const anytext2js = function (code) {
         if (code.trim().toLowerCase().startsWith("```javascript")) {
             return code.slice("```javascript".length);
@@ -998,7 +1111,7 @@ async function _config_user() {
         let actionsDict = createRoleOrActionDict(AIEngine.actions);
 
         let allNamesDict = { ...funcDict, ...rolesDict, ...actionsDict };
-        const splittedPhrases = text2Phrases(code, allNamesDict); 
+        const splittedPhrases = text2Phrases2(code, allNamesDict);
         console.debug("splittedPhrases", splittedPhrases);
         let parsedJS = phrasesByUser(splittedPhrases, allNamesDict);
         console.debug("parsedJS", parsedJS);
@@ -1080,6 +1193,7 @@ async function _config_user() {
 
     // for debug convenience
     globalThis.text2Phrases = text2Phrases;
+    globalThis.text2Phrases2 = text2Phrases2;
     globalThis.phrasesByUser = phrasesByUser;
     globalThis.getParamsCount = getParamsCount;
     globalThis.getFunctionsDict = getFunctionsDict;
@@ -1179,7 +1293,7 @@ async function _config_user() {
 
         const session_id = crypto.randomUUID();
 
-        display_markdown("",{}, {display_id:session_id});
+        display_markdown("", {}, { display_id: session_id });
         const stream = await openai.chat.completions.create({
             model: 'gpt-4o',
             messages: [
@@ -1194,7 +1308,7 @@ async function _config_user() {
         for await (const chunk of stream) {
             fullText += chunk.choices[0]?.delta?.content || '';
             // console.stream(chunk.choices[0]?.delta?.content || '');
-            update_markdown(fullText,{}, {display_id:session_id});
+            update_markdown(fullText, {}, { display_id: session_id });
         }
 
         return fullText;
