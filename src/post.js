@@ -901,19 +901,21 @@ async function _config_user() {
 
     //A new implementation
     function text2Phrases2(message, names) {
-        // ijs.display.json(names);
+        // ijs.display.json(names); 
         const splits = splitChatMessage(message);
         console.debug(`splits:${splits}`);
         let selected = [];
         let current = "";
 
         splits.forEach(split => {
-            if (names[split.slice(1)]) {
-                if (current.length > 0) selected.push(current);
-                selected.push(split);
-                current = "";
-            } else {
-                current += split;
+            if (split.length>0){
+                if ((split[0]==='@') && (names[split.slice(1)])) {
+                    if (current.length > 0) selected.push(current);
+                    selected.push(split);
+                    current = "";
+                } else {
+                    current += split;
+                }
             }
         });
 
