@@ -1941,7 +1941,10 @@ async function _config_user() {
     globalThis.chat = chat;
     globalThis.chathistory = _chathistory;
 
-    globalThis.hanzi = function (str) {
+    globalThis.hanzi =async function (str) {
+        const {default: chineseConv} = await import('https://cdn.jsdelivr.net/npm/chinese-conv@1.1.0/+esm');
+        display_markdown(`正體:${chineseConv.tify(str)}`);
+        display_markdown(`简体:${chineseConv.sify(str)}`);
         let mds = '';
         str.slice(0, 4).split('').forEach(ch => {
             const id = ch.charCodeAt(0);
