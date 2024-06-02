@@ -1330,7 +1330,7 @@ async function _config_user() {
 
             // 获取提取的 JavaScript 代码
             const jsCode = match ? match[1].trim() : markdownContent;
-
+            console.debug(`jsCode:${jsCode}`);
             runCode(jsCode);
         }
         catch {
@@ -1340,7 +1340,7 @@ async function _config_user() {
     }
 
     globalThis.jsgo = jsgo;
-
+    globalThis.jsCoder=jsCoder;
     globalThis.actionFor = actionFor;
     globalThis.asAction = asAction;
     globalThis.roleFor = roleFor;
