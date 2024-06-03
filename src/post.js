@@ -1956,4 +1956,73 @@ async function _config_user() {
             }
         });
     }
+
+    globalThis.debate = async function (question, n=2) {
+    const template = `This is a debate. The proposition role will start his/her statement at first. Then the opposition will argue. And then for the second run. My statement is ${question}`;
+
+    let debateMessages = [];
+
+    const propositionRole = `You are an affirmative (Proposition) role in a debate with me. Try to agree with me with supportive information.`;
+    const oppositionRole = `You are a Negative (Opposition) role in a debate with me. Try to disagree with me.`;
+    
+    if (n>5)
+        n=5; // just in case a waste of money.
+        
+    for (let i = 0; i < n*2; i++) {
+        let role;
+        let roleName;
+        let roleColor;
+        if (i % 2 === 0) {
+            role = propositionRole;
+            roleName = "proposition";
+            roleColor = "green";
+        } else {
+            role = oppositionRole;
+            roleName = "opposition";
+            roleColor = "red";
+        }
+
+        let statement = `Please start your statement in short.`;
+        if (i > 0) {
+            statement = `${role} The current debate history is ${JSON.stringify(debateMessages)}. Please respond in short.`;
+        }
+
+        const { default: OpenAI } = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
+        const openai = new OpenAI.OpenAI({
+            baseURL: AIEngine.openai_api_base,
+            apiKey: AIEngine.openai_api_key,
+        });
+        if (i>0)
+            display_markdown("---");
+
+        const session_id = crypto.randomUUID();
+        display_markdown("", {}, { display_id: session_id });
+        const stream = await openai.chat.completions.create({
+            model: globalThis.AIEngine.model,
+            messages: [
+                { role: 'system', content: template },
+                { role: 'user', content: statement }
+            ],
+            stream: true
+        });
+
+        let fullText = '';
+        for await (const chunk of stream) {
+            fullText += chunk.choices[0]?.delta?.content || '';
+            update_markdown(`<span style="color:${roleColor}">${escape_html(fullText)}</span>`, {}, { display_id: session_id });
+        }
+        
+        // Add debate message to history
+        debateMessages.push({ role: roleName, content: fullText });
+    }
+};
+
+function escape_html(text) {
+    return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
 }
