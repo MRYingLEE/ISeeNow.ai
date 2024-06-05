@@ -1320,12 +1320,15 @@ async function _config_user() {
 
     async function jsgo(originalPrompt) {
         let tries = 0;
-        const newPrompt = originalPrompt;
+        let newPrompt = originalPrompt;
         let has_error = true;
-
-        while ((tries < 3) && ((has_error))) //TODO: so far we only deal with potential error, but not failed tests!!! 
+        //console.debug(newPrompt);
+        while ((tries < 4) && ((has_error))) //TODO: so far we only deal with potential error, but not failed tests!!! 
         {
             tries++;
+            display_markdown(`---`);
+            display_markdown(`**The ${tries} try**`);
+            display_markdown(`---`);
 
             const markdownContent = await jsCoder(newPrompt);
 
@@ -1340,10 +1343,11 @@ async function _config_user() {
             console.debug(`jsCode:${jsCode}`);
 
             try {
+                console.debug(`---pre ---`);
                 const result_promise = runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
-
+                console.debug(`---post ---`);
                 const result_json = await result_promise;
-
+                //ijs.display.best_guess(result_json);
                 has_error = result_json["has_error"];
 
                 if (has_error) {
@@ -1373,10 +1377,24 @@ async function _config_user() {
                     //return;
                 }
             }
-            catch { //TODO: A big improve space here. We should implement reflection pattern.
-                console.log("Something wrong in the generated Javascipt code:");
-                //console.log(jsCode);
+            catch (error) {
+                console.log("An error occurred while processing the generated JavaScript code:");
+                console.log(error);
+                newPrompt = `- The original requirement is ${originalPrompt}.
+                    - Your generated code is --- \n${jsCode}.\n---.
+                    - The error is ${error}.
+                    ---
+                    Please improve your code and output the improved code only.
+                    `;
+                has_error = true;
             }
+        }
+        display_markdown("---");
+        if (!has_error) {
+            display_markdown("Please use the final improved code. Please note correct statement in syntax does NOT mean it is useful.");
+        }
+        else {
+            display_markdown(`Sorry, after ${tries} tries, the task still failed.`);
         }
     }
 
