@@ -395,6 +395,14 @@ Module.get_interpreter = function () {
 }
 
 async function runCode(code) {
+    // We may need a Linter to improve the response speed!!!
+
+    //TODO: Capture the running related messages, just like https://github.com/microsoft/TaskWeaver/blob/143fd2a301a240906fad0f5242bc8dc700be9392/taskweaver/ces/environment.py#L495
+    // We have to capture the messages at Kernel side instead of UI side for we need it at Kernel.
+
+    //TODO: return the displays as JSON text for AI also. 
+    // https://github.com/microsoft/TaskWeaver/blob/143fd2a301a240906fad0f5242bc8dc700be9392/taskweaver/ces/environment.py#L605
+    
     return _runCode(code, false);
 }
 
