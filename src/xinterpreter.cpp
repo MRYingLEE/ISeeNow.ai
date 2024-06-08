@@ -312,33 +312,33 @@ namespace xeus_javascript
     }
 
     // Overriding the methods
-    void interpreter::publish_stream_ext(const std::string &name, const std::string &text)
+    void interpreter::publish_stream_ext(xeus::xrequest_context request_context, const std::string &name, const std::string &text)
     {
         std::cout << "Child class publish_stream called" << std::endl;
-        publish_stream(name, text);
+        publish_stream(request_context, name, text);
     }
 
-    void interpreter::display_data_ext(nl::json data, nl::json metadata, nl::json transient)
+    void interpreter::display_data_ext(xeus::xrequest_context request_context, nl::json data, nl::json metadata, nl::json transient)
     {
         std::cout << "Child class display_data called" << std::endl;
-        display_data(data, metadata, transient);
+        display_data(request_context, data, metadata, transient);
     }
 
-    void interpreter::update_display_data_ext(nl::json data, nl::json metadata, nl::json transient)
+    void interpreter::update_display_data_ext(xeus::xrequest_context request_context, nl::json data, nl::json metadata, nl::json transient)
     {
         std::cout << "Child class update_display_data called" << std::endl;
-        update_display_data(data, metadata, transient);
+        update_display_data(request_context, data, metadata, transient);
     }
 
-    void interpreter::publish_execution_result_ext(int execution_count, nl::json data, nl::json metadata)
+    void interpreter::publish_execution_result_ext(xeus::xrequest_context request_context, int execution_count, nl::json data, nl::json metadata)
     {
         std::cout << "Child class publish_execution_result called" << std::endl;
-        publish_execution_result(execution_count, data, metadata);
+        publish_execution_result(request_context, execution_count, data, metadata);
     }
 
-    void interpreter::publish_execution_error_ext(const std::string &ename, const std::string &evalue, const std::vector<std::string> &trace_back)
+    void interpreter::publish_execution_error_ext(xeus::xrequest_context request_context, const std::string &ename, const std::string &evalue, const std::vector<std::string> &trace_back)
     {
         std::cout << "Child class publish_execution_error called" << std::endl;
-        publish_execution_error(ename, evalue, trace_back);
+        publish_execution_error(request_context, ename, evalue, trace_back);
     }
 };
