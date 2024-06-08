@@ -310,4 +310,31 @@ namespace xeus_javascript
                 return i; }),
                      em::allow_raw_pointers());
     }
+
+        // Overriding the methods
+    void nlohmann::json interpreter::publish_stream(const std::string& name, const std::string& text) {
+        std::cout << "Child class publish_stream called" << std::endl;
+        xeus::xinterpreter::publish_stream(name, text);
+    }
+
+    void nlohmann::json interpreter::display_data(nl::json data, nl::json metadata, nl::json transient) {
+        std::cout << "Child class display_data called" << std::endl;
+        xeus::xinterpreter::display_data(data, metadata, transient);
+    }
+
+    void nlohmann::json interpreter::update_display_data(nl::json data, nl::json metadata, nl::json transient) {
+        std::cout << "Child class update_display_data called" << std::endl;
+        xeus::xinterpreter::update_display_data(data, metadata, transient);
+    }
+
+    void nlohmann::json interpreter::publish_execution_result(int execution_count, nl::json data, nl::json metadata) {
+        std::cout << "Child class publish_execution_result called" << std::endl;
+        xeus::xinterpreter::publish_execution_result(execution_count, data, metadata);
+    }
+
+    void nlohmann::json interpreter::publish_execution_error(const std::string& ename, const std::string& evalue, const std::vector<std::string>& trace_back) {
+        std::cout << "Child class publish_execution_error called" << std::endl;
+        xeus::xinterpreter::publish_execution_error(ename, evalue, trace_back);
+    }
+};
 }
