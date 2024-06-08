@@ -54,6 +54,14 @@ namespace xeus_javascript
         std::unordered_map<std::string, nlohmann::json> snapshots;
 
         nlohmann::json decode_sse_str(const std::string &sse_data_str, const std::string& session_id, xeus::xrequest_context request_context);
+        // Added to memorize published messages
+        void publish_stream_ext(const std::string& name, const std::string& text) ;
+        void display_data_ext(nl::json data, nl::json metadata, nl::json transient)  ;
+        void update_display_data_ext(nl::json data, nl::json metadata, nl::json transient) ;
+        void publish_execution_result_ext(int execution_count, nl::json data, nl::json metadata) ;
+        void publish_execution_error_ext(const std::string& ename,
+                                     const std::string& evalue,
+                                     const std::vector<std::string>& trace_back) ;
 
     protected:
 
@@ -77,16 +85,6 @@ namespace xeus_javascript
         nl::json kernel_info_request_impl() override;
 
         void shutdown_request_impl() override;
-
-        // Added to memorize published messages
-        void publish_stream_ext(const std::string& name, const std::string& text) ;
-        void display_data_ext(nl::json data, nl::json metadata, nl::json transient)  ;
-        void update_display_data_ext(nl::json data, nl::json metadata, nl::json transient) ;
-        void publish_execution_result_ext(int execution_count, nl::json data, nl::json metadata) ;
-        void publish_execution_error_ext(const std::string& ename,
-                                     const std::string& evalue,
-                                     const std::vector<std::string>& trace_back) ;
-
 
     };
 
