@@ -78,13 +78,14 @@ namespace xeus_javascript
 
         void shutdown_request_impl() override;
 
-        void publish_stream(const std::string& name, const std::string& text)  override;;
-        void display_data(nl::json data, nl::json metadata, nl::json transient)  override;;
-        void update_display_data(nl::json data, nl::json metadata, nl::json transient)  override;;
-        void publish_execution_result(int execution_count, nl::json data, nl::json metadata)  override;;
-        void publish_execution_error(const std::string& ename,
+        // Added to memorize published messages
+        void publish_stream_ext(const std::string& name, const std::string& text) ;
+        void display_data_ext(nl::json data, nl::json metadata, nl::json transient)  ;
+        void update_display_data_ext(nl::json data, nl::json metadata, nl::json transient) ;
+        void publish_execution_result_ext(int execution_count, nl::json data, nl::json metadata) ;
+        void publish_execution_error_ext(const std::string& ename,
                                      const std::string& evalue,
-                                     const std::vector<std::string>& trace_back) override;
+                                     const std::vector<std::string>& trace_back) ;
 
 
     };
