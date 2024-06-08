@@ -38,7 +38,7 @@ namespace xeus_javascript
     class XEUS_JAVASCRIPT_API interpreter : public xeus::xinterpreter
     {
     private:
-        EnvExecution exec_result("", "", exec_type);
+        EnvExecution exec_result("", "", "user");
     public:
         interpreter();
         virtual ~interpreter() = default;
@@ -61,6 +61,10 @@ namespace xeus_javascript
                                          const std::string &ename,
                                          const std::string &evalue,
                                          const std::vector<std::string> &trace_back);
+
+        void initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user");
+        EnvExecution getExecutionResult();
+        std::string getExecutionResult4AI();
 
     protected:
         void configure_impl() override;
