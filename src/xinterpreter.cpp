@@ -207,10 +207,10 @@ namespace xeus_javascript
             help_links);
     }
 
-    nlohmann::json interpreter::decode_sse_str(const std::string &sse_data_str, const std::string &session_id, xeus::xrequest_context request_context)
+    nl::json interpreter::decode_sse_str(const std::string &sse_data_str, const std::string &session_id, xeus::xrequest_context request_context)
     {
-        nlohmann::json dataObj = nlohmann::json::parse(sse_data_str);
-        nlohmann::json latestData = dataObj["d"];
+        nl::json dataObj = nl::json::parse(sse_data_str);
+        nl::json latestData = dataObj["d"];
 
         std::string display_id;
         if (dataObj["i"].is_string())
@@ -224,7 +224,7 @@ namespace xeus_javascript
 
         if (snapshots.count(display_id))
         {
-            nlohmann::json &lastData = snapshots[display_id];
+            nl::json &lastData = snapshots[display_id];
             for (auto it = latestData.begin(); it != latestData.end(); ++it)
             {
                 std::string key = it.key();
@@ -275,13 +275,13 @@ namespace xeus_javascript
             // std::cout<<"dataObj[t] :"<<dataObj["t"] <<std::endl;
             // std::cout<<"snapshots[display_id]:"<<snapshots[display_id]<<std::endl;
             // TODO: To automatically add text/plain property!!
-            update_display_data(request_context, snapshots[display_id], nlohmann::json({}), nlohmann::json({{"display_id", display_id}}));
+            update_display_data(request_context, snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
         }
         else
         {
             //  std::cout<<"diaplay"<<std::endl;
             // TODO: To automatically add text/plain property!!
-            display_data(request_context, snapshots[display_id], nlohmann::json({}), nlohmann::json({{"display_id", display_id}}));
+            display_data(request_context, snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
         }
 
         return snapshots[display_id];
@@ -311,30 +311,34 @@ namespace xeus_javascript
                      em::allow_raw_pointers());
     }
 
-        // Overriding the methods
-    void nlohmann::json interpreter::publish_stream_ext(const std::string& name, const std::string& text) {
+    // Overriding the methods
+    void nl::json interpreter::publish_stream_ext(const std::string &name, const std::string &text)
+    {
         std::cout << "Child class publish_stream called" << std::endl;
         publish_stream(name, text);
     }
 
-    void nlohmann::json interpreter::display_data_ext(nl::json data, nl::json metadata, nl::json transient) {
+    void nl::json interpreter::display_data_ext(nl::json data, nl::json metadata, nl::json transient)
+    {
         std::cout << "Child class display_data called" << std::endl;
         display_data(data, metadata, transient);
     }
 
-    void nlohmann::json interpreter::update_display_data_ext(nl::json data, nl::json metadata, nl::json transient) {
+    void nl::json interpreter::update_display_data_ext(nl::json data, nl::json metadata, nl::json transient)
+    {
         std::cout << "Child class update_display_data called" << std::endl;
         update_display_data(data, metadata, transient);
     }
 
-    void nlohmann::json interpreter::publish_execution_result_ext(int execution_count, nl::json data, nl::json metadata) {
+    void nl::json interpreter::publish_execution_result_ext(int execution_count, nl::json data, nl::json metadata)
+    {
         std::cout << "Child class publish_execution_result called" << std::endl;
         publish_execution_result(execution_count, data, metadata);
     }
 
-    void nlohmann::json interpreter::publish_execution_error_ext(const std::string& ename, const std::string& evalue, const std::vector<std::string>& trace_back) {
+    void nl::json interpreter::publish_execution_error_ext(const std::string &ename, const std::string &evalue, const std::vector<std::string> &trace_back)
+    {
         std::cout << "Child class publish_execution_error called" << std::endl;
         publish_execution_error(ename, evalue, trace_back);
     }
 };
-}
