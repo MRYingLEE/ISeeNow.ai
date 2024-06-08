@@ -112,7 +112,7 @@ namespace xeus_javascript
             kernel_res["traceback"] = {error_stack};
             if (!config.silent)
             {
-                publish_execution_error(request_context, error_type, error_message, {error_stack});
+                publish_execution_error_ext(request_context, error_type, error_message, {error_stack}); // Modified by Ying. We have do it!
             }
             cb(kernel_res);
             return;
@@ -122,7 +122,7 @@ namespace xeus_javascript
         {
             const bool with_result = result_json["with_result"].get<bool>();
             nl::json pub_data = result_json["pub_data"];
-            publish_execution_result(request_context, execution_counter, std::move(pub_data), nl::json::object());
+            publish_execution_result_ext(request_context, execution_counter, std::move(pub_data), nl::json::object()); // Modified by Ying. We have do it!
         }
 
         auto reply = xeus::create_successful_reply(nl::json::array(), nl::json::object());
