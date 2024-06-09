@@ -386,28 +386,28 @@ namespace xeus_javascript
     {
         // exec_result= exec_result("", "", "user") ;
     }
-    EnvExecution interpreter::getExecutionResult()
+    xeus_javascript::EnvExecution interpreter::getExecutionResult()
     {
         return exec_result;
     }
     std::string interpreter::getExecutionResult4AI()
     {
-        ExecutionResult result = parse_exec_result(exec_result);
+        xeus_javascript::ExecutionResult result = parse_exec_result(exec_result);
 
         return format_code_output(result);
     };
 };
 
 // Parsing function
-ExecutionResult parse_exec_result(const EnvExecution &exec_result, const std::map<std::string, json> *extra_result = nullptr)
+xeus_javascript::ExecutionResult parse_exec_result(const xeus_javascript::EnvExecution &exec_result, const std::map<std::string, json> *extra_result = nullptr)
 {
-    ExecutionResult result(exec_result.exec_id, exec_result.code);
+    xeus_javascript::ExecutionResult result(exec_result.exec_id, exec_result.code);
     result.is_success = exec_result.error.empty();
     result.error = exec_result.error;
     result.output = "";
 
-    result.stdout = exec_result.std_out;
-    result.stderr = exec_result.std_err;
+    result.std_out = exec_result.std_out;
+    result.std_err = exec_result.std_err;
 
     for (const auto &pair : exec_result.result)
     {
@@ -446,7 +446,7 @@ ExecutionResult parse_exec_result(const EnvExecution &exec_result, const std::ma
                         continue;
                     has_svg = true;
                     has_pic = true;
-                    artifact.type = ArtifactType::SVG;
+                    artifact.type = xeus_javascript::ExecutionArtifact::SVG;
                     artifact.file_content_encoding = "str";
                 }
                 else
@@ -454,7 +454,7 @@ ExecutionResult parse_exec_result(const EnvExecution &exec_result, const std::ma
                     if (has_pic)
                         continue;
                     has_pic = true;
-                    artifact.type = ArtifactType::IMAGE;
+                    artifact.type = xeus_javascript::ExecutionArtifact::IMAGE;
                     artifact.file_content_encoding = "base64";
                 }
                 artifact.mime_type = mime_type;
@@ -490,8 +490,8 @@ ExecutionResult parse_exec_result(const EnvExecution &exec_result, const std::ma
                 {
                     ExecutionArtifact artifact_item;
                     artifact_item.name = artifact_dict.at("name");
-                    // Convert string type to ArtifactType
-                    artifact_item.type = ArtifactType::UNKNOWN; // type: ignore
+                    // Convert string type to xeus_javascript::ExecutionArtifact
+                    artifact_item.type = xeus_javascript::ExecutionArtifact::UNKNOWN; // type: ignore
                     artifact_item.original_name = artifact_dict.at("original_name");
                     artifact_item.file_name = artifact_dict.at("file");
                     artifact_item.preview = artifact_dict.at("preview");
@@ -505,7 +505,7 @@ ExecutionResult parse_exec_result(const EnvExecution &exec_result, const std::ma
 }
 
 // Function to format code output
-std::string format_code_output(const ExecutionResult &result, int indent = 0, bool with_code = true, const std::string &code_mask = "", bool use_local_uri = false)
+std::string format_code_output(const xeus_javascript::ExecutionResult &result, int indent = 0, bool with_code = true, const std::string &code_mask = "", bool use_local_uri = false)
 {
     std::vector<std::string> lines;
 
@@ -544,11 +544,11 @@ std::string format_code_output(const ExecutionResult &result, int indent = 0, bo
     }
     else if (result.is_success)
     {
-        if (!result.stdout.empty())
+        if (!result.std_out.empty())
         {
             lines.push_back("The stdout is:");
             std::string stdout_combined = "";
-            for (const auto &out : result.stdout)
+            for (const auto &out : result.std_out)
             {
                 stdout_combined += out;
             }
@@ -571,13 +571,13 @@ std::string format_code_output(const ExecutionResult &result, int indent = 0, bo
         {
             lines.push_back(result.error);
         }
-        if (!result.stdout.empty())
+        if (!result.std_out.empty())
         {
-            lines.push_back("stdout: " + result.stdout[0]); // Truncate example
+            lines.push_back("stdout: " + result.std_out[0]); // Truncate example
         }
-        if (!result.stderr.empty())
+        if (!result.std_err.empty())
         {
-            lines.push_back("stderr: " + result.stderr[0]); // Truncate example
+            lines.push_back("stderr: " + result.std_err[0]); // Truncate example
         }
         lines.push_back("");
     }
@@ -600,16 +600,16 @@ std::string format_code_output(const ExecutionResult &result, int indent = 0, bo
     return formatted_output;
 }
 
-// Helper function to convert ArtifactType to string (placeholder)
-std::string artifactTypeToString(ArtifactType type)
+// Helper function to convert xeus_javascript::ExecutionArtifact to string (placeholder)
+std::string artifactTypeToString(xeus_javascript::ExecutionArtifact type)
 {
     switch (type)
     {
-    case ArtifactType::FILE:
+    case xeus_javascript::ExecutionArtifact::FILE:
         return "file";
-    case ArtifactType::IMAGE:
+    case xeus_javascript::ExecutionArtifact::IMAGE:
         return "image";
-    case ArtifactType::SVG:
+    case xeus_javascript::ExecutionArtifact::SVG:
         return "svg";
     default:
         return "unknown";

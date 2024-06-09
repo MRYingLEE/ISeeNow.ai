@@ -115,8 +115,8 @@ namespace xeus_javascript
         bool is_success;
         std::string error;
         json output;
-        std::vector<std::string> stdout;
-        std::vector<std::string> stderr;
+        std::vector<std::string> std_out;
+        std::vector<std::string> std_err;
         std::vector<std::tuple<std::string, std::string, std::string>> log;
         std::vector<ExecutionArtifact> artifact;
 
