@@ -26,8 +26,11 @@ namespace nl = nlohmann;
 
 namespace xeus_javascript
 {
-     using json = nlohmann::json;
 
+    // Alias for nlohmann::json
+    using json = nlohmann::json;
+
+    // Structure to hold display-related data
     struct DisplayData
     {
         json data;
@@ -35,27 +38,22 @@ namespace xeus_javascript
         json transient;
     };
 
-    //https://github.com/microsoft/TaskWeaver/blob/main/taskweaver/ces/environment.py#L42
-
-    class EnvExecution
+    // Structure to hold environment execution-related data
+    struct EnvExecution
     {
-    public:
         std::string exec_id;
         std::string code;
-        std::string exec_type = "user";
-
-        // streaming output
+        std::string exec_type;
         std::vector<std::string> stdout;
         std::vector<std::string> stderr;
         std::vector<DisplayData> displays;
-
-        // final output
         std::map<std::string, std::string> result;
         std::string error;
 
-        EnvExecution(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user");
+        // Constructor
+        EnvExecution(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user")
+            : exec_id(exec_id), code(code), exec_type(exec_type) {}
     };
-
 
     void publish_stdout_stream(const std::string &message);
     void publish_stderr_stream(const std::string &message);
@@ -68,9 +66,10 @@ namespace xeus_javascript
     class XEUS_JAVASCRIPT_API interpreter : public xeus::xinterpreter
     {
     private:
-        EnvExecution exec_result("", "", "user");
+        EnvExecution exec_result;
+
     public:
-        interpreter();
+        interpreter() ;
         virtual ~interpreter() = default;
 
         inline std::string name() const
@@ -92,9 +91,9 @@ namespace xeus_javascript
                                          const std::string &evalue,
                                          const std::vector<std::string> &trace_back);
 
-        void initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user");
-        EnvExecution getExecutionResult();
-        std::string getExecutionResult4AI();
+        // void initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user");
+        // EnvExecution getExecutionResult();
+        // std::string getExecutionResult4AI();
 
     protected:
         void configure_impl() override;

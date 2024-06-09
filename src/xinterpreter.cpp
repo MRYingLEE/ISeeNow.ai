@@ -51,7 +51,7 @@ std::chrono::system_clock::time_point createTimePoint(int year, int month, int d
 
 namespace xeus_javascript
 {
-    interpreter::interpreter()
+    interpreter::interpreter() : exec_result("", "", "user") 
     {
         // Get the current date/time
         auto now = std::chrono::system_clock::now();
