@@ -26,6 +26,36 @@ namespace nl = nlohmann;
 
 namespace xeus_javascript
 {
+     using json = nlohmann::json;
+
+    struct DisplayData
+    {
+        json data;
+        json metadata;
+        json transient;
+    };
+
+    //https://github.com/microsoft/TaskWeaver/blob/main/taskweaver/ces/environment.py#L42
+
+    class EnvExecution
+    {
+    public:
+        std::string exec_id;
+        std::string code;
+        std::string exec_type = "user";
+
+        // streaming output
+        std::vector<std::string> stdout;
+        std::vector<std::string> stderr;
+        std::vector<DisplayData> displays;
+
+        // final output
+        std::map<std::string, std::string> result;
+        std::string error;
+
+        EnvExecution(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user");
+    };
+
 
     void publish_stdout_stream(const std::string &message);
     void publish_stderr_stream(const std::string &message);
@@ -90,36 +120,6 @@ namespace xeus_javascript
     };
 
     void export_xinterpreter();
-
-    using json = nlohmann::json;
-
-    struct DisplayData
-    {
-        json data;
-        json metadata;
-        json transient;
-    };
-
-    //https://github.com/microsoft/TaskWeaver/blob/main/taskweaver/ces/environment.py#L42
-
-    class EnvExecution
-    {
-    public:
-        std::string exec_id;
-        std::string code;
-        std::string exec_type = "user";
-
-        // streaming output
-        std::vector<std::string> stdout;
-        std::vector<std::string> stderr;
-        std::vector<DisplayData> displays;
-
-        // final output
-        std::map<std::string, std::string> result;
-        std::string error;
-
-        EnvExecution(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user");
-    };
 
 }
 
