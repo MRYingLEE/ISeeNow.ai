@@ -315,9 +315,9 @@ namespace xeus_javascript
         std::cout << "Child class publish_stream called" << std::endl;
 
         if (stream_name == "stdout") {
-            exec_result.stdout.push_back(stream_text);
+            exec_result.std_out.push_back(stream_text);
         } else if (stream_name == "stderr") {
-            exec_result.stderr.push_back(stream_text);
+            exec_result.std_err.push_back(stream_text);
         } else {
             throw std::runtime_error("Unsupported stream name: " + stream_name);
         }
@@ -328,8 +328,8 @@ namespace xeus_javascript
     void interpreter::display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient) {
         std::cout << "Child class display_data called" << std::endl;
 
-        DisplayData display_data{data, metadata, transient};
-        exec_result.displays.push_back(display_data);
+        DisplayData display_data1{data, metadata, transient};
+        exec_result.displays.push_back(display_data1);
 
         display_data(request_context, data, metadata, transient);
     }
@@ -337,8 +337,8 @@ namespace xeus_javascript
     void interpreter::update_display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient) {
         std::cout << "Child class update_display_data called" << std::endl;
 
-        DisplayData display_data{data, metadata, transient};
-        exec_result.displays.push_back(display_data);
+        DisplayData display_data1{data, metadata, transient};
+        exec_result.displays.push_back(display_data1);
 
         update_display_data(request_context, data, metadata, transient);
     }
@@ -362,8 +362,4 @@ namespace xeus_javascript
 
         publish_execution_error(request_context, error_name, error_value, trace_back);
     }
-
-
-    EnvExecution::EnvExecution(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user")
-        : exec_id(exec_id), code(code), exec_type(exec_type) {}
 };
