@@ -82,8 +82,6 @@ namespace xeus_javascript
         {
             std::cout << "The current date is NOT within 90 days of the compile date." << std::endl;
         }
-
-
     }
 
     void interpreter::execute_request_impl(xeus::xrequest_context request_context,
@@ -313,85 +311,59 @@ namespace xeus_javascript
                      em::allow_raw_pointers());
     }
 
-    // Overriding the methods
-    void interpreter::publish_stream_ext(xeus::xrequest_context request_context, const std::string &name, const std::string &text)
-    {
+    void interpreter::publish_stream_ext(xeus::xrequest_context request_context, const std::string &stream_name, const std::string &stream_text) {
         std::cout << "Child class publish_stream called" << std::endl;
 
-        elif msg_type == "stream":
-                    stream_name = message["content"]["name"]
-                    stream_text = message["content"]["text"]
+        if (stream_name == "stdout") {
+            exec_result.stdout.push_back(stream_text);
+        } else if (stream_name == "stderr") {
+            exec_result.stderr.push_back(stream_text);
+        } else {
+            throw std::runtime_error("Unsupported stream name: " + stream_name);
+        }
 
-                    if stream_name == "stdout":
-                        exec_result.stdout.append(stream_text)
-                    elif stream_name == "stderr":
-                        exec_result.stderr.append(stream_text)
-                    else:
-                        assert False, f"Unsupported stream name: {stream_name}"
-
-
-        publish_stream(request_context, name, text);
+        publish_stream(request_context, stream_name, stream_text);
     }
 
-    void interpreter::display_data_ext(xeus::xrequest_context request_context, nl::json data, nl::json metadata, nl::json transient)
-    {
+    void interpreter::display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient) {
         std::cout << "Child class display_data called" << std::endl;
 
-                        elif msg_type == "display_data":
-                    data: Dict[ResultMimeType, Any] = message["content"]["data"]
-                    metadata: Dict[str, Any] = message["content"]["metadata"]
-                    transient: Dict[str, Any] = message["content"]["transient"]
-                    exec_result.displays.append(
-                        DisplayData(data=data, metadata=metadata, transient=transient),
-                    )
+        DisplayData display_data{data, metadata, transient};
+        exec_result.displays.push_back(display_data);
 
         display_data(request_context, data, metadata, transient);
     }
 
-    void interpreter::update_display_data_ext(xeus::xrequest_context request_context, nl::json data, nl::json metadata, nl::json transient)
-    {
+    void interpreter::update_display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient) {
         std::cout << "Child class update_display_data called" << std::endl;
 
-                        elif msg_type == "update_display_data":
-                    data: Dict[ResultMimeType, Any] = message["content"]["data"]
-                    metadata: Dict[str, Any] = message["content"]["metadata"]
-                    transient: Dict[str, Any] = message["content"]["transient"]
-                    exec_result.displays.append(
-                        DisplayData(data=data, metadata=metadata, transient=transient),
-                    )
-                    
+        DisplayData display_data{data, metadata, transient};
+        exec_result.displays.push_back(display_data);
+
         update_display_data(request_context, data, metadata, transient);
     }
 
-    void interpreter::publish_execution_result_ext(xeus::xrequest_context request_context, int execution_count, nl::json data, nl::json metadata)
-    {
+    void interpreter::publish_execution_result_ext(xeus::xrequest_context request_context, int execution_count, json data, json metadata) {
         std::cout << "Child class publish_execution_result called" << std::endl;
-                    
-                        elif msg_type == "execute_result":
-                    execute_result = message["content"]["data"]
-                    exec_result.result = execute_result
+
+        exec_result.result = data.get<std::map<std::string, std::string>>();
 
         publish_execution_result(request_context, execution_count, data, metadata);
     }
 
-    void interpreter::publish_execution_error_ext(xeus::xrequest_context request_context, const std::string &ename, const std::string &evalue, const std::vector<std::string> &trace_back)
-    {
+    void interpreter::publish_execution_error_ext(xeus::xrequest_context request_context, const std::string &error_name, const std::string &error_value, const std::vector<std::string> &trace_back) {
         std::cout << "Child class publish_execution_error called" << std::endl;
-        
-        elif msg_type == "error":
-                    error_name = message["content"]["ename"]
-                    error_value = message["content"]["evalue"]
-                    error_traceback_lines = message["content"]["traceback"]
-                    if error_traceback_lines is None:
-                        error_traceback_lines = [f"{error_name}: {error_value}"]
-                    error_traceback = "\n".join(error_traceback_lines)
-                    exec_result.error = error_traceback
 
-        publish_execution_error(request_context, ename, evalue, trace_back);
+        std::string combined_traceback = std::accumulate(trace_back.begin(), trace_back.end(), std::string(), [](const std::string& a, const std::string& b) {
+            return a + (a.length() > 0 ? "\n" : "") + b;
+        });
+
+        exec_result.error = error_name + ": " + error_value + "\n" + combined_traceback;
+
+        publish_execution_error(request_context, error_name, error_value, trace_back);
     }
+
 
     EnvExecution::EnvExecution(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user")
         : exec_id(exec_id), code(code), exec_type(exec_type) {}
 };
-
-

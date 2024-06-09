@@ -118,8 +118,7 @@ namespace xeus_javascript
         std::map<std::string, std::string> result;
         std::string error;
 
-        EnvExecution(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user")
-            : exec_id(exec_id), code(code), exec_type(exec_type) {}
+        EnvExecution(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user");
     };
 
 }
