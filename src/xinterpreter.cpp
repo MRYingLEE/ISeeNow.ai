@@ -51,7 +51,7 @@ std::chrono::system_clock::time_point createTimePoint(int year, int month, int d
 
 namespace xeus_javascript
 {
-    interpreter::interpreter() : exec_result("", "", "user") 
+    interpreter::interpreter() : exec_result("", "", "user")
     {
         // Get the current date/time
         auto now = std::chrono::system_clock::now();
@@ -311,55 +311,307 @@ namespace xeus_javascript
                      em::allow_raw_pointers());
     }
 
-    void interpreter::publish_stream_ext(xeus::xrequest_context request_context, const std::string &stream_name, const std::string &stream_text) {
+    void interpreter::publish_stream_ext(xeus::xrequest_context request_context, const std::string &stream_name, const std::string &stream_text)
+    {
         std::cout << "Child class publish_stream called" << std::endl;
 
-        if (stream_name == "stdout") {
+        if (stream_name == "stdout")
+        {
             exec_result.std_out.push_back(stream_text);
-        } else if (stream_name == "stderr") {
+        }
+        else if (stream_name == "stderr")
+        {
             exec_result.std_err.push_back(stream_text);
-        } else {
+        }
+        else
+        {
             throw std::runtime_error("Unsupported stream name: " + stream_name);
         }
+
+        std::cout << "Result for AI:" << getExecutionResult4AI() << std::endl;
 
         publish_stream(request_context, stream_name, stream_text);
     }
 
-    void interpreter::display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient) {
+    void interpreter::display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient)
+    {
         std::cout << "Child class display_data called" << std::endl;
 
         DisplayData display_data1{data, metadata, transient};
         exec_result.displays.push_back(display_data1);
 
+        std::cout << "Result for AI:" << getExecutionResult4AI() << std::endl;
+
         display_data(request_context, data, metadata, transient);
     }
 
-    void interpreter::update_display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient) {
+    void interpreter::update_display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient)
+    {
         std::cout << "Child class update_display_data called" << std::endl;
 
         DisplayData display_data1{data, metadata, transient};
         exec_result.displays.push_back(display_data1);
 
+        std::cout << "Result for AI:" << getExecutionResult4AI() << std::endl;
+
         update_display_data(request_context, data, metadata, transient);
     }
 
-    void interpreter::publish_execution_result_ext(xeus::xrequest_context request_context, int execution_count, json data, json metadata) {
+    void interpreter::publish_execution_result_ext(xeus::xrequest_context request_context, int execution_count, json data, json metadata)
+    {
         std::cout << "Child class publish_execution_result called" << std::endl;
 
         exec_result.result = data.get<std::map<std::string, std::string>>();
 
+        std::cout << "Result for AI:" << getExecutionResult4AI() << std::endl;
+
         publish_execution_result(request_context, execution_count, data, metadata);
     }
 
-    void interpreter::publish_execution_error_ext(xeus::xrequest_context request_context, const std::string &error_name, const std::string &error_value, const std::vector<std::string> &trace_back) {
+    void interpreter::publish_execution_error_ext(xeus::xrequest_context request_context, const std::string &error_name, const std::string &error_value, const std::vector<std::string> &trace_back)
+    {
         std::cout << "Child class publish_execution_error called" << std::endl;
 
-        std::string combined_traceback = std::accumulate(trace_back.begin(), trace_back.end(), std::string(), [](const std::string& a, const std::string& b) {
-            return a + (a.length() > 0 ? "\n" : "") + b;
-        });
+        std::string combined_traceback = std::accumulate(trace_back.begin(), trace_back.end(), std::string(), [](const std::string &a, const std::string &b)
+                                                         { return a + (a.length() > 0 ? "\n" : "") + b; });
 
         exec_result.error = error_name + ": " + error_value + "\n" + combined_traceback;
 
+        std::cout << "Result for AI:" << getExecutionResult4AI() << std::endl;
+
         publish_execution_error(request_context, error_name, error_value, trace_back);
     }
+
+    void interpreter::initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user")
+    {
+        // exec_result= exec_result("", "", "user") ;
+    }
+    EnvExecution interpreter::getExecutionResult()
+    {
+        return exec_result;
+    }
+    std::string interpreter::getExecutionResult4AI()
+    {
+        ExecutionResult result = parse_exec_result(exec_result);
+
+        return format_code_output(result);
+    };
 };
+
+// Parsing function
+ExecutionResult parse_exec_result(const EnvExecution &exec_result, const std::map<std::string, json> *extra_result = nullptr)
+{
+    ExecutionResult result(exec_result.exec_id, exec_result.code);
+    result.is_success = exec_result.error.empty();
+    result.error = exec_result.error;
+    result.output = "";
+
+    result.stdout = exec_result.std_out;
+    result.stderr = exec_result.std_err;
+
+    for (const auto &pair : exec_result.result)
+    {
+        const std::string &mime_type = pair.first;
+        if (mime_type.rfind("text/", 0) == 0) // starts with "text/"
+        {
+            const std::string &text_result = pair.second;
+            try
+            {
+                result.output = json::parse(text_result);
+            }
+            catch (const std::exception &)
+            {
+                result.output = text_result;
+            }
+        }
+    }
+
+    int display_artifact_count = 0;
+    for (const auto &display : exec_result.displays)
+    {
+        display_artifact_count++;
+        ExecutionArtifact artifact;
+        artifact.name = exec_result.exec_id + "-display-" + std::to_string(display_artifact_count);
+        bool has_svg = false;
+        bool has_pic = false;
+
+        for (auto it = display.data.begin(); it != display.data.end(); ++it)
+        {
+            const std::string &mime_type = it.key();
+            if (mime_type.rfind("image/", 0) == 0) // starts with "image/"
+            {
+                if (mime_type == "image/svg+xml")
+                {
+                    if (has_pic && has_svg)
+                        continue;
+                    has_svg = true;
+                    has_pic = true;
+                    artifact.type = ArtifactType::SVG;
+                    artifact.file_content_encoding = "str";
+                }
+                else
+                {
+                    if (has_pic)
+                        continue;
+                    has_pic = true;
+                    artifact.type = ArtifactType::IMAGE;
+                    artifact.file_content_encoding = "base64";
+                }
+                artifact.mime_type = mime_type;
+                artifact.file_content = it.value();
+            }
+            if (mime_type.rfind("text/", 0) == 0) // starts with "text/"
+            {
+                artifact.preview = it.value();
+            }
+        }
+
+        if (has_pic)
+        {
+            result.artifact.push_back(artifact);
+        }
+    }
+
+    if (extra_result != nullptr)
+    {
+        for (const auto &pair : *extra_result)
+        {
+            const std::string &key = pair.first;
+            const json &value = pair.second;
+
+            if (key == "log")
+            {
+                // Assume log is a vector of tuples
+                result.log = value.get<std::vector<std::tuple<std::string, std::string, std::string>>>();
+            }
+            else if (key == "artifact")
+            {
+                for (const auto &artifact_dict : value)
+                {
+                    ExecutionArtifact artifact_item;
+                    artifact_item.name = artifact_dict.at("name");
+                    // Convert string type to ArtifactType
+                    artifact_item.type = ArtifactType::UNKNOWN; // type: ignore
+                    artifact_item.original_name = artifact_dict.at("original_name");
+                    artifact_item.file_name = artifact_dict.at("file");
+                    artifact_item.preview = artifact_dict.at("preview");
+                    result.artifact.push_back(artifact_item);
+                }
+            }
+        }
+    }
+
+    return result;
+}
+
+// Function to format code output
+std::string format_code_output(const ExecutionResult &result, int indent = 0, bool with_code = true, const std::string &code_mask = "", bool use_local_uri = false)
+{
+    std::vector<std::string> lines;
+
+    if (with_code)
+    {
+        std::string display_code = result.code;
+        if (!code_mask.empty())
+        {
+            // Remove the code_mask from display_code
+            size_t pos;
+            while ((pos = display_code.find(code_mask)) != std::string::npos)
+            {
+                display_code = display_code.replace(pos, code_mask.size(), "");
+            }
+        }
+        lines.push_back("The following python code has been executed:\n```python\n" + display_code + "\n```\n\n");
+    }
+
+    lines.push_back("The execution of the generated python code above has " + std::string(result.is_success ? "succeeded" : "failed") + "\n");
+
+    if (!result.output.is_null())
+    {
+        if (result.output.is_array() && !result.output.empty())
+        {
+            lines.push_back("The values of variables of the above Python code after execution are:\n");
+            for (const auto &o : result.output)
+            {
+                lines.push_back(o.dump());
+            }
+            lines.push_back("");
+        }
+        else
+        {
+            lines.push_back("The result of above Python code after execution is:\n" + result.output.dump());
+        }
+    }
+    else if (result.is_success)
+    {
+        if (!result.stdout.empty())
+        {
+            lines.push_back("The stdout is:");
+            std::string stdout_combined = "";
+            for (const auto &out : result.stdout)
+            {
+                stdout_combined += out;
+            }
+            lines.push_back(stdout_combined);
+        }
+        else
+        {
+            lines.push_back("The execution is successful but no output is generated.");
+        }
+    }
+
+    if (!result.is_success)
+    {
+        lines.push_back("During execution, the following messages were logged:");
+        for (const auto &log_entry : result.log)
+        {
+            lines.push_back("- " + std::get<0>(log_entry) + ": " + std::get<2>(log_entry));
+        }
+        if (!result.error.empty())
+        {
+            lines.push_back(result.error);
+        }
+        if (!result.stdout.empty())
+        {
+            lines.push_back("stdout: " + result.stdout[0]); // Truncate example
+        }
+        if (!result.stderr.empty())
+        {
+            lines.push_back("stderr: " + result.stderr[0]); // Truncate example
+        }
+        lines.push_back("");
+    }
+
+    if (!result.artifact.empty())
+    {
+        lines.push_back("The following artifacts were generated:");
+        for (const auto &artifact : result.artifact)
+        {
+            lines.push_back("- type: " + std::to_string(static_cast<int>(artifact.type)) + "; description: " + artifact.preview); // Placeholder for URI
+        }
+        lines.push_back("");
+    }
+
+    std::string formatted_output;
+    for (const auto &line : lines)
+    {
+        formatted_output += std::string(indent, ' ') + line + "\n";
+    }
+    return formatted_output;
+}
+
+// Helper function to convert ArtifactType to string (placeholder)
+std::string artifactTypeToString(ArtifactType type)
+{
+    switch (type)
+    {
+    case ArtifactType::FILE:
+        return "file";
+    case ArtifactType::IMAGE:
+        return "image";
+    case ArtifactType::SVG:
+        return "svg";
+    default:
+        return "unknown";
+    }
+}

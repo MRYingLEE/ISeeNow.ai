@@ -26,9 +26,17 @@ namespace nl = nlohmann;
 
 namespace xeus_javascript
 {
-
     // Alias for nlohmann::json
     using json = nlohmann::json;
+
+    // Enumeration for Artifact Type
+    enum class ArtifactType
+    {
+        FILE,
+        IMAGE,
+        SVG,
+        UNKNOWN
+    };
 
     // Structure to hold display-related data
     struct DisplayData
@@ -55,6 +63,77 @@ namespace xeus_javascript
             : exec_id(exec_id), code(code), exec_type(exec_type) {}
     };
 
+    // Structure for ExecutionArtifact
+    struct ExecutionArtifact
+    {
+        std::string name;
+        ArtifactType type;
+        std::string mime_type;
+        std::string original_name;
+        std::string file_name;
+        std::string file_content;
+        std::string file_content_encoding;
+        std::string preview;
+
+        // Constructor
+        ExecutionArtifact()
+            : type(ArtifactType::FILE),
+              file_content_encoding("str") {}
+
+        static ExecutionArtifact from_dict(const std::map<std::string, std::string> &d)
+        {
+            ExecutionArtifact artifact;
+            artifact.name = d.at("name");
+            // TODO: check artifacts type
+            artifact.type = /* convert d["type"] to ArtifactType */ ArtifactType::UNKNOWN; // type: ignore
+            artifact.mime_type = d.at("mime_type");
+            artifact.original_name = d.at("original_name");
+            artifact.file_name = d.at("file_name");
+            artifact.file_content = d.at("file_content");
+            artifact.preview = d.at("preview");
+            return artifact;
+        }
+
+        std::map<std::string, std::string> to_dict() const
+        {
+            return {
+                {"name", name},
+                {"type", /* convert ArtifactType to string */ "file"},
+                {"mime_type", mime_type},
+                {"original_name", original_name},
+                {"file_name", file_name},
+                {"file_content", file_content},
+                {"preview", preview}};
+        }
+    };
+
+    // Structure for ExecutionResult
+    struct ExecutionResult
+    {
+        std::string execution_id;
+        std::string code;
+        bool is_success;
+        std::string error;
+        json output;
+        std::vector<std::string> stdout;
+        std::vector<std::string> stderr;
+        std::vector<std::tuple<std::string, std::string, std::string>> log;
+        std::vector<ExecutionArtifact> artifact;
+
+        // Constructor
+        ExecutionResult(const std::string &exec_id, const std::string &code)
+            : execution_id(exec_id), code(code), is_success(false), error("") {}
+    };
+
+    // // Parsing function
+    // ExecutionResult parse_exec_result(const EnvExecution &exec_result, const std::map<std::string, json> *extra_result = nullptr);
+    
+    // // Function to format code output
+    // std::string format_code_output(const ExecutionResult &result, int indent = 0, bool with_code = true, const std::string &code_mask = "", bool use_local_uri = false);
+
+    // // Helper function to convert ArtifactType to string (placeholder)
+    // std::string artifactTypeToString(ArtifactType type);
+
     void publish_stdout_stream(const std::string &message);
     void publish_stderr_stream(const std::string &message);
     void display_data(const std::string &json_str);
@@ -69,7 +148,7 @@ namespace xeus_javascript
         EnvExecution exec_result;
 
     public:
-        interpreter() ;
+        interpreter();
         virtual ~interpreter() = default;
 
         inline std::string name() const
@@ -91,9 +170,9 @@ namespace xeus_javascript
                                          const std::string &evalue,
                                          const std::vector<std::string> &trace_back);
 
-        // void initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user");
-        // EnvExecution getExecutionResult();
-        // std::string getExecutionResult4AI();
+        void initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user");
+        EnvExecution getExecutionResult();
+        std::string getExecutionResult4AI();
 
     protected:
         void configure_impl() override;
