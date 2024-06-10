@@ -35,7 +35,7 @@ using json = nlohmann::json;
 namespace xeus_javascript
 {
     // Parsing function
-    xeus_javascript::ExecutionResult xeus_javascript::parse_exec_result(const xeus_javascript::EnvExecution &exec_result, const std::map<std::string, json> *extra_result = nullptr)
+    ExecutionResult parse_exec_result(const EnvExecution &exec_result, const std::map<std::string, json> *extra_result)
     {
         xeus_javascript::ExecutionResult result(exec_result.exec_id, exec_result.code);
         result.is_success = exec_result.error.empty();
@@ -141,7 +141,7 @@ namespace xeus_javascript
     }
 
     // Function to format code output
-    std::string xeus_javascript::format_code_output(const xeus_javascript::ExecutionResult &result, int indent = 0, bool with_code = true, const std::string &code_mask = "", bool use_local_uri = false)
+    std::string format_code_output(const ExecutionResult &result, int indent, bool with_code, const std::string &code_mask, bool use_local_uri)
     {
         std::vector<std::string> lines;
 
@@ -236,16 +236,15 @@ namespace xeus_javascript
         return formatted_output;
     }
 
-    // Helper function to convert xeus_javascript::ExecutionArtifact to string (placeholder)
-    std::string xeus_javascript::artifactTypeToString(xeus_javascript::ExecutionArtifact type)
+    std::string artifactTypeToString(ArtifactType type)
     {
         switch (type)
         {
-        case xeus_javascript::ExecutionArtifact::FILE:
+        case ArtifactType::FILE:
             return "file";
-        case xeus_javascript::ExecutionArtifact::IMAGE:
+        case ArtifactType::IMAGE:
             return "image";
-        case xeus_javascript::ExecutionArtifact::SVG:
+        case ArtifactType::SVG:
             return "svg";
         default:
             return "unknown";
@@ -583,14 +582,16 @@ namespace xeus_javascript
         publish_execution_error(request_context, error_name, error_value, trace_back);
     }
 
-    // void interpreter::initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user")
-    // {
-    //     // exec_result= exec_result("", "", "user") ;
-    // }
-    xeus_javascript::EnvExecution interpreter::getExecutionResult()
+    void interpreter::initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user")
+    {
+        // exec_result= exec_result("", "", "user") ;
+    }
+
+    EnvExecution interpreter::getExecutionResult()
     {
         return exec_result;
     }
+
     std::string interpreter::getExecutionResult4AI()
     {
         xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result);

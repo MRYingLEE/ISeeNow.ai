@@ -77,7 +77,8 @@ namespace xeus_javascript
 
         // Constructor
         ExecutionArtifact()
-            : type(ArtifactType::FILE),
+            : type(ArtifactType::UNKNOWN),
+            //: type(ArtifactType::FILE),
               file_content_encoding("str") {}
 
         static ExecutionArtifact from_dict(const std::map<std::string, std::string> &d)
