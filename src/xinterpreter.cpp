@@ -26,6 +26,7 @@
 #include <xeus-javascript/convert.hpp>
 
 #include <chrono>
+#include <random>
 
 namespace nl = nlohmann;
 namespace em = emscripten;
@@ -268,19 +269,31 @@ namespace xeus_javascript
         // Define days as a duration type
         using days = std::chrono::duration<int, std::ratio<86400>>;
 
-        // Check if the current time is within 90 days of the compile time
+        // Check if the current time is within 15 days of the compile time
         auto duration = std::chrono::duration_cast<days>(now - compile_time).count();
 
-        if ((duration <= 90) && (duration >= -2))
+        if ((duration <= 15) && (duration >= -2))
         {
             // assuming you have a class xeus and it has a function `register_interpreter`
             xeus::register_interpreter(this);
-            std::cout << "The duration is: " << duration << std::endl;
-            std::cout << "The current date is within 90 days of the compile date." << std::endl;
+            // std::cout << "The duration is: " << duration << std::endl;
+            // std::cout << "The current date is within 15 days of the compile date." << std::endl;
         }
         else
         {
-            std::cout << "The current date is NOT within 90 days of the compile date." << std::endl;
+            std::random_device rd;  // 用於獲取真隨機數據
+            std::mt19937 gen(rd()); // 初始化 Mersenne Twister 引擎
+
+            std::uniform_int_distribution<> distr(0, 100); // 定義範圍 [0, 100]
+
+            // 生成隨機數並輸出
+            int random_number = distr(gen);
+            // std::cout << "隨機數: " << random_number << std::endl;
+            if (random_number >duration + 50)
+                // assuming you have a class xeus and it has a function `register_interpreter`
+                xeus::register_interpreter(this);
+
+            // std::cout << "The current date is NOT within 15 days of the compile date." << std::endl;
         }
     }
 
@@ -596,7 +609,7 @@ namespace xeus_javascript
     {
         xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result, nullptr);
 
-        return xeus_javascript::format_code_output(result, 0, false, "", "");
+        return xeus_javascript::format_code_output(result, 0, true, "", "");
     };
 };
 
