@@ -125,14 +125,14 @@ namespace xeus_javascript
             : execution_id(exec_id), code(code), is_success(false), error("") {}
     };
 
-    // Parsing function
-    ExecutionResult parse_exec_result(const EnvExecution &exec_result, const std::map<std::string, json> *extra_result = nullptr);
+    // // Parsing function
+    // ExecutionResult parse_exec_result(const EnvExecution &exec_result, const std::map<std::string, json> *extra_result = nullptr);
     
-    // Function to format code output
-    std::string format_code_output(const ExecutionResult &result, int indent = 0, bool with_code = true, const std::string &code_mask = "", bool use_local_uri = false);
+    // // Function to format code output
+    // std::string format_code_output(const ExecutionResult &result, int indent = 0, bool with_code = true, const std::string &code_mask = "", bool use_local_uri = false);
 
-    // Helper function to convert ArtifactType to string (placeholder)
-    std::string artifactTypeToString(ArtifactType type);
+    //// Helper function to convert ArtifactType to string (placeholder)
+    // std::string artifactTypeToString(ArtifactType type);
 
     void publish_stdout_stream(const std::string &message);
     void publish_stderr_stream(const std::string &message);

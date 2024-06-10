@@ -430,7 +430,7 @@ xeus_javascript::ExecutionResult xeus_javascript::parse_exec_result(const xeus_j
     for (const auto &display : exec_result.displays)
     {
         display_artifact_count++;
-        ExecutionArtifact artifact;
+        xeus_javascript::ExecutionArtifact artifact;
         artifact.name = exec_result.exec_id + "-display-" + std::to_string(display_artifact_count);
         bool has_svg = false;
         bool has_pic = false;
@@ -488,7 +488,7 @@ xeus_javascript::ExecutionResult xeus_javascript::parse_exec_result(const xeus_j
             {
                 for (const auto &artifact_dict : value)
                 {
-                    ExecutionArtifact artifact_item;
+                    xeus_javascript::ExecutionArtifact artifact_item;
                     artifact_item.name = artifact_dict.at("name");
                     // Convert string type to xeus_javascript::ExecutionArtifact
                     artifact_item.type = xeus_javascript::ExecutionArtifact::UNKNOWN; // type: ignore
