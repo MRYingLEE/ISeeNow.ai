@@ -402,8 +402,17 @@ async function runCode(code) {
 
     //TODO: return the displays as JSON text for AI also. 
     // https://github.com/microsoft/TaskWeaver/blob/143fd2a301a240906fad0f5242bc8dc700be9392/taskweaver/ces/environment.py#L605
+    const session_id = crypto.randomUUID();
+
+    initExecutionResult(session_id , code, "user");
     
-    return _runCode(code, false);
+    const result = _runCode(code, false);
+
+    const result4AI=getExecutionResult4AI("JavaScript");
+
+    console.log(`Result for AI: ${result4AI}.`);
+    
+    return result, result4AI;
 }
 
 async function _runCode(code, to_convert = false) {

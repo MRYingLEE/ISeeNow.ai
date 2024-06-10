@@ -143,7 +143,7 @@ namespace xeus_javascript
     public:
         void initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user"){};
         EnvExecution getExecutionResult();
-        std::string getExecutionResult4AI();
+        std::string getExecutionResult4AI(const std::string &markdown_language)
 
         interpreter();
         virtual ~interpreter() = default;

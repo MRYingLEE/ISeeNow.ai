@@ -142,7 +142,7 @@ namespace xeus_javascript
     }
 
     // Function to format code output
-    std::string format_code_output(const ExecutionResult &result, int indent, bool with_code, const std::string &code_mask, bool use_local_uri)
+    std::string format_code_output(const ExecutionResult &result, int indent, bool with_code, const std::string &code_mask, bool use_local_uri, const std::string &markdown_language)
     {
         std::vector<std::string> lines;
 
@@ -158,16 +158,16 @@ namespace xeus_javascript
                     display_code = display_code.replace(pos, code_mask.size(), "");
                 }
             }
-            lines.push_back("The following python code has been executed:\n```python\n" + display_code + "\n```\n\n");
+            lines.push_back("The following "+markdown_language+ " code has been executed:\n```"+markdown_language+ "\n" + display_code + "\n```\n\n");
         }
 
-        lines.push_back("The execution of the generated python code above has " + std::string(result.is_success ? "succeeded" : "failed") + "\n");
+        lines.push_back("The execution of the generated "+ markdown_language + " code above has " + std::string(result.is_success ? "succeeded" : "failed") + "\n");
 
         if (!result.output.is_null())
         {
             if (result.output.is_array() && !result.output.empty())
             {
-                lines.push_back("The values of variables of the above Python code after execution are:\n");
+                lines.push_back("The values of variables of the above "+markdown_language+ " code after execution are:\n");
                 for (const auto &o : result.output)
                 {
                     lines.push_back(o.dump());
@@ -176,7 +176,7 @@ namespace xeus_javascript
             }
             else
             {
-                lines.push_back("The result of above Python code after execution is:\n" + result.output.dump());
+                lines.push_back("The result of above "+markdown_language+ " code after execution is:\n" + result.output.dump());
             }
         }
         else if (result.is_success)
@@ -512,6 +512,11 @@ namespace xeus_javascript
             .function("update_display_data", &interpreter::update_display_data_ext)
             .function("publish_execution_error", &interpreter::publish_execution_error_ext)
             .function("decode_sse_str", &interpreter::decode_sse_str) // Added for decoding sse
+
+            .function("initExecutionResult", &interpreter::initExecutionResult) // Added for decoding sse
+            .function("getExecutionResult", &interpreter::getExecutionResult) // Added for decoding sse
+            .function("getExecutionResult4AI", &interpreter::getExecutionResult4AI) // Added for decoding sse
+
             .function("publish_execution_result", &interpreter::publish_execution_result_ext);
 
         em::class_<interpreter, em::base<xeus::xinterpreter>>("Iterpreter");
@@ -541,7 +546,7 @@ namespace xeus_javascript
             throw std::runtime_error("Unsupported stream name: " + stream_name);
         }
 
-        std::cout << "Result for AI:" << getExecutionResult4AI() << std::endl;
+        std::cout << "Result for AI:" << getExecutionResult4AI("JavaScript") << std::endl;
 
         publish_stream(request_context, stream_name, stream_text);
     }
@@ -553,7 +558,7 @@ namespace xeus_javascript
         DisplayData display_data1{data, metadata, transient};
         exec_result.displays.push_back(display_data1);
 
-        std::cout << "Result for AI:" << getExecutionResult4AI() << std::endl;
+        std::cout << "Result for AI:" << getExecutionResult4AI("JavaScript") << std::endl;
 
         display_data(request_context, data, metadata, transient);
     }
@@ -565,7 +570,7 @@ namespace xeus_javascript
         DisplayData display_data1{data, metadata, transient};
         exec_result.displays.push_back(display_data1);
 
-        std::cout << "Result for AI:" << getExecutionResult4AI() << std::endl;
+        std::cout << "Result for AI:" << getExecutionResult4AI("JavaScript") << std::endl;
 
         update_display_data(request_context, data, metadata, transient);
     }
@@ -573,10 +578,11 @@ namespace xeus_javascript
     void interpreter::publish_execution_result_ext(xeus::xrequest_context request_context, int execution_count, json data, json metadata)
     {
         std::cout << "Child class publish_execution_result called" << std::endl;
+        std::cout << "Json data:" << data << std::endl;
 
-        exec_result.result = data.get<std::map<std::string, std::string>>();
+        exec_result.result = data;
 
-        std::cout << "Result for AI:" << getExecutionResult4AI() << std::endl;
+        std::cout << "Result for AI:" << getExecutionResult4AI("JavaScript") << std::endl;
 
         publish_execution_result(request_context, execution_count, data, metadata);
     }
@@ -590,7 +596,7 @@ namespace xeus_javascript
 
         exec_result.error = error_name + ": " + error_value + "\n" + combined_traceback;
 
-        std::cout << "Result for AI:" << getExecutionResult4AI() << std::endl;
+        std::cout << "Result for AI:" << getExecutionResult4AI("JavaScript") << std::endl;
 
         publish_execution_error(request_context, error_name, error_value, trace_back);
     }
@@ -605,11 +611,11 @@ namespace xeus_javascript
         return exec_result;
     }
 
-    std::string interpreter::getExecutionResult4AI()
+    std::string interpreter::getExecutionResult4AI(const std::string &markdown_language)
     {
         xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result, nullptr);
 
-        return xeus_javascript::format_code_output(result, 0, true, "", "");
+        return xeus_javascript::format_code_output(result, 0, true, "", "", "JavaScript");
     };
 };
 
