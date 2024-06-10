@@ -78,8 +78,10 @@ namespace xeus_javascript
         // Constructor
         ExecutionArtifact()
             : type(ArtifactType::UNKNOWN),
-            //: type(ArtifactType::FILE),
-              file_content_encoding("str") {}
+              //: type(ArtifactType::FILE),
+              file_content_encoding("str")
+        {
+        }
 
         static ExecutionArtifact from_dict(const std::map<std::string, std::string> &d)
         {
@@ -128,7 +130,7 @@ namespace xeus_javascript
 
     // // Parsing function
     // ExecutionResult parse_exec_result(const EnvExecution &exec_result, const std::map<std::string, json> *extra_result = nullptr);
-    
+
     // // Function to format code output
     // std::string format_code_output(const ExecutionResult &result, int indent = 0, bool with_code = true, const std::string &code_mask = "", bool use_local_uri = false);
 
@@ -141,9 +143,21 @@ namespace xeus_javascript
         EnvExecution exec_result;
 
     public:
-        void initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user"){};
+        void initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user")
+        {
+            exec_result.exec_id = exec_id;
+            exec_result.code = code;
+            exec_result.exec_type = exec_type;
+
+            exec_result.std_out = "";
+            exec_result.std_err = "";
+            exec_result.displays.clear();
+            exec_result.result.clear();
+            exec_result.error = "";
+        };
+
         EnvExecution getExecutionResult();
-        std::string getExecutionResult4AI(const std::string &markdown_language)
+        std::string getExecutionResult4AI(const std::string &markdown_language);
 
         interpreter();
         virtual ~interpreter() = default;
