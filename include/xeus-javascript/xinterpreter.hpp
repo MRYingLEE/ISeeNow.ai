@@ -134,20 +134,16 @@ namespace xeus_javascript
     //// Helper function to convert ArtifactType to string (placeholder)
     // std::string artifactTypeToString(ArtifactType type);
 
-    void publish_stdout_stream(const std::string &message);
-    void publish_stderr_stream(const std::string &message);
-    void display_data(const std::string &json_str);
-    void update_display_data(const std::string &json_str);
-
-    void publish_execution_result(const std::string jstring);
-    void publish_execution_error(const std::string jstring);
-
     class XEUS_JAVASCRIPT_API interpreter : public xeus::xinterpreter
     {
     private:
         EnvExecution exec_result;
 
     public:
+        void initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user"){};
+        EnvExecution getExecutionResult();
+        std::string getExecutionResult4AI();
+
         interpreter();
         virtual ~interpreter() = default;
 
@@ -169,10 +165,6 @@ namespace xeus_javascript
                                          const std::string &ename,
                                          const std::string &evalue,
                                          const std::vector<std::string> &trace_back);
-
-        void initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user"){};
-        EnvExecution getExecutionResult();
-        std::string getExecutionResult4AI();
 
     protected:
         void configure_impl() override;
@@ -198,6 +190,14 @@ namespace xeus_javascript
     };
 
     void export_xinterpreter();
+
+    void publish_stdout_stream(const std::string &message);
+    void publish_stderr_stream(const std::string &message);
+    void display_data(const std::string &json_str);
+    void update_display_data(const std::string &json_str);
+
+    void publish_execution_result(const std::string jstring);
+    void publish_execution_error(const std::string jstring);
 
 }
 

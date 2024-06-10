@@ -32,25 +32,226 @@ namespace em = emscripten;
 
 using json = nlohmann::json;
 
-bool isCurrentDateInRange(const std::chrono::system_clock::time_point &start, const std::chrono::system_clock::time_point &end)
-{
-    auto now = std::chrono::system_clock::now();
-    return (now >= start && now <= end);
-}
-
-std::chrono::system_clock::time_point createTimePoint(int year, int month, int day)
-{
-    std::tm timeinfo = {};
-    timeinfo.tm_year = year - 1900; // 年份从1900开始
-    timeinfo.tm_mon = month - 1;    // 月份从0开始
-    timeinfo.tm_mday = day;
-
-    // 使用系统时钟创建 time_point
-    return std::chrono::system_clock::from_time_t(std::mktime(&timeinfo));
-}
-
 namespace xeus_javascript
 {
+    // Parsing function
+    xeus_javascript::ExecutionResult xeus_javascript::parse_exec_result(const xeus_javascript::EnvExecution &exec_result, const std::map<std::string, json> *extra_result = nullptr)
+    {
+        xeus_javascript::ExecutionResult result(exec_result.exec_id, exec_result.code);
+        result.is_success = exec_result.error.empty();
+        result.error = exec_result.error;
+        result.output = "";
+
+        result.std_out = exec_result.std_out;
+        result.std_err = exec_result.std_err;
+
+        for (const auto &pair : exec_result.result)
+        {
+            const std::string &mime_type = pair.first;
+            if (mime_type.rfind("text/", 0) == 0) // starts with "text/"
+            {
+                const std::string &text_result = pair.second;
+                try
+                {
+                    result.output = json::parse(text_result);
+                }
+                catch (const std::exception &)
+                {
+                    result.output = text_result;
+                }
+            }
+        }
+
+        int display_artifact_count = 0;
+        for (const auto &display : exec_result.displays)
+        {
+            display_artifact_count++;
+            xeus_javascript::ExecutionArtifact artifact;
+            artifact.name = exec_result.exec_id + "-display-" + std::to_string(display_artifact_count);
+            bool has_svg = false;
+            bool has_pic = false;
+
+            for (auto it = display.data.begin(); it != display.data.end(); ++it)
+            {
+                const std::string &mime_type = it.key();
+                if (mime_type.rfind("image/", 0) == 0) // starts with "image/"
+                {
+                    if (mime_type == "image/svg+xml")
+                    {
+                        if (has_pic && has_svg)
+                            continue;
+                        has_svg = true;
+                        has_pic = true;
+                        artifact.type = xeus_javascript::ExecutionArtifact::SVG;
+                        artifact.file_content_encoding = "str";
+                    }
+                    else
+                    {
+                        if (has_pic)
+                            continue;
+                        has_pic = true;
+                        artifact.type = xeus_javascript::ExecutionArtifact::IMAGE;
+                        artifact.file_content_encoding = "base64";
+                    }
+                    artifact.mime_type = mime_type;
+                    artifact.file_content = it.value();
+                }
+                if (mime_type.rfind("text/", 0) == 0) // starts with "text/"
+                {
+                    artifact.preview = it.value();
+                }
+            }
+
+            if (has_pic)
+            {
+                result.artifact.push_back(artifact);
+            }
+        }
+
+        if (extra_result != nullptr)
+        {
+            for (const auto &pair : *extra_result)
+            {
+                const std::string &key = pair.first;
+                const json &value = pair.second;
+
+                if (key == "log")
+                {
+                    // Assume log is a vector of tuples
+                    result.log = value.get<std::vector<std::tuple<std::string, std::string, std::string>>>();
+                }
+                else if (key == "artifact")
+                {
+                    for (const auto &artifact_dict : value)
+                    {
+                        xeus_javascript::ExecutionArtifact artifact_item;
+                        artifact_item.name = artifact_dict.at("name");
+                        // Convert string type to xeus_javascript::ExecutionArtifact
+                        artifact_item.type = xeus_javascript::ExecutionArtifact::UNKNOWN; // type: ignore
+                        artifact_item.original_name = artifact_dict.at("original_name");
+                        artifact_item.file_name = artifact_dict.at("file");
+                        artifact_item.preview = artifact_dict.at("preview");
+                        result.artifact.push_back(artifact_item);
+                    }
+                }
+            }
+        }
+
+        return result;
+    }
+
+    // Function to format code output
+    std::string xeus_javascript::format_code_output(const xeus_javascript::ExecutionResult &result, int indent = 0, bool with_code = true, const std::string &code_mask = "", bool use_local_uri = false)
+    {
+        std::vector<std::string> lines;
+
+        if (with_code)
+        {
+            std::string display_code = result.code;
+            if (!code_mask.empty())
+            {
+                // Remove the code_mask from display_code
+                size_t pos;
+                while ((pos = display_code.find(code_mask)) != std::string::npos)
+                {
+                    display_code = display_code.replace(pos, code_mask.size(), "");
+                }
+            }
+            lines.push_back("The following python code has been executed:\n```python\n" + display_code + "\n```\n\n");
+        }
+
+        lines.push_back("The execution of the generated python code above has " + std::string(result.is_success ? "succeeded" : "failed") + "\n");
+
+        if (!result.output.is_null())
+        {
+            if (result.output.is_array() && !result.output.empty())
+            {
+                lines.push_back("The values of variables of the above Python code after execution are:\n");
+                for (const auto &o : result.output)
+                {
+                    lines.push_back(o.dump());
+                }
+                lines.push_back("");
+            }
+            else
+            {
+                lines.push_back("The result of above Python code after execution is:\n" + result.output.dump());
+            }
+        }
+        else if (result.is_success)
+        {
+            if (!result.std_out.empty())
+            {
+                lines.push_back("The stdout is:");
+                std::string stdout_combined = "";
+                for (const auto &out : result.std_out)
+                {
+                    stdout_combined += out;
+                }
+                lines.push_back(stdout_combined);
+            }
+            else
+            {
+                lines.push_back("The execution is successful but no output is generated.");
+            }
+        }
+
+        if (!result.is_success)
+        {
+            lines.push_back("During execution, the following messages were logged:");
+            for (const auto &log_entry : result.log)
+            {
+                lines.push_back("- " + std::get<0>(log_entry) + ": " + std::get<2>(log_entry));
+            }
+            if (!result.error.empty())
+            {
+                lines.push_back(result.error);
+            }
+            if (!result.std_out.empty())
+            {
+                lines.push_back("stdout: " + result.std_out[0]); // Truncate example
+            }
+            if (!result.std_err.empty())
+            {
+                lines.push_back("stderr: " + result.std_err[0]); // Truncate example
+            }
+            lines.push_back("");
+        }
+
+        if (!result.artifact.empty())
+        {
+            lines.push_back("The following artifacts were generated:");
+            for (const auto &artifact : result.artifact)
+            {
+                lines.push_back("- type: " + std::to_string(static_cast<int>(artifact.type)) + "; description: " + artifact.preview); // Placeholder for URI
+            }
+            lines.push_back("");
+        }
+
+        std::string formatted_output;
+        for (const auto &line : lines)
+        {
+            formatted_output += std::string(indent, ' ') + line + "\n";
+        }
+        return formatted_output;
+    }
+
+    // Helper function to convert xeus_javascript::ExecutionArtifact to string (placeholder)
+    std::string xeus_javascript::artifactTypeToString(xeus_javascript::ExecutionArtifact type)
+    {
+        switch (type)
+        {
+        case xeus_javascript::ExecutionArtifact::FILE:
+            return "file";
+        case xeus_javascript::ExecutionArtifact::IMAGE:
+            return "image";
+        case xeus_javascript::ExecutionArtifact::SVG:
+            return "svg";
+        default:
+            return "unknown";
+        }
+    }
+
     interpreter::interpreter() : exec_result("", "", "user")
     {
         // Get the current date/time
@@ -398,220 +599,19 @@ namespace xeus_javascript
     };
 };
 
-// Parsing function
-xeus_javascript::ExecutionResult xeus_javascript::parse_exec_result(const xeus_javascript::EnvExecution &exec_result, const std::map<std::string, json> *extra_result = nullptr)
+bool isCurrentDateInRange(const std::chrono::system_clock::time_point &start, const std::chrono::system_clock::time_point &end)
 {
-    xeus_javascript::ExecutionResult result(exec_result.exec_id, exec_result.code);
-    result.is_success = exec_result.error.empty();
-    result.error = exec_result.error;
-    result.output = "";
-
-    result.std_out = exec_result.std_out;
-    result.std_err = exec_result.std_err;
-
-    for (const auto &pair : exec_result.result)
-    {
-        const std::string &mime_type = pair.first;
-        if (mime_type.rfind("text/", 0) == 0) // starts with "text/"
-        {
-            const std::string &text_result = pair.second;
-            try
-            {
-                result.output = json::parse(text_result);
-            }
-            catch (const std::exception &)
-            {
-                result.output = text_result;
-            }
-        }
-    }
-
-    int display_artifact_count = 0;
-    for (const auto &display : exec_result.displays)
-    {
-        display_artifact_count++;
-        xeus_javascript::ExecutionArtifact artifact;
-        artifact.name = exec_result.exec_id + "-display-" + std::to_string(display_artifact_count);
-        bool has_svg = false;
-        bool has_pic = false;
-
-        for (auto it = display.data.begin(); it != display.data.end(); ++it)
-        {
-            const std::string &mime_type = it.key();
-            if (mime_type.rfind("image/", 0) == 0) // starts with "image/"
-            {
-                if (mime_type == "image/svg+xml")
-                {
-                    if (has_pic && has_svg)
-                        continue;
-                    has_svg = true;
-                    has_pic = true;
-                    artifact.type = xeus_javascript::ExecutionArtifact::SVG;
-                    artifact.file_content_encoding = "str";
-                }
-                else
-                {
-                    if (has_pic)
-                        continue;
-                    has_pic = true;
-                    artifact.type = xeus_javascript::ExecutionArtifact::IMAGE;
-                    artifact.file_content_encoding = "base64";
-                }
-                artifact.mime_type = mime_type;
-                artifact.file_content = it.value();
-            }
-            if (mime_type.rfind("text/", 0) == 0) // starts with "text/"
-            {
-                artifact.preview = it.value();
-            }
-        }
-
-        if (has_pic)
-        {
-            result.artifact.push_back(artifact);
-        }
-    }
-
-    if (extra_result != nullptr)
-    {
-        for (const auto &pair : *extra_result)
-        {
-            const std::string &key = pair.first;
-            const json &value = pair.second;
-
-            if (key == "log")
-            {
-                // Assume log is a vector of tuples
-                result.log = value.get<std::vector<std::tuple<std::string, std::string, std::string>>>();
-            }
-            else if (key == "artifact")
-            {
-                for (const auto &artifact_dict : value)
-                {
-                    xeus_javascript::ExecutionArtifact artifact_item;
-                    artifact_item.name = artifact_dict.at("name");
-                    // Convert string type to xeus_javascript::ExecutionArtifact
-                    artifact_item.type = xeus_javascript::ExecutionArtifact::UNKNOWN; // type: ignore
-                    artifact_item.original_name = artifact_dict.at("original_name");
-                    artifact_item.file_name = artifact_dict.at("file");
-                    artifact_item.preview = artifact_dict.at("preview");
-                    result.artifact.push_back(artifact_item);
-                }
-            }
-        }
-    }
-
-    return result;
+    auto now = std::chrono::system_clock::now();
+    return (now >= start && now <= end);
 }
 
-// Function to format code output
-std::string xeus_javascript::format_code_output(const xeus_javascript::ExecutionResult &result, int indent = 0, bool with_code = true, const std::string &code_mask = "", bool use_local_uri = false)
+std::chrono::system_clock::time_point createTimePoint(int year, int month, int day)
 {
-    std::vector<std::string> lines;
+    std::tm timeinfo = {};
+    timeinfo.tm_year = year - 1900; // 年份从1900开始
+    timeinfo.tm_mon = month - 1;    // 月份从0开始
+    timeinfo.tm_mday = day;
 
-    if (with_code)
-    {
-        std::string display_code = result.code;
-        if (!code_mask.empty())
-        {
-            // Remove the code_mask from display_code
-            size_t pos;
-            while ((pos = display_code.find(code_mask)) != std::string::npos)
-            {
-                display_code = display_code.replace(pos, code_mask.size(), "");
-            }
-        }
-        lines.push_back("The following python code has been executed:\n```python\n" + display_code + "\n```\n\n");
-    }
-
-    lines.push_back("The execution of the generated python code above has " + std::string(result.is_success ? "succeeded" : "failed") + "\n");
-
-    if (!result.output.is_null())
-    {
-        if (result.output.is_array() && !result.output.empty())
-        {
-            lines.push_back("The values of variables of the above Python code after execution are:\n");
-            for (const auto &o : result.output)
-            {
-                lines.push_back(o.dump());
-            }
-            lines.push_back("");
-        }
-        else
-        {
-            lines.push_back("The result of above Python code after execution is:\n" + result.output.dump());
-        }
-    }
-    else if (result.is_success)
-    {
-        if (!result.std_out.empty())
-        {
-            lines.push_back("The stdout is:");
-            std::string stdout_combined = "";
-            for (const auto &out : result.std_out)
-            {
-                stdout_combined += out;
-            }
-            lines.push_back(stdout_combined);
-        }
-        else
-        {
-            lines.push_back("The execution is successful but no output is generated.");
-        }
-    }
-
-    if (!result.is_success)
-    {
-        lines.push_back("During execution, the following messages were logged:");
-        for (const auto &log_entry : result.log)
-        {
-            lines.push_back("- " + std::get<0>(log_entry) + ": " + std::get<2>(log_entry));
-        }
-        if (!result.error.empty())
-        {
-            lines.push_back(result.error);
-        }
-        if (!result.std_out.empty())
-        {
-            lines.push_back("stdout: " + result.std_out[0]); // Truncate example
-        }
-        if (!result.std_err.empty())
-        {
-            lines.push_back("stderr: " + result.std_err[0]); // Truncate example
-        }
-        lines.push_back("");
-    }
-
-    if (!result.artifact.empty())
-    {
-        lines.push_back("The following artifacts were generated:");
-        for (const auto &artifact : result.artifact)
-        {
-            lines.push_back("- type: " + std::to_string(static_cast<int>(artifact.type)) + "; description: " + artifact.preview); // Placeholder for URI
-        }
-        lines.push_back("");
-    }
-
-    std::string formatted_output;
-    for (const auto &line : lines)
-    {
-        formatted_output += std::string(indent, ' ') + line + "\n";
-    }
-    return formatted_output;
-}
-
-// Helper function to convert xeus_javascript::ExecutionArtifact to string (placeholder)
-std::string xeus_javascript::artifactTypeToString(xeus_javascript::ExecutionArtifact type)
-{
-    switch (type)
-    {
-    case xeus_javascript::ExecutionArtifact::FILE:
-        return "file";
-    case xeus_javascript::ExecutionArtifact::IMAGE:
-        return "image";
-    case xeus_javascript::ExecutionArtifact::SVG:
-        return "svg";
-    default:
-        return "unknown";
-    }
+    // 使用系统时钟创建 time_point
+    return std::chrono::system_clock::from_time_t(std::mktime(&timeinfo));
 }
