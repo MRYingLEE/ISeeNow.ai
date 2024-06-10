@@ -582,10 +582,10 @@ namespace xeus_javascript
         publish_execution_error(request_context, error_name, error_value, trace_back);
     }
 
-    void interpreter::initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user")
-    {
-        // exec_result= exec_result("", "", "user") ;
-    }
+    // void interpreter::initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user")
+    // {
+    //     // exec_result= exec_result("", "", "user") ;
+    // }
 
     EnvExecution interpreter::getExecutionResult()
     {
@@ -596,7 +596,7 @@ namespace xeus_javascript
     {
         xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result, nullptr);
 
-        return xeus_javascript::format_code_output(result, false, "", "");
+        return xeus_javascript::format_code_output(result, 0, false, "", "");
     };
 };
 
