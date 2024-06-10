@@ -382,24 +382,24 @@ namespace xeus_javascript
         publish_execution_error(request_context, error_name, error_value, trace_back);
     }
 
-    void interpreter::initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user")
-    {
-        // exec_result= exec_result("", "", "user") ;
-    }
+    // void interpreter::initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user")
+    // {
+    //     // exec_result= exec_result("", "", "user") ;
+    // }
     xeus_javascript::EnvExecution interpreter::getExecutionResult()
     {
         return exec_result;
     }
     std::string interpreter::getExecutionResult4AI()
     {
-        xeus_javascript::ExecutionResult result = parse_exec_result(exec_result);
+        xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result);
 
-        return format_code_output(result);
+        return xeus_javascript::format_code_output(result);
     };
 };
 
 // Parsing function
-xeus_javascript::ExecutionResult parse_exec_result(const xeus_javascript::EnvExecution &exec_result, const std::map<std::string, json> *extra_result = nullptr)
+xeus_javascript::ExecutionResult xeus_javascript::parse_exec_result(const xeus_javascript::EnvExecution &exec_result, const std::map<std::string, json> *extra_result = nullptr)
 {
     xeus_javascript::ExecutionResult result(exec_result.exec_id, exec_result.code);
     result.is_success = exec_result.error.empty();
@@ -505,7 +505,7 @@ xeus_javascript::ExecutionResult parse_exec_result(const xeus_javascript::EnvExe
 }
 
 // Function to format code output
-std::string format_code_output(const xeus_javascript::ExecutionResult &result, int indent = 0, bool with_code = true, const std::string &code_mask = "", bool use_local_uri = false)
+std::string xeus_javascript::format_code_output(const xeus_javascript::ExecutionResult &result, int indent = 0, bool with_code = true, const std::string &code_mask = "", bool use_local_uri = false)
 {
     std::vector<std::string> lines;
 
@@ -601,7 +601,7 @@ std::string format_code_output(const xeus_javascript::ExecutionResult &result, i
 }
 
 // Helper function to convert xeus_javascript::ExecutionArtifact to string (placeholder)
-std::string artifactTypeToString(xeus_javascript::ExecutionArtifact type)
+std::string xeus_javascript::artifactTypeToString(xeus_javascript::ExecutionArtifact type)
 {
     switch (type)
     {
