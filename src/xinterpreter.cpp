@@ -82,7 +82,7 @@ namespace xeus_javascript
                             continue;
                         has_svg = true;
                         has_pic = true;
-                        artifact.type = xeus_javascript::ExecutionArtifact::SVG;
+                        artifact.type = xeus_javascript::ArtifactType::SVG;
                         artifact.file_content_encoding = "str";
                     }
                     else
@@ -90,7 +90,7 @@ namespace xeus_javascript
                         if (has_pic)
                             continue;
                         has_pic = true;
-                        artifact.type = xeus_javascript::ExecutionArtifact::IMAGE;
+                        artifact.type = xeus_javascript::ArtifactType::IMAGE;
                         artifact.file_content_encoding = "base64";
                     }
                     artifact.mime_type = mime_type;
@@ -126,8 +126,8 @@ namespace xeus_javascript
                     {
                         xeus_javascript::ExecutionArtifact artifact_item;
                         artifact_item.name = artifact_dict.at("name");
-                        // Convert string type to xeus_javascript::ExecutionArtifact
-                        artifact_item.type = xeus_javascript::ExecutionArtifact::UNKNOWN; // type: ignore
+                        // Convert string type to xeus_javascript::ArtifactType
+                        artifact_item.type = xeus_javascript::ArtifactType::UNKNOWN; // type: ignore
                         artifact_item.original_name = artifact_dict.at("original_name");
                         artifact_item.file_name = artifact_dict.at("file");
                         artifact_item.preview = artifact_dict.at("preview");
@@ -594,9 +594,9 @@ namespace xeus_javascript
 
     std::string interpreter::getExecutionResult4AI()
     {
-        xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result);
+        xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result, nullptr);
 
-        return xeus_javascript::format_code_output(result);
+        return xeus_javascript::format_code_output(result, false, "", "");
     };
 };
 
