@@ -410,6 +410,8 @@ async function _runCode(code, to_convert = false) {
     
     const result = _runCode_native(code, false);
 
+    console.log(`Before result for AI.`);
+    
     const result4AI=Module.get_interpreter().getExecutionResult4AI("JavaScript");
 
     console.log(`Result for AI: ${result4AI}.`);
