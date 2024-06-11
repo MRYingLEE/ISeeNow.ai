@@ -615,9 +615,9 @@ namespace xeus_javascript
 
     std::string interpreter::getExecutionResult4AI(const std::string &markdown_language)
     {
-        console.log(`exec_result.code: ${exec_result.code}`);
+        std::cout << "exec_result.code:" << exec_result.code <<std::endl;
         xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result, nullptr);
-        console.log(`result.code: ${result.code}`);
+        std::cout << "result.code:" << result.code <<std::endl;
 
         return xeus_javascript::format_code_output(result, 0, true, "", "", markdown_language);
     };
