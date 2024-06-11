@@ -394,7 +394,7 @@ Module.get_interpreter = function () {
     return Module.interpreter;
 }
 
-async function runCode(code) {
+async function _runCode(code, to_convert = false) {
     // We may need a Linter to improve the response speed!!!
 
     //TODO: Capture the running related messages, just like https://github.com/microsoft/TaskWeaver/blob/143fd2a301a240906fad0f5242bc8dc700be9392/taskweaver/ces/environment.py#L495
@@ -408,7 +408,7 @@ async function runCode(code) {
 
     Module.get_interpreter().initExecutionResult(session_id , code, "user");
     
-    const result = _runCode(code, false);
+    const result = _runCode_native(code, false);
 
     const result4AI=Module.get_interpreter().getExecutionResult4AI("JavaScript");
 
@@ -417,7 +417,7 @@ async function runCode(code) {
     return result, result4AI;
 }
 
-async function _runCode(code, to_convert = false) {
+async function _runCode_native(code, to_convert = false) {
     try {
 
         const ret = make_async_from_code(code, to_convert);
@@ -488,7 +488,7 @@ async function _runCode(code, to_convert = false) {
     }
 }
 
-globalThis.runCode = runCode;
+globalThis._runCode = _runCode;
 
 async function _call_user_code(context, code) {
 
@@ -1363,7 +1363,7 @@ async function _config_user() {
 
             try {
                 console.debug(`---pre ---`);
-                const result_promise = runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
+                const result_promise = _runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
                 console.debug(`---post ---`);
                 const result_json = await result_promise;
                 //ijs.display.best_guess(result_json);
