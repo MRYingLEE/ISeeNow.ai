@@ -141,6 +141,8 @@ namespace xeus_javascript
         return result;
     }
 
+    //TODO: to be checked with https://github.com/microsoft/TaskWeaver/blob/143fd2a301a240906fad0f5242bc8dc700be9392/taskweaver/code_interpreter/code_executor.py#L154
+
     // Function to format code output
     std::string format_code_output(const ExecutionResult &result, int indent, bool with_code, const std::string &code_mask, bool use_local_uri, const std::string &markdown_language)
     {
@@ -613,9 +615,11 @@ namespace xeus_javascript
 
     std::string interpreter::getExecutionResult4AI(const std::string &markdown_language)
     {
+        console.log(`exec_result.code: ${exec_result.code}`);
         xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result, nullptr);
+        console.log(`result.code: ${result.code}`);
 
-        return xeus_javascript::format_code_output(result, 0, true, "", "", "JavaScript");
+        return xeus_javascript::format_code_output(result, 0, true, "", "", markdown_language);
     };
 };
 

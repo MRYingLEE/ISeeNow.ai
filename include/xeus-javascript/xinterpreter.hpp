@@ -149,8 +149,8 @@ namespace xeus_javascript
             exec_result.code = code;
             exec_result.exec_type = exec_type;
 
-            exec_result.std_out = "";
-            exec_result.std_err = "";
+            exec_result.std_out.clear();
+            exec_result.std_err.clear();
             exec_result.displays.clear();
             exec_result.result.clear();
             exec_result.error = "";
