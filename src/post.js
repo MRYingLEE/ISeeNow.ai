@@ -405,12 +405,12 @@ async function runCode(code) {
     const session_id = crypto.randomUUID();
 
     console.log(`code:${code}`);
-    
-    initExecutionResult(session_id , code, "user");
+
+    Module.get_interpreter().initExecutionResult(session_id , code, "user");
     
     const result = _runCode(code, false);
 
-    const result4AI=getExecutionResult4AI("JavaScript");
+    const result4AI=Module.get_interpreter().getExecutionResult4AI("JavaScript");
 
     console.log(`Result for AI: ${result4AI}.`);
     
