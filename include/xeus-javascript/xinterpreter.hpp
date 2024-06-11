@@ -147,6 +147,7 @@ namespace xeus_javascript
         {
             exec_result.exec_id = exec_id;
             exec_result.code = code;
+            std::cout << "exec_result.code:" << exec_result.code <<std::endl;
             exec_result.exec_type = exec_type;
 
             exec_result.std_out.clear();

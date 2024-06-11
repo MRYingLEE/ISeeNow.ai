@@ -404,6 +404,8 @@ async function runCode(code) {
     // https://github.com/microsoft/TaskWeaver/blob/143fd2a301a240906fad0f5242bc8dc700be9392/taskweaver/ces/environment.py#L605
     const session_id = crypto.randomUUID();
 
+    console.log(`code:${code}`);
+    
     initExecutionResult(session_id , code, "user");
     
     const result = _runCode(code, false);
