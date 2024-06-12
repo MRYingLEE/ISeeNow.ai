@@ -271,10 +271,10 @@ namespace xeus_javascript
         // Define days as a duration type
         using days = std::chrono::duration<int, std::ratio<86400>>;
 
-        // Check if the current time is within 15 days of the compile time
+        // Check if the current time is within 8 days of the compile time
         auto duration = std::chrono::duration_cast<days>(now - compile_time).count();
 
-        if ((duration <= 15) && (duration >= -2))
+        if ((duration <= 8) && (duration >= -2))
         {
             // assuming you have a class xeus and it has a function `register_interpreter`
             xeus::register_interpreter(this);
