@@ -55,7 +55,7 @@ namespace xeus_javascript
         std::vector<std::string> std_out;
         std::vector<std::string> std_err;
         std::vector<DisplayData> displays;
-        std::map<std::string, std::string> result;
+        json result;
         std::string error;
 
         // Constructor
