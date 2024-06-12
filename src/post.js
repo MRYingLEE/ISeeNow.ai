@@ -408,7 +408,7 @@ async function _runCode(code, to_convert = false) {
 
     Module.get_interpreter().initExecutionResult(session_id , code, "user");
     
-    const result = _runCode_native(code, false);
+    const result = _runCode_native(code, to_convert);
 
     console.log(`Before result for AI.`);
 
