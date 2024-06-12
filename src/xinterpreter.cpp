@@ -586,7 +586,9 @@ namespace xeus_javascript
 
         //std::cout << "Result for AI:" << getExecutionResult4AI("JavaScript") << std::endl;
 
+        std::cout << "Child class publish_execution_result called 2" << std::endl;
         publish_execution_result(request_context, execution_count, data, metadata);
+        std::cout << "Child class publish_execution_result called 3" << std::endl;
     }
 
     void interpreter::publish_execution_error_ext(xeus::xrequest_context request_context, const std::string &error_name, const std::string &error_value, const std::vector<std::string> &trace_back)
