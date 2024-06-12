@@ -501,7 +501,7 @@ async function _call_user_code(context, code) {
     }
     Module._xrequest_context = context;
 
-    return _runCode(code, true);
+    return _runCode_native(code, true);
 
 }
 
