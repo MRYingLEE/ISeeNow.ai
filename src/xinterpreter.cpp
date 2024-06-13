@@ -146,6 +146,8 @@ namespace xeus_javascript
     // Function to format code output
     std::string format_code_output(const ExecutionResult &result, int indent, bool with_code, const std::string &code_mask, bool use_local_uri, const std::string &markdown_language)
     {
+        std::cout << "format_code_output1" << std::endl;
+
         std::vector<std::string> lines;
 
         if (with_code)
@@ -163,6 +165,8 @@ namespace xeus_javascript
             lines.push_back("The following " + markdown_language + " code has been executed:\n```" + markdown_language + "\n" + display_code + "\n```\n\n");
         }
 
+        std::cout << "format_code_output2" << std::endl;
+        
         lines.push_back("The execution of the generated " + markdown_language + " code above has " + std::string(result.is_success ? "succeeded" : "failed") + "\n");
 
         if (!result.output.is_null())
@@ -198,7 +202,9 @@ namespace xeus_javascript
                 lines.push_back("The execution is successful but no output is generated.");
             }
         }
-
+        
+        std::cout << "format_code_output3" << std::endl;
+        
         if (!result.is_success)
         {
             lines.push_back("During execution, the following messages were logged:");
@@ -230,7 +236,9 @@ namespace xeus_javascript
             }
             lines.push_back("");
         }
-
+        
+        std::cout << "format_code_output4" << std::endl;
+        
         std::string formatted_output;
         for (const auto &line : lines)
         {
@@ -619,7 +627,7 @@ namespace xeus_javascript
     std::string interpreter::getExecutionResult4AI(const std::string &markdown_language)
     {
         // return "This is a fake getExecutionResult4AI";
-        std::cout << "exec_result.code:" << exec_result.code << std::endl;
+        // std::cout << "exec_result.code:" << exec_result.code << std::endl;
         xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result, nullptr);
         std::cout << "result.code:" << result.code << std::endl;
 

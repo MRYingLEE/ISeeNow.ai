@@ -410,7 +410,7 @@ async function _runCode(code, to_convert = false) {
 
     const result = await _runCode_native(code, to_convert);
 
-    console.log(`Before result for AI.`);
+    // console.log(`Before result for AI.`);
 
     // const result4AI="";
     const result4AI = Module.get_interpreter().getExecutionResult4AI("JavaScript");
@@ -758,7 +758,7 @@ function get_comm_manager() {
 Module.get_comm_manager = get_comm_manager;
 
 
-async function _config_user() {
+ync function _config_user() {
     //console.stream, a console,log without line break
     console.stream = function (...args) {
         let msg = ""
