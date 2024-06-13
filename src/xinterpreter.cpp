@@ -533,7 +533,7 @@ namespace xeus_javascript
 
     void interpreter::publish_stream_ext(xeus::xrequest_context request_context, const std::string &stream_name, const std::string &stream_text)
     {
-        std::cout << "Child class publish_stream called" << std::endl;
+        // std::cout << "Child class publish_stream called" << std::endl;
 
         if (stream_name == "stdout")
         {
@@ -555,7 +555,7 @@ namespace xeus_javascript
 
     void interpreter::display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient)
     {
-        std::cout << "Child class display_data called" << std::endl;
+        // std::cout << "Child class display_data called" << std::endl;
 
         DisplayData display_data1{data, metadata, transient};
         exec_result.displays.push_back(display_data1);
@@ -567,7 +567,7 @@ namespace xeus_javascript
 
     void interpreter::update_display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient)
     {
-        std::cout << "Child class update_display_data called" << std::endl;
+        // std::cout << "Child class update_display_data called" << std::endl;
 
         DisplayData display_data1{data, metadata, transient};
         exec_result.displays.push_back(display_data1);
@@ -579,21 +579,21 @@ namespace xeus_javascript
 
     void interpreter::publish_execution_result_ext(xeus::xrequest_context request_context, int execution_count, json data, json metadata)
     {
-        std::cout << "Child class publish_execution_result called" << std::endl;
-        std::cout << "Json data:" << data << std::endl;
+        // std::cout << "Child class publish_execution_result called" << std::endl;
+        // std::cout << "Json data:" << data << std::endl;
 
         exec_result.result = data;
 
         // std::cout << "Result for AI:" << getExecutionResult4AI("JavaScript") << std::endl;
 
-        std::cout << "Child class publish_execution_result called 2" << std::endl;
+        // std::cout << "Child class publish_execution_result called 2" << std::endl;
         publish_execution_result(request_context, execution_count, data, metadata);
-        std::cout << "Child class publish_execution_result called 3" << std::endl;
+        // std::cout << "Child class publish_execution_result called 3" << std::endl;
     }
 
     void interpreter::publish_execution_error_ext(xeus::xrequest_context request_context, const std::string &error_name, const std::string &error_value, const std::vector<std::string> &trace_back)
     {
-        std::cout << "Child class publish_execution_error called" << std::endl;
+        // std::cout << "Child class publish_execution_error called" << std::endl;
 
         std::string combined_traceback = std::accumulate(trace_back.begin(), trace_back.end(), std::string(), [](const std::string &a, const std::string &b)
                                                          { return a + (a.length() > 0 ? "\n" : "") + b; });
@@ -602,7 +602,7 @@ namespace xeus_javascript
 
         // std::cout << "Result for AI:" << getExecutionResult4AI("JavaScript") << std::endl;
 
-        std::cout << "Child class publish_execution_error called 2" << std::endl;
+        // std::cout << "Child class publish_execution_error called 2" << std::endl;
         publish_execution_error(request_context, error_name, error_value, trace_back);
     }
 

@@ -404,7 +404,7 @@ async function _runCode(code, to_convert = false) {
     // https://github.com/microsoft/TaskWeaver/blob/143fd2a301a240906fad0f5242bc8dc700be9392/taskweaver/ces/environment.py#L605
     const session_id = crypto.randomUUID();
 
-    console.log(`code:${code}`);
+    // console.log(`code:${code}`);
 
     Module.get_interpreter().initExecutionResult(session_id , code, "user");
     
@@ -412,8 +412,8 @@ async function _runCode(code, to_convert = false) {
 
     console.log(`Before result for AI.`);
 
-    const result4AI="";
-    // const result4AI=Module.get_interpreter().getExecutionResult4AI("JavaScript");
+    // const result4AI="";
+    const result4AI=Module.get_interpreter().getExecutionResult4AI("JavaScript");
 
     console.log(`Result for AI: ${result4AI}.`);
     
