@@ -1369,8 +1369,11 @@ async function _config_user() {
                 // console.debug(`---pre ---`);
                 const { result_json, result4AI } = await _runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
                 console.debug(`---post ---`);
-                console.debug(`result4AI:${result4AI}`);
-                console.debug(`result_json:${json.stringify(result_json)}`);
+                
+                const result4AI_val= result4AI instanceof Promise ? await result4AI : result4AI;
+                
+                console.debug(`result4AI:${result4AI_val}`);
+                console.debug(`result_json:${JSON.stringify(result_json)}`);
                 //ijs.display.best_guess(result_json);
                 has_error = result_json["has_error"];
 
