@@ -592,9 +592,9 @@ namespace xeus_javascript
 
         exec_result.result = data;
 
-        // std::cout << "Result for AI:" << getExecutionResult4AI("JavaScript") << std::endl;
+        std::cout << "Result for AI:" << getExecutionResult4AI("JavaScript") << std::endl;
 
-        // std::cout << "Child class publish_execution_result called 2" << std::endl;
+        std::cout << "Child class publish_execution_result called 2" << std::endl;
         publish_execution_result(request_context, execution_count, data, metadata);
         // std::cout << "Child class publish_execution_result called 3" << std::endl;
     }
@@ -608,9 +608,9 @@ namespace xeus_javascript
 
         exec_result.error = error_name + ": " + error_value + "\n" + combined_traceback;
 
-        // std::cout << "Result for AI:" << getExecutionResult4AI("JavaScript") << std::endl;
+        std::cout << "Result for AI:" << getExecutionResult4AI("JavaScript") << std::endl;
 
-        // std::cout << "Child class publish_execution_error called 2" << std::endl;
+        std::cout << "Child class publish_execution_error called 2" << std::endl;
         publish_execution_error(request_context, error_name, error_value, trace_back);
     }
 

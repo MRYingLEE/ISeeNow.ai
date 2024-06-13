@@ -413,12 +413,13 @@ async function _runCode(code, to_convert = false) {
     // console.log(`Before result for AI.`);
 
     // const result4AI="";
-    const result4AI = Module.get_interpreter().getExecutionResult4AI("JavaScript");
+    // const result4AI = Module.get_interpreter().getExecutionResult4AI("JavaScript");
 
     // console.log(`Type of Result for AI: ${typeof result4AI}.`);
     // console.log(`Result for AI: ${result4AI}.`);
 
-    return { result, result4AI };
+    // return { result, result4AI };
+    return result;
 }
 
 async function _runCode_native(code, to_convert = false) {
@@ -1367,7 +1368,8 @@ function _config_user() {
 
             try {
                 // console.debug(`---pre ---`);
-                const { result_json, result4AI } = await _runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
+                // const { result_json, result4AI } = await _runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
+                const result_json = await _runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
                 console.debug(`---post ---`);
                 
                 console.debug(`result_json:${JSON.stringify(result_json)}`);
