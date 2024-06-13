@@ -1370,9 +1370,6 @@ function _config_user() {
                 const { result_json, result4AI } = await _runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
                 console.debug(`---post ---`);
                 
-                const result4AI_val= result4AI instanceof Promise ? await result4AI : result4AI;
-                
-                console.debug(`result4AI:${result4AI_val}`);
                 console.debug(`result_json:${JSON.stringify(result_json)}`);
                 //ijs.display.best_guess(result_json);
                 has_error = result_json["has_error"];
@@ -1403,6 +1400,10 @@ function _config_user() {
                     `;
                     //return;
                 }
+                
+                const result4AI_val= result4AI instanceof Promise ? await result4AI : result4AI;
+                
+                console.debug(`result4AI:${result4AI_val}`);
             }
             catch (error) {
                 console.log("An error occurred while processing the generated JavaScript code:");
