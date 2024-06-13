@@ -582,7 +582,7 @@ namespace xeus_javascript
         std::cout << "Child class publish_execution_result called" << std::endl;
         std::cout << "Json data:" << data << std::endl;
 
-        exec_result.result = std::copy(data);
+        exec_result.result = data;
 
         // std::cout << "Result for AI:" << getExecutionResult4AI("JavaScript") << std::endl;
 
