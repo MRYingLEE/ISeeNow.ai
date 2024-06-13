@@ -408,7 +408,7 @@ async function _runCode(code, to_convert = false) {
 
     Module.get_interpreter().initExecutionResult(session_id, code, "user");
 
-    const result = _runCode_native(code, to_convert);
+    const result = await _runCode_native(code, to_convert);
 
     console.log(`Before result for AI.`);
 
@@ -416,9 +416,9 @@ async function _runCode(code, to_convert = false) {
     const result4AI = Module.get_interpreter().getExecutionResult4AI("JavaScript");
 
     console.log(`Type of Result for AI: ${typeof result4AI}.`);
-    console.log(`Result for AI: ${typeof result4AI}.`);
+    console.log(`Result for AI: ${result4AI}.`);
 
-    return result, result4AI;
+    return { result, result4AI };
 }
 
 async function _runCode_native(code, to_convert = false) {
@@ -1369,7 +1369,8 @@ async function _config_user() {
                 console.debug(`---pre ---`);
                 const result_promise = _runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
                 console.debug(`---post ---`);
-                const result_json = await result_promise;
+                const { result_json, result4AI } = await result_promise;
+                console.debug(`result4AI:${result4AI}`);
                 //ijs.display.best_guess(result_json);
                 has_error = result_json["has_error"];
 
