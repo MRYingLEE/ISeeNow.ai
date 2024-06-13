@@ -1680,9 +1680,9 @@ function _config_user() {
         update_markdown("![" + prompt + "](" + imageUrl + ") <br> (" + imageUrl + ")", {}, { display_id: uuid });
     };
 
-    const Tool = await import("https://cdn.jsdelivr.net/npm/@langchain/core/tools/+esm");
+    // const Tool = await import("https://cdn.jsdelivr.net/npm/@langchain/core/tools/+esm");
 
-    globalThis.openai = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
+    // globalThis.openai = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
     /**
      * A tool for generating images with Open AIs Dall-E 2 or 3 API.
      */
