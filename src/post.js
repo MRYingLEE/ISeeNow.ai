@@ -415,8 +415,8 @@ async function _runCode(code, to_convert = false) {
     // const result4AI="";
     const result4AI = Module.get_interpreter().getExecutionResult4AI("JavaScript");
 
-    console.log(`Type of Result for AI: ${typeof result4AI}.`);
-    console.log(`Result for AI: ${result4AI}.`);
+    // console.log(`Type of Result for AI: ${typeof result4AI}.`);
+    // console.log(`Result for AI: ${result4AI}.`);
 
     return { result, result4AI };
 }
@@ -1366,11 +1366,11 @@ async function _config_user() {
             console.debug(`jsCode:${jsCode}`);
 
             try {
-                console.debug(`---pre ---`);
-                const result_promise = _runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
+                // console.debug(`---pre ---`);
+                const { result_json, result4AI } = await _runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
                 console.debug(`---post ---`);
-                const { result_json, result4AI } = await result_promise;
                 console.debug(`result4AI:${result4AI}`);
+                console.debug(`result_json:${json.stringify(result_json)}`);
                 //ijs.display.best_guess(result_json);
                 has_error = result_json["has_error"];
 
