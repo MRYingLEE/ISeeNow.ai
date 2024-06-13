@@ -52,7 +52,7 @@ namespace xeus_javascript
             { // 確認 mime_type 是以 "text/" 開頭
                 try
                 {
-                    auto parsed_result = nlohmann::json::parse(text_result);
+                    auto parsed_result = text_result;
                     result.output = parsed_result;
                 }
                 catch (...)
