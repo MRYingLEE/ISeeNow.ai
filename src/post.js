@@ -410,12 +410,13 @@ async function _runCode(code, to_convert = false) {
 
     const result = _runCode_native(code, to_convert);
 
-    // console.log(`Before result for AI.`);
+    console.log(`Before result for AI.`);
 
     // const result4AI="";
-    const result4AI = await Module.get_interpreter().getExecutionResult4AI("JavaScript");
+    const result4AI = Module.get_interpreter().getExecutionResult4AI("JavaScript");
 
-    console.log(`Result for AI: ${result4AI}.`);
+    console.log(`Type of Result for AI: ${typeof result4AI}.`);
+    console.log(`Result for AI: ${typeof result4AI}.`);
 
     return result, result4AI;
 }
