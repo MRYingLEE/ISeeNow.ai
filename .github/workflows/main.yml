@@ -95,7 +95,7 @@ jobs:
         run: |
           find . -name "*.js.map" -type f -exec rm {} \;
           npm install uglify-js -g
-          find ./dist/ -name "*.js" -exec uglifyjs {} -o {} \;
+          find . -name "*.js" -exec uglifyjs {} -o {} \;
           # find ./dist/extensions/jupyterlite-prompts -name "*.js" -exec uglifyjs {} -o {} \;
 
 
