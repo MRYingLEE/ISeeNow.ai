@@ -626,12 +626,12 @@ namespace xeus_javascript
 
     std::string interpreter::getExecutionResult4AI(const std::string &markdown_language)
     {
-        // return "This is a fake getExecutionResult4AI";
+        return "This is a fake getExecutionResult4AI";
         // std::cout << "exec_result.code:" << exec_result.code << std::endl;
-        xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result, nullptr);
-        std::cout << "result.code:" << result.code << std::endl;
+        // xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result, nullptr);
+        // std::cout << "result.code:" << result.code << std::endl;
 
-        return xeus_javascript::format_code_output(result, 0, true, "", "", markdown_language);
+        // return xeus_javascript::format_code_output(result, 0, true, "", "", markdown_language);
     };
 };
 

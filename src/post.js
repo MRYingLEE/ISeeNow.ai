@@ -758,7 +758,7 @@ function get_comm_manager() {
 Module.get_comm_manager = get_comm_manager;
 
 
-ync function _config_user() {
+function _config_user() {
     //console.stream, a console,log without line break
     console.stream = function (...args) {
         let msg = ""
