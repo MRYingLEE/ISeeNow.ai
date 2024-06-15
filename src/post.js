@@ -60,7 +60,223 @@ function publish_execution_error(/*requestContext,*/ ename, evalue, traceBack) {
     // 按需實現處理邏輯
 }
 
-function getJSExecutionResult4AI(){
+// Data class for ExecutionArtifact
+class ExecutionArtifact {
+    constructor({
+        name = "",
+        type = "file",
+        mime_type = "",
+        original_name = "",
+        file_name = "",
+        file_content = "",
+        file_content_encoding = "str",
+        preview = ""
+    } = {}) {
+        this.name = name;
+        this.type = type;
+        this.mime_type = mime_type;
+        this.original_name = original_name;
+        this.file_name = file_name;
+        this.file_content = file_content;
+        this.file_content_encoding = file_content_encoding;
+        this.preview = preview;
+    }
+
+    static fromDict(d) {
+        return new ExecutionArtifact({
+            name: d.name,
+            type: d.type,
+            mime_type: d.mime_type,
+            original_name: d.original_name,
+            file_name: d.file_name,
+            file_content: d.file_content,
+            preview: d.preview
+        });
+    }
+
+    toDict() {
+        return { ...this };
+    }
+}
+
+// Data class for ExecutionResult
+class ExecutionResult {
+    constructor({
+        execution_id,
+        code,
+        is_success = false,
+        error = null,
+        output = "",
+        stdout = [],
+        stderr = [],
+        log = [],
+        artifact = []
+    }) {
+        this.execution_id = execution_id;
+        this.code = code;
+        this.is_success = is_success;
+        this.error = error;
+        this.output = output;
+        this.stdout = stdout;
+        this.stderr = stderr;
+        this.log = log;
+        this.artifact = artifact;
+    }
+}
+
+// Parsing function for execution results
+function _parse_exec_result(execResult, extraResult = null) {
+    const result = new ExecutionResult({
+        execution_id: execResult.exec_id,
+        code: execResult.code,
+        is_success: execResult.error === "",
+        error: execResult.error,
+        stdout: execResult.stdout,
+        stderr: execResult.stderr
+    });
+
+    for (const mime_type of Object.keys(execResult.result)) {
+        if (mime_type.startsWith("text/")) {
+            const text_result = execResult.result[mime_type];
+            try {
+                result.output = JSON.parse(text_result);
+            } catch (err) {
+                result.output = text_result;
+            }
+        }
+    }
+
+    let displayArtifactCount = 0;
+    for (const display of execResult.displays) {
+        displayArtifactCount += 1;
+        const artifact = new ExecutionArtifact({
+            name: `${execResult.exec_id}-display-${displayArtifactCount}`
+        });
+
+        let hasSvg = false;
+        let hasPic = false;
+        for (const mime_type of Object.keys(display.data)) {
+            if (mime_type.startsWith("image/")) {
+                if (mime_type === "image/svg+xml") {
+                    if (hasPic && hasSvg) continue;
+                    hasSvg = true;
+                    hasPic = true;
+                    artifact.type = "svg";
+                    artifact.file_content_encoding = "str";
+                } else {
+                    if (hasPic) continue;
+                    hasPic = true;
+                    artifact.type = "image";
+                    artifact.file_content_encoding = "base64";
+                }
+                artifact.mime_type = mime_type;
+                artifact.file_content = display.data[mime_type];
+            }
+            if (mime_type.startsWith("text/")) {
+                artifact.preview = display.data[mime_type];
+            }
+        }
+
+        if (hasPic) {
+            result.artifact.push(artifact);
+        }
+    }
+
+    if (extraResult && typeof extraResult === 'object') {
+        for (const [key, value] of Object.entries(extraResult)) {
+            if (key === "log") {
+                result.log = value;
+            } else if (key === "artifact") {
+                for (const artifactDict of value) {
+                    const artifactItem = new ExecutionArtifact({
+                        name: artifactDict.name,
+                        type: artifactDict.type,
+                        original_name: artifactDict.original_name,
+                        file_name: artifactDict.file,
+                        preview: artifactDict.preview
+                    });
+                    result.artifact.push(artifactItem);
+                }
+            }
+        }
+    }
+
+    return result;
+}
+
+// Function to format code output
+function format_code_output(result, indent = 0, withCode = true, codeMask = null, useLocalUri = false) {
+    const lines = [];
+  
+    // code execution result
+    if (withCode) {
+      const displayCode = codeMask ? result.code.replace(new RegExp(codeMask, 'g'), "") : result.code;
+      lines.push(
+        `The following python code has been executed:\n\`\`\`python\n${displayCode}\n\`\`\`\n\n`
+      );
+    }
+  
+    lines.push(
+      `The execution of the generated python code above has ${result.is_success ? "succeeded" : "failed"}\n`
+    );
+  
+    // code output
+    if (result.output !== "") {
+      const output = result.output;
+      if (Array.isArray(output) && output.length > 0) {
+        lines.push("The values of variables of the above Python code after execution are:\n");
+        output.forEach(o => lines.push(`${String(o)}`));
+        lines.push("");
+      } else {
+        lines.push(`The result of above Python code after execution is:\n${String(output)}`);
+      }
+    } else if (result.is_success) {
+      if (result.stdout.length > 0) {
+        lines.push("The stdout is:");
+        lines.push(result.stdout.join("\n"));
+      } else {
+        lines.push("The execution is successful but no output is generated.");
+      }
+    }
+  
+    // console output when execution failed
+    if (!result.is_success) {
+      lines.push("During execution, the following messages were logged:");
+      if (result.log.length > 0) {
+        result.log.forEach((ln, idx) => lines.push(`- [(l${idx + 1})]${ln[0]}: ${ln[2]}`));
+      }
+      if (result.error) {
+        lines.push(result.error);
+      }
+      if (result.stdout.length > 0) {
+        lines.push(result.stdout.join("\n"));
+      }
+      if (result.stderr.length > 0) {
+        lines.push(result.stderr.join("\n"));
+      }
+      lines.push("");
+    }
+  
+    // artifacts
+    if (result.artifact.length > 0) {
+      lines.push("The following artifacts were generated:");
+      result.artifact.forEach(a => {
+        lines.push(
+          `- type: ${a.type} ; uri: ${getArtifactUri(result.execution_id, a.file_name, useLocalUri)} ; description: ${a.preview}`
+        );
+      });
+      lines.push("");
+    }
+  
+    return lines.map(ln => " ".repeat(indent) + ln).join("\n");
+  }
+  
+  // Mocked function getArtifactUri for demonstration purposes
+  function getArtifactUri(executionId, file, useLocalUri) {
+    return `artifact-uri/${executionId}/${file}`;
+  }
+
+function getJSExecutionResult4AI() {
     return "fake for testing";
 }
 
