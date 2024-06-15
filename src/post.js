@@ -29,6 +29,17 @@ let magic_imports = {
 function publish_stream(requestContext, name, text) {
     // 按需實現處理邏輯
     Module.interpreter.publish_stream(requestContext, name, text);
+
+    let streamName = name;
+    let streamText = text;
+
+    if (streamName === 'stdout') {
+        globalExecResult.stdout.push(streamText);
+    } else if (streamName === 'stderr') {
+        globalExecResult.stderr.push(streamText);
+    } else {
+        //   throw new Error(`Unsupported stream name: ${streamName}`);  
+    }
 }
 
 // void display_data(xeus::xrequest_context request_context, nl::json data, nl::json metadata, nl::json transient);
@@ -36,6 +47,12 @@ function publish_stream(requestContext, name, text) {
 function display_data(requestContext, data, metadata, transient) {
     // 按需實現處理邏輯
     Module.interpreter.display_data(requestContext, data, metadata, transient);
+
+    globalExecResult.displays.push({
+        data: data,
+        metadata: metadata,
+        transient: transient,
+    });
 }
 
 // void update_display_data(xeus::xrequest_context request_context, nl::json data, nl::json metadata, nl::json transient);
@@ -43,12 +60,20 @@ function display_data(requestContext, data, metadata, transient) {
 function update_display_data(requestContext, data, metadata, transient) {
     // 按需實現處理邏輯
     Module.interpreter.update_display_data(requestContext, data, metadata, transient);
+
+    globalExecResult.displays.push({
+        data: data,
+        metadata: metadata,
+        transient: transient,
+    });
 }
 
 // void publish_execution_result(xeus::xrequest_context request_context, int execution_count, nl::json data, nl::json metadata);
 
 function publish_execution_result(/*requestContext, executionCount, */data, metadata) {
     // 按需實現處理邏輯
+
+    globalExecResult.result = data;
 }
 
 // void publish_execution_error(xeus::xrequest_context request_context,
@@ -58,6 +83,12 @@ function publish_execution_result(/*requestContext, executionCount, */data, meta
 
 function publish_execution_error(/*requestContext,*/ ename, evalue, traceBack) {
     // 按需實現處理邏輯
+
+    const errorName = ename;
+    const errorValue = evalue;
+    const errorTracebackLines = traceback || [`${errorName}: ${errorValue}`];
+    const errorTraceback = errorTracebackLines.join('\n');
+    globalExecResult.error = errorTraceback;
 }
 
 // Data class for ExecutionArtifact
@@ -99,41 +130,43 @@ class ExecutionArtifact {
     }
 }
 
-// Data class for ExecutionResult
-class ExecutionResult {
-    constructor({
-        execution_id,
-        code,
-        is_success = false,
-        error = null,
-        output = "",
-        stdout = [],
-        stderr = [],
-        log = [],
-        artifact = []
-    }) {
-        this.execution_id = execution_id;
-        this.code = code;
-        this.is_success = is_success;
-        this.error = error;
-        this.output = output;
-        this.stdout = stdout;
-        this.stderr = stderr;
-        this.log = log;
-        this.artifact = artifact;
-    }
-}
+// // Data class for ExecutionResult
+// class ExecutionResult {
+//     constructor({
+//         execution_id,
+//         code,
+//         is_success = false,
+//         error = null,
+//         output = "",
+//         stdout = [],
+//         stderr = [],
+//         log = [],
+//         artifact = []
+//     }) {
+//         this.execution_id = execution_id;
+//         this.code = code;
+//         this.is_success = is_success;
+//         this.error = error;
+//         this.output = output;
+//         this.stdout = stdout;
+//         this.stderr = stderr;
+//         this.log = log;
+//         this.artifact = artifact;
+//     }
+// }
+
+let globalExecResult = {}; //ExecutionResult
 
 // Parsing function for execution results
 function _parse_exec_result(execResult, extraResult = null) {
-    const result = new ExecutionResult({
+    const result = {
         execution_id: execResult.exec_id,
         code: execResult.code,
         is_success: execResult.error === "",
         error: execResult.error,
         stdout: execResult.stdout,
         stderr: execResult.stderr
-    });
+    };
 
     for (const mime_type of Object.keys(execResult.result)) {
         if (mime_type.startsWith("text/")) {
@@ -276,14 +309,15 @@ function getArtifactUri(executionId, file, useLocalUri) {
     return `artifact-uri/${executionId}/${file}`;
 }
 
-let exec_result;
+// let exec_result;
 
 function getJSExecutionResult4AI() {
 
-    const result = _parse_exec_result(exec_result, null);
+    const result = _parse_exec_result(globalExecResult, null);
 
+    ijs.display.json(`result:${result}`);
     const results4AI = format_code_output(result, 0, true, "", "", markdown_language);
-
+    console.log(`results4AI:${results4AI}`);
 
     return results4AI;
 }
@@ -711,12 +745,12 @@ async function _runCode_native(code, to_convert = false) {
         }
 
         // added to capture the result -- Ying
-        const result_json = await result_promise;
+        // const result_json = await result_promise;
         // const with_result = result_json.with_result;
-        const pub_data = result_json.pub_data;
+        // const pub_data = result_json.pub_data;
 
         // Publishing execution result
-        publish_execution_result(/*request_context, execution_counter ,*/ pub_data, {});
+        publish_execution_result(/*request_context, execution_counter ,*/ data, {});
         // added to capture the result -- Ying -end
 
         return {
@@ -772,9 +806,9 @@ async function _runCode_native(code, to_convert = false) {
 
 
         return {
-            error_type: `${err.name || "UnkwownError"}`,
-            error_message: `${err.message || ""}`,
-            error_stack: `${err_stack_str}`,
+            error_type: error_type, //`${err.name || "UnkwownError"}`,
+            error_message: error_message, //`${err.message || ""}`,
+            error_stack: error_stack, //`${err_stack_str}`,
             has_error: true
         };
     }
