@@ -712,7 +712,7 @@ async function _runCode_native(code, to_convert = false) {
 
         // added to capture the result -- Ying
         const result_json = await result_promise;
-        const with_result = result_json.with_result;
+        // const with_result = result_json.with_result;
         const pub_data = result_json.pub_data;
 
         // Publishing execution result
