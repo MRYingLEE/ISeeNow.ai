@@ -413,7 +413,7 @@ async function _runCode(code, to_convert = false) {
     // console.log(`Before result for AI.`);
 
     // const result4AI="";
-    // const result4AI = Module.get_interpreter().getExecutionResult4AI("JavaScript");
+    // const result4AI = Module.get_interpreter().getJSExecutionResult4AI("JavaScript");
 
     // console.log(`Type of Result for AI: ${typeof result4AI}.`);
     // console.log(`Result for AI: ${result4AI}.`);
@@ -1403,7 +1403,7 @@ function _config_user() {
                     //return;
                 }
                 
-                const result4AI = Module.get_interpreter().getExecutionResult4AI("JavaScript");
+                const result4AI = Module.get_interpreter().getJSExecutionResult4AI();
 
                 console.debug(`result4AI:${result4AI}`);
 
