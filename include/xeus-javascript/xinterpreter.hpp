@@ -158,7 +158,7 @@ namespace xeus_javascript
         };
 
         EnvExecution getExecutionResult();
-        std::string getExecutionResult4AI(const std::string &markdown_language);
+        std::string getJSExecutionResult4AI(const std::string &markdown_language);
 
         interpreter();
         virtual ~interpreter() = default;
