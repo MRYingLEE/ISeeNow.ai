@@ -646,7 +646,7 @@ namespace xeus_javascript
         // std::string results4AI="test";
         // const nlohmann::json 
         result4AI_json = { {"value", results4AI} };
-        return result_json;
+        return result4AI_json;
     };
 };
 
