@@ -632,7 +632,7 @@ namespace xeus_javascript
     // std::string interpreter::getJSExecutionResult4AI(const std::string &markdown_language)
     std::string interpreter::getJSExecutionResult4AI()
     {
-        std::string markdown_language='JavaScript';
+        std::string markdown_language="JavaScript";
 
         // return "This is a fake getJSExecutionResult4AI";
         std::cout << "exec_result.code:" << exec_result.code << std::endl;
