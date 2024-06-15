@@ -1072,16 +1072,16 @@ function _config_user() {
     //     ijs.display.display(data1, metadata, transient);
     // }
 
-    update_data = function (data1, metadata = {}, transient = {}) { //TODO: to upgrade to Xeus 4
-        ijs.display.update_display_data(data1, metadata, transient);
-    }
+    // update_data = function (data1, metadata = {}, transient = {}) { //TODO: to upgrade to Xeus 4
+    //     ijs.display.update_display_data(data1, metadata, transient);
+    // }
 
     display_markdown = function (markdown1, metadata = {}, transient = {}) {
-        display_data({ "text/markdown": markdown1 }, metadata, transient);
+        ijs.display.display({ "text/markdown": markdown1 }, metadata, transient);
     }
 
     update_markdown = function (markdown1, metadata = {}, transient = {}) {
-        update_data({ "text/markdown": markdown1 }, metadata, transient);
+        ijs.display.update_display_data({ "text/markdown": markdown1 }, metadata, transient);
     }
 
     //TODO: There are still issues for complicated matching. @Ana should not match @Ana1!!!!! Tobedeleted!!!
