@@ -207,78 +207,88 @@ function _parse_exec_result(execResult, extraResult = null) {
 // Function to format code output
 function format_code_output(result, indent = 0, withCode = true, codeMask = null, useLocalUri = false) {
     const lines = [];
-  
+
     // code execution result
     if (withCode) {
-      const displayCode = codeMask ? result.code.replace(new RegExp(codeMask, 'g'), "") : result.code;
-      lines.push(
-        `The following python code has been executed:\n\`\`\`python\n${displayCode}\n\`\`\`\n\n`
-      );
+        const displayCode = codeMask ? result.code.replace(new RegExp(codeMask, 'g'), "") : result.code;
+        lines.push(
+            `The following python code has been executed:\n\`\`\`python\n${displayCode}\n\`\`\`\n\n`
+        );
     }
-  
+
     lines.push(
-      `The execution of the generated python code above has ${result.is_success ? "succeeded" : "failed"}\n`
+        `The execution of the generated python code above has ${result.is_success ? "succeeded" : "failed"}\n`
     );
-  
+
     // code output
     if (result.output !== "") {
-      const output = result.output;
-      if (Array.isArray(output) && output.length > 0) {
-        lines.push("The values of variables of the above Python code after execution are:\n");
-        output.forEach(o => lines.push(`${String(o)}`));
-        lines.push("");
-      } else {
-        lines.push(`The result of above Python code after execution is:\n${String(output)}`);
-      }
+        const output = result.output;
+        if (Array.isArray(output) && output.length > 0) {
+            lines.push("The values of variables of the above Python code after execution are:\n");
+            output.forEach(o => lines.push(`${String(o)}`));
+            lines.push("");
+        } else {
+            lines.push(`The result of above Python code after execution is:\n${String(output)}`);
+        }
     } else if (result.is_success) {
-      if (result.stdout.length > 0) {
-        lines.push("The stdout is:");
-        lines.push(result.stdout.join("\n"));
-      } else {
-        lines.push("The execution is successful but no output is generated.");
-      }
+        if (result.stdout.length > 0) {
+            lines.push("The stdout is:");
+            lines.push(result.stdout.join("\n"));
+        } else {
+            lines.push("The execution is successful but no output is generated.");
+        }
     }
-  
+
     // console output when execution failed
     if (!result.is_success) {
-      lines.push("During execution, the following messages were logged:");
-      if (result.log.length > 0) {
-        result.log.forEach((ln, idx) => lines.push(`- [(l${idx + 1})]${ln[0]}: ${ln[2]}`));
-      }
-      if (result.error) {
-        lines.push(result.error);
-      }
-      if (result.stdout.length > 0) {
-        lines.push(result.stdout.join("\n"));
-      }
-      if (result.stderr.length > 0) {
-        lines.push(result.stderr.join("\n"));
-      }
-      lines.push("");
+        lines.push("During execution, the following messages were logged:");
+        if (result.log.length > 0) {
+            result.log.forEach((ln, idx) => lines.push(`- [(l${idx + 1})]${ln[0]}: ${ln[2]}`));
+        }
+        if (result.error) {
+            lines.push(result.error);
+        }
+        if (result.stdout.length > 0) {
+            lines.push(result.stdout.join("\n"));
+        }
+        if (result.stderr.length > 0) {
+            lines.push(result.stderr.join("\n"));
+        }
+        lines.push("");
     }
-  
+
     // artifacts
     if (result.artifact.length > 0) {
-      lines.push("The following artifacts were generated:");
-      result.artifact.forEach(a => {
-        lines.push(
-          `- type: ${a.type} ; uri: ${getArtifactUri(result.execution_id, a.file_name, useLocalUri)} ; description: ${a.preview}`
-        );
-      });
-      lines.push("");
+        lines.push("The following artifacts were generated:");
+        result.artifact.forEach(a => {
+            lines.push(
+                `- type: ${a.type} ; uri: ${getArtifactUri(result.execution_id, a.file_name, useLocalUri)} ; description: ${a.preview}`
+            );
+        });
+        lines.push("");
     }
-  
+
     return lines.map(ln => " ".repeat(indent) + ln).join("\n");
-  }
-  
-  // Mocked function getArtifactUri for demonstration purposes
-  function getArtifactUri(executionId, file, useLocalUri) {
+}
+
+// Mocked function getArtifactUri for demonstration purposes
+function getArtifactUri(executionId, file, useLocalUri) {
     return `artifact-uri/${executionId}/${file}`;
-  }
+}
+
+let exec_result;
 
 function getJSExecutionResult4AI() {
-    return "fake for testing";
+
+    const result = _parse_exec_result(exec_result, null);
+
+    const results4AI = format_code_output(result, 0, true, "", "", markdown_language);
+
+
+    return results4AI;
 }
+
+//-------------------------------------------------
 
 function add_to_global_this_code(key, identifier = key) {
     return `globalThis[\"${key}\"] = ${identifier};`
@@ -1515,6 +1525,12 @@ function _config_user() {
     //-------------------------------------------------- built-in functions ---------------------------------------------------------
     // All the above functions will be ignored by anytext2js!!!!!!!!!
     //
+
+    //TODO: to disable these 3, which is for debugging only
+    globalThis.getJSExecutionResult4AI = getJSExecutionResult4AI;
+    globalThis._parse_exec_result = _parse_exec_result;
+    globalThis.format_code_output = format_code_output;
+
 
     globalThis.help = function () {
         console.log("You may '@' the following actions:");
