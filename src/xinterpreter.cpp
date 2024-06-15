@@ -641,7 +641,7 @@ namespace xeus_javascript
 
         const auto results4AI =xeus_javascript::format_code_output(result, 0, true, "", "", markdown_language);
 
-        // std::cout << "results4AI:" << results4AI << std::endl;
+        std::cout << "results4AI in cpp:" << results4AI << std::endl;
 
         return results4AI;
     };
