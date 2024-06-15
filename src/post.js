@@ -24,6 +24,45 @@ let magic_imports = {
     enable_auto_npm: true
 }
 
+// void publish_stream(xeus::xrequest_context request_context, const std::string &name, const std::string &text);
+
+function publish_stream(requestContext, name, text) {
+    // 按需實現處理邏輯
+    Module.interpreter.publish_stream(requestContext, name, text);
+}
+
+// void display_data(xeus::xrequest_context request_context, nl::json data, nl::json metadata, nl::json transient);
+
+function display_data(requestContext, data, metadata, transient) {
+    // 按需實現處理邏輯
+    Module.interpreter.display_data(requestContext, data, metadata, transient);
+}
+
+// void update_display_data(xeus::xrequest_context request_context, nl::json data, nl::json metadata, nl::json transient);
+
+function update_display_data(requestContext, data, metadata, transient) {
+    // 按需實現處理邏輯
+    Module.interpreter.update_display_data(requestContext, data, metadata, transient);
+}
+
+// void publish_execution_result(xeus::xrequest_context request_context, int execution_count, nl::json data, nl::json metadata);
+
+function publish_execution_result(/*requestContext, executionCount, */data, metadata) {
+    // 按需實現處理邏輯
+}
+
+// void publish_execution_error(xeus::xrequest_context request_context,
+//                                  const std::string &ename,
+//                                  const std::string &evalue,
+//                                  const std::vector<std::string> &trace_back);
+
+function publish_execution_error(/*requestContext,*/ ename, evalue, traceBack) {
+    // 按需實現處理邏輯
+}
+
+function getJSExecutionResult4AI(){
+    return "fake for testing";
+}
 
 function add_to_global_this_code(key, identifier = key) {
     return `globalThis[\"${key}\"] = ${identifier};`
@@ -347,7 +386,8 @@ function _configure() {
                 msg += " ";
             }
         }
-        Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}\n`);
+        // Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}\n`);
+        publish_stream(Module.get_request_context(), "stdout", `${msg}\n`);
     }
     // alias
     globalThis.pp = globalThis.pprint;
@@ -360,7 +400,8 @@ function _configure() {
                 msg += " ";
             }
         }
-        Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}\n`);
+        // Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}\n`);
+        publish_stream(Module.get_request_context(), "stdout", `${msg}\n`);
     }
     console.error = function (...args) {
         let msg = ""
@@ -370,7 +411,8 @@ function _configure() {
                 msg += " ";
             }
         }
-        Module.interpreter.publish_stream(Module.get_request_context(), "stderr", `${msg}\n`);
+        //Module.interpreter.publish_stream(Module.get_request_context(), "stderr", `${msg}\n`);
+        publish_stream(Module.get_request_context(), "stderr", `${msg}\n`);
     }
 
     // add ijs to global scope
@@ -422,6 +464,7 @@ async function _runCode(code, to_convert = false) {
     return result;
 }
 
+
 async function _runCode_native(code, to_convert = false) {
     try {
 
@@ -440,6 +483,15 @@ async function _runCode_native(code, to_convert = false) {
         else {
             await result_promise;
         }
+
+        // added to capture the result -- Ying
+        const result_json = await result_promise;
+        const with_result = result_json.with_result;
+        const pub_data = result_json.pub_data;
+
+        // Publishing execution result
+        publish_execution_result(/*request_context, execution_counter ,*/ pub_data, {});
+        // added to capture the result -- Ying -end
 
         return {
             has_error: false,
@@ -482,6 +534,15 @@ async function _runCode_native(code, to_convert = false) {
             used_lines.push(line);
         }
         err_stack_str = used_lines.join("\n");
+
+        //added by ying
+        const error_type = `${err.name || "UnkwownError"}`;
+        const error_message = `${err.message || ""}`;
+        const error_stack = `${err_stack_str}`;
+
+
+        // Publishing execution error
+        publish_execution_error(/*request_context,*/ error_type, error_message, error_stack);
 
 
         return {
@@ -624,10 +685,12 @@ let ijs = {
     magic_imports: magic_imports,
     display: {
         display: function (data, metadata = {}, transient = {}) {
-            Module.get_interpreter().display_data(Module.get_request_context(), data, metadata, transient);
+            //Module.get_interpreter().display_data(Module.get_request_context(), data, metadata, transient);
+            display_data(Module.get_request_context(), data, metadata, transient);
         },
         update_display_data: function (data, metadata = {}, transient = {}) {
-            Module.get_interpreter().update_display_data(Module.get_request_context(), data, metadata, transient);
+            //Module.get_interpreter().update_display_data(Module.get_request_context(), data, metadata, transient);
+            update_display_data(Module.get_request_context(), data, metadata, transient);
         },
         mime_type: function (mime_type, data) {
             this.display({ mime_type: data });
@@ -709,7 +772,8 @@ let ijs = {
                 }
             }
             catch (err) {
-                Module.interpreter.publish_stream(Module.get_request_context(), "stderr", `display error: ${err}\n`);
+                //Module.interpreter.publish_stream(Module.get_request_context(), "stderr", `display error: ${err}\n`);
+                publish_stream(Module.get_request_context(), "stderr", `display error: ${err}\n`);
             }
         }
 
@@ -769,7 +833,8 @@ function _config_user() {
                 msg += " ";
             }
         }
-        Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}`);
+        //Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}`);
+        publish_stream(Module.get_request_context(), "stdout", `${msg}`);
     }
 
     console.debug = function (...args) {
@@ -777,9 +842,9 @@ function _config_user() {
             console.log('DEBUG-' + args);
     }
 
-    display_data = function (data1, metadata = {}, transient = {}) { //TODO: to upgrade to Xeus 4
-        ijs.display.display(data1, metadata, transient);
-    }
+    // display_data = function (data1, metadata = {}, transient = {}) { //TODO: to upgrade to Xeus 4
+    //     ijs.display.display(data1, metadata, transient);
+    // }
 
     update_data = function (data1, metadata = {}, transient = {}) { //TODO: to upgrade to Xeus 4
         ijs.display.update_display_data(data1, metadata, transient);
@@ -1371,7 +1436,7 @@ function _config_user() {
                 // const { result_json, result4AI } = await _runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
                 const result_json = await _runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
                 console.debug(`---post ---`);
-                
+
                 console.debug(`result_json:${JSON.stringify(result_json)}`);
                 //ijs.display.best_guess(result_json);
                 has_error = result_json["has_error"];
@@ -1402,23 +1467,24 @@ function _config_user() {
                     `;
                     //return;
                 }
-                
-                const result4AI = Module.interpreter.getJSExecutionResult4AI();
+
+                //const result4AI = Module.interpreter.getJSExecutionResult4AI();
+                const result4AI = getJSExecutionResult4AI();
 
                 console.log(`type of result4AI in JS:${typeof result4AI}`);
                 console.log(`result4AI in JS:${result4AI}`);
 
-                if (result4AI instanceof Promise){
+                if (result4AI instanceof Promise) {
                     console.log("Result4AI is a promise");
-                
-                    const result4AI_val= await result4AI;
-                
+
+                    const result4AI_val = await result4AI;
+
                     console.log(`type of result4AI_val in JS:${typeof result4AI_val}`);
-                
+
                     console.debug(`result4AI_val:${result4AI_val}`);
                 } else {
-                    const result4AI_val= result4AI;
-                
+                    const result4AI_val = result4AI;
+
                     console.log(`type of result4AI_val in JS:${typeof result4AI_val}`);
                     console.debug(`result4AI_val:${result4AI_val}`);
                 }
@@ -1699,7 +1765,7 @@ function _config_user() {
         update_markdown("![" + prompt + "](" + imageUrl + ") <br> (" + imageUrl + ")", {}, { display_id: uuid });
     };
 
-    
+
     // Object.defineProperty(DallEAPIWrapper, "toolName", {
     //     enumerable: true,
     //     configurable: true,
@@ -1808,14 +1874,14 @@ function _config_user() {
                     value: void 0
                 });
                 const organization = fields?.organization ?? '';
-    
+
                 const clientConfig = {
                     apiKey: AIEngine.openai_api_key, // modified by Ying
                     organization,
                     dangerouslyAllowBrowser: true,
                     baseURL: AIEngine.openai_api_base_decorated  // added by Ying
                 }
-    
+
                 this.client = new globalThis.openai.OpenAI(clientConfig)
                 this.model = fields?.model ?? fields?.modelName ?? this.model;
                 this.style = fields?.style ?? this.style;
