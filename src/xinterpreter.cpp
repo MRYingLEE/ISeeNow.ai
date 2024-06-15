@@ -644,8 +644,8 @@ namespace xeus_javascript
         std::cout << "results4AI in cpp:" << results4AI << std::endl;
 
         // std::string results4AI="test";
-        const nlohmann::json result = { {"value", results4AI} };
-        return result;
+        const nlohmann::json result_json = { {"value", results4AI} };
+        return result_json;
     };
 };
 
