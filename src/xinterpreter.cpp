@@ -146,7 +146,7 @@ namespace xeus_javascript
     // Function to format code output
     std::string format_code_output(const ExecutionResult &result, int indent, bool with_code, const std::string &code_mask, bool use_local_uri, const std::string &markdown_language)
     {
-        std::cout << "format_code_output1" << std::endl;
+        // std::cout << "format_code_output1" << std::endl;
 
         std::vector<std::string> lines;
 
@@ -162,13 +162,13 @@ namespace xeus_javascript
                     display_code = display_code.replace(pos, code_mask.size(), "");
                 }
             }
-            //lines.push_back("The following " + markdown_language + " code has been executed:\n```" + markdown_language + "\n" + display_code + "\n```\n\n");
+            lines.push_back("The following " + markdown_language + " code has been executed:\n```" + markdown_language + "\n" + display_code + "\n```\n\n");
             // We disable the code output temporarilly.
             
-            lines.push_back("The following " + markdown_language + " code has been executed:\n```" + markdown_language + "\n {code}\n```\n\n");
+            // lines.push_back("The following " + markdown_language + " code has been executed:\n```" + markdown_language + "\n {code}\n```\n\n");
         }
 
-        std::cout << "format_code_output2" << std::endl;
+        // std::cout << "format_code_output2" << std::endl;
         
         lines.push_back("The execution of the generated " + markdown_language + " code above has " + std::string(result.is_success ? "succeeded" : "failed") + "\n");
 
@@ -206,7 +206,7 @@ namespace xeus_javascript
             }
         }
         
-        std::cout << "format_code_output3" << std::endl;
+        // std::cout << "format_code_output3" << std::endl;
         
         if (!result.is_success)
         {
@@ -240,7 +240,7 @@ namespace xeus_javascript
             lines.push_back("");
         }
         
-        std::cout << "format_code_output4" << std::endl;
+        // std::cout << "format_code_output4" << std::endl;
         
         std::string formatted_output;
         for (const auto &line : lines)
@@ -595,9 +595,9 @@ namespace xeus_javascript
 
         exec_result.result = data;
 
-        std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
+        // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
 
-        std::cout << "Child class publish_execution_result called 2" << std::endl;
+        // std::cout << "Child class publish_execution_result called 2" << std::endl;
         publish_execution_result(request_context, execution_count, data, metadata);
         // std::cout << "Child class publish_execution_result called 3" << std::endl;
 
@@ -613,9 +613,9 @@ namespace xeus_javascript
 
         exec_result.error = error_name + ": " + error_value + "\n" + combined_traceback;
 
-        std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
+        // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
 
-        std::cout << "Child class publish_execution_error called 2" << std::endl;
+        // std::cout << "Child class publish_execution_error called 2" << std::endl;
         publish_execution_error(request_context, error_name, error_value, trace_back);
     }
 
@@ -635,13 +635,13 @@ namespace xeus_javascript
         std::string markdown_language="JavaScript";
 
         // return "This is a fake getJSExecutionResult4AI";
-        std::cout << "exec_result.code:" << exec_result.code << std::endl;
+        // std::cout << "exec_result.code:" << exec_result.code << std::endl;
         xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result, nullptr);
-        std::cout << "result.code:" << result.code << std::endl;
+        // std::cout << "result.code:" << result.code << std::endl;
 
         const auto results4AI =xeus_javascript::format_code_output(result, 0, true, "", "", markdown_language);
 
-        std::cout << "results4AI:" << results4AI << std::endl;
+        // std::cout << "results4AI:" << results4AI << std::endl;
 
         return results4AI;
     };

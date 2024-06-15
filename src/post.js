@@ -1405,7 +1405,7 @@ function _config_user() {
                 
                 const result4AI = Module.get_interpreter().getJSExecutionResult4AI();
 
-                console.debug(`result4AI:${result4AI}`);
+                console.log(`result4AI:${result4AI}`);
 
                 // const result4AI_val= result4AI instanceof Promise ? await result4AI : result4AI;
                 
