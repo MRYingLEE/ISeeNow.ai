@@ -1409,7 +1409,7 @@ function _config_user() {
 
                 const result4AI_val= result4AI instanceof Promise ? await result4AI : result4AI;
                 
-                console.debug(`result4AI:${result4AI_val}`);
+                console.debug(`result4AI_val:${result4AI_val}`);
             }
             catch (error) {
                 console.log("An error occurred while processing the generated JavaScript code:");
