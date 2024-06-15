@@ -164,12 +164,12 @@ namespace xeus_javascript
             }
             lines.push_back("The following " + markdown_language + " code has been executed:\n```" + markdown_language + "\n" + display_code + "\n```\n\n");
             // We disable the code output temporarilly.
-            
+
             // lines.push_back("The following " + markdown_language + " code has been executed:\n```" + markdown_language + "\n {code}\n```\n\n");
         }
 
         // std::cout << "format_code_output2" << std::endl;
-        
+
         lines.push_back("The execution of the generated " + markdown_language + " code above has " + std::string(result.is_success ? "succeeded" : "failed") + "\n");
 
         if (!result.output.is_null())
@@ -205,9 +205,9 @@ namespace xeus_javascript
                 lines.push_back("The execution is successful but no output is generated.");
             }
         }
-        
+
         // std::cout << "format_code_output3" << std::endl;
-        
+
         if (!result.is_success)
         {
             lines.push_back("During execution, the following messages were logged:");
@@ -239,9 +239,9 @@ namespace xeus_javascript
             }
             lines.push_back("");
         }
-        
+
         // std::cout << "format_code_output4" << std::endl;
-        
+
         std::string formatted_output;
         for (const auto &line : lines)
         {
@@ -526,8 +526,8 @@ namespace xeus_javascript
             .function("publish_execution_error", &interpreter::publish_execution_error_ext)
             .function("decode_sse_str", &interpreter::decode_sse_str) // Added for decoding sse
 
-            .function("initExecutionResult", &interpreter::initExecutionResult)     // Added for decoding sse
-            .function("getExecutionResult", &interpreter::getExecutionResult)       // Added for decoding sse
+            .function("initExecutionResult", &interpreter::initExecutionResult)         // Added for decoding sse
+            .function("getExecutionResult", &interpreter::getExecutionResult)           // Added for decoding sse
             .function("getJSExecutionResult4AI", &interpreter::getJSExecutionResult4AI) // Added for decoding sse
 
             .function("publish_execution_result", &interpreter::publish_execution_result_ext);
@@ -630,20 +630,22 @@ namespace xeus_javascript
     }
 
     // std::string interpreter::getJSExecutionResult4AI(const std::string &markdown_language)
-    std::string interpreter::getJSExecutionResult4AI()
+    nl::json interpreter::getJSExecutionResult4AI()
     {
-        std::string markdown_language="JavaScript";
+        std::string markdown_language = "JavaScript";
 
         // return "This is a fake getJSExecutionResult4AI";
         // std::cout << "exec_result.code:" << exec_result.code << std::endl;
         xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result, nullptr);
         // std::cout << "result.code:" << result.code << std::endl;
 
-        const auto results4AI =xeus_javascript::format_code_output(result, 0, true, "", "", markdown_language);
+        const auto results4AI = xeus_javascript::format_code_output(result, 0, true, "", "", markdown_language);
 
         std::cout << "results4AI in cpp:" << results4AI << std::endl;
 
-        return results4AI;
+        // std::string results4AI="test";
+        const nlohmann::json result = { {"value", results4AI} };
+        return result;
     };
 };
 

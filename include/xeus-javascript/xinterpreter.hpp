@@ -158,7 +158,7 @@ namespace xeus_javascript
         };
 
         EnvExecution getExecutionResult();
-        std::string getJSExecutionResult4AI();
+        nl::json getJSExecutionResult4AI();
 
         interpreter();
         virtual ~interpreter() = default;
