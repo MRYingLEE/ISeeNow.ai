@@ -81,7 +81,7 @@ function publish_execution_result(/*requestContext, executionCount, */data, meta
 //                                  const std::string &evalue,
 //                                  const std::vector<std::string> &trace_back);
 
-function publish_execution_error(/*requestContext,*/ ename, evalue, traceBack) {
+function publish_execution_error(/*requestContext,*/ ename, evalue, traceback) {
     // 按需實現處理邏輯
 
     const errorName = ename;
