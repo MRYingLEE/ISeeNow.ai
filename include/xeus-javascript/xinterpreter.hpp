@@ -141,6 +141,7 @@ namespace xeus_javascript
     {
     private:
         EnvExecution exec_result;
+        nlohmann::json result4AI_json;
 
     public:
         void initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user")
