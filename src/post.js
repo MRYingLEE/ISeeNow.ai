@@ -1408,14 +1408,20 @@ function _config_user() {
                 console.log(`type of result4AI in JS:${typeof result4AI}`);
                 console.log(`result4AI in JS:${result4AI}`);
 
-                if (result4AI instanceof Promise)
+                if (result4AI instanceof Promise){
                     console.log("Result4AI is a promise");
                 
-                const result4AI_val= result4AI instanceof Promise ? await result4AI : result4AI;
+                    const result4AI_val= await result4AI;
                 
-                console.log(`type of result4AI_val in JS:${typeof result4AI_val}`);
+                    console.log(`type of result4AI_val in JS:${typeof result4AI_val}`);
                 
-                console.debug(`result4AI_val:${result4AI_val}`);
+                    console.debug(`result4AI_val:${result4AI_val}`);
+                } else {
+                    const result4AI_val= result4AI;
+                
+                    console.log(`type of result4AI_val in JS:${typeof result4AI_val}`);
+                    console.debug(`result4AI_val:${result4AI_val}`);
+                }
             }
             catch (error) {
                 console.log("An error occurred while processing the generated JavaScript code:");
