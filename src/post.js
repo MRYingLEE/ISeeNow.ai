@@ -406,7 +406,7 @@ async function _runCode(code, to_convert = false) {
 
     // console.log(`code:${code}`);
 
-    Module.get_interpreter().initExecutionResult(session_id, code, "user");
+    Module.interpreter.initExecutionResult(session_id, code, "user");
 
     const result = await _runCode_native(code, to_convert);
 
@@ -1403,7 +1403,7 @@ function _config_user() {
                     //return;
                 }
                 
-                const result4AI = Module.get_interpreter().getJSExecutionResult4AI();
+                const result4AI = Module.interpreter.getJSExecutionResult4AI();
 
                 console.log(`type of result4AI in JS:${typeof result4AI}`);
                 console.log(`result4AI in JS:${result4AI}`);
