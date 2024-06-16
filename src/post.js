@@ -24,72 +24,60 @@ let magic_imports = {
     enable_auto_npm: true
 }
 
-// void publish_stream(xeus::xrequest_context request_context, const std::string &name, const std::string &text);
-
-function publish_stream(requestContext, name, text) {
-    // 按需實現處理邏輯
-    Module.interpreter.publish_stream(requestContext, name, text);
-
-    let streamName = name;
-    let streamText = text;
-
-    if (streamName === 'stdout') {
-        globalExecResult.stdout.push(streamText);
-    } else if (streamName === 'stderr') {
-        globalExecResult.stderr.push(streamText);
-    } else {
-        //   throw new Error(`Unsupported stream name: ${streamName}`);  
-    }
-}
-
-// void display_data(xeus::xrequest_context request_context, nl::json data, nl::json metadata, nl::json transient);
-
-function display_data(requestContext, data, metadata, transient) {
-    // 按需實現處理邏輯
-    Module.interpreter.display_data(requestContext, data, metadata, transient);
-
-    globalExecResult.displays.push({
-        data: data,
-        metadata: metadata,
-        transient: transient,
-    });
-}
-
-// void update_display_data(xeus::xrequest_context request_context, nl::json data, nl::json metadata, nl::json transient);
-
-function update_display_data(requestContext, data, metadata, transient) {
-    // 按需實現處理邏輯
-    Module.interpreter.update_display_data(requestContext, data, metadata, transient);
-
-    globalExecResult.displays.push({
-        data: data,
-        metadata: metadata,
-        transient: transient,
-    });
-}
-
-// void publish_execution_result(xeus::xrequest_context request_context, int execution_count, nl::json data, nl::json metadata);
-
-function publish_execution_result(/*requestContext, executionCount, */data, metadata) {
-    // 按需實現處理邏輯
-
-    globalExecResult.result = data;
-}
-
-// void publish_execution_error(xeus::xrequest_context request_context,
-//                                  const std::string &ename,
-//                                  const std::string &evalue,
-//                                  const std::vector<std::string> &trace_back);
-
-function publish_execution_error(/*requestContext,*/ ename, evalue, traceback) {
-    // 按需實現處理邏輯
-
-    const errorName = ename;
-    const errorValue = evalue;
-    const errorTracebackLines = traceback || [`${errorName}: ${errorValue}`];
-    const errorTraceback = errorTracebackLines.join('\n');
-    globalExecResult.error = errorTraceback;
-}
+// Improved JavaScript code for handling execution results and errors  
+  
+// Define a global execution result object for storing outputs  
+const globalExecResult = {  
+    stdout: [],  
+    stderr: [],  
+    displays: [],  
+    result: null,  
+    error: null  
+};  
+  
+// Publish stream based on the name (stdout or stderr)  
+function publish_stream(requestContext, name, text) {  
+    // Directly publish stream without unnecessary variable assignments  
+    Module.interpreter.publish_stream(requestContext, name, text);  
+  
+    // Using switch case for cleaner handling of multiple conditions  
+    switch (name) {  
+        case 'stdout':  
+            globalExecResult.stdout.push(text);  
+            break;  
+        case 'stderr':  
+            globalExecResult.stderr.push(text);  
+            break;  
+        default:  
+            // Optionally throw an error for unsupported stream names  
+            console.error(`Unsupported stream name: ${name}`);  
+    }  
+}  
+  
+// Display data  
+function display_data(requestContext, data, metadata, transient) {  
+    // Simplifying object structure with shorthand property names  
+    Module.interpreter.display_data(requestContext, data, metadata, transient);  
+    globalExecResult.displays.push({ data, metadata, transient });  
+}  
+  
+// Update display data (consider merging with display_data if behavior is identical)  
+function update_display_data(requestContext, data, metadata, transient) {  
+    Module.interpreter.update_display_data(requestContext, data, metadata, transient);  
+    // Here we can add a logic to replace/update existing display data instead of pushing new  
+    globalExecResult.displays.push({ data, metadata, transient });  
+}  
+  
+// Publish execution result (removed unused parameters for clarity)  
+function publish_execution_result(data, metadata) {  
+    globalExecResult.result = data; // Metadata is not used here but could be stored if needed  
+}  
+  
+// Publish execution error (removed unused parameters for clarity)  
+function publish_execution_error(ename, evalue, traceback = []) {  
+    const errorTraceback = traceback.length > 0 ? traceback.join('\n') : `${ename}: ${evalue}`;  
+    globalExecResult.error = errorTraceback;  
+}  
 
 // Data class for ExecutionArtifact
 class ExecutionArtifact {
