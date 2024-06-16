@@ -27,7 +27,7 @@ let magic_imports = {
 // Improved JavaScript code for handling execution results and errors  
   
 // Define a global execution result object for storing outputs  
-const globalExecResult = {  
+let globalExecResult = {  
     stdout: [],  
     stderr: [],  
     displays: [],  
@@ -142,8 +142,6 @@ class ExecutionArtifact {
 //         this.artifact = artifact;
 //     }
 // }
-
-let globalExecResult = {}; //ExecutionResult
 
 // Parsing function for execution results
 function _parse_exec_result(execResult, extraResult = null) {
