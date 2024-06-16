@@ -28,17 +28,20 @@ let magic_imports = {
 
 // Define a global execution result object for storing outputs  
 globalThis.globalExecResult = {
+    collecting : false,
     stdout: [],
     stderr: [],
     displays: [],
     result: {},
-    error: {}
+    error: ""
 };
 
 // Publish stream based on the name (stdout or stderr)  
 function publish_stream(requestContext, name, text) {
     // Directly publish stream without unnecessary variable assignments  
     Module.interpreter.publish_stream(requestContext, name, text);
+
+    if (!globalExecResult.collecting) return;
 
     // Using switch case for cleaner handling of multiple conditions  
     switch (name) {
@@ -58,23 +61,30 @@ function publish_stream(requestContext, name, text) {
 function display_data(requestContext, data, metadata, transient) {
     // Simplifying object structure with shorthand property names  
     Module.interpreter.display_data(requestContext, data, metadata, transient);
+
+    if (!globalExecResult.collecting) return;
     globalExecResult.displays.push({ data, metadata, transient });
 }
 
 // Update display data (consider merging with display_data if behavior is identical)  
 function update_display_data(requestContext, data, metadata, transient) {
     Module.interpreter.update_display_data(requestContext, data, metadata, transient);
+
+    if (!globalExecResult.collecting) return;
     // Here we can add a logic to replace/update existing display data instead of pushing new  
     globalExecResult.displays.push({ data, metadata, transient });
 }
 
 // Publish execution result (removed unused parameters for clarity)  
 function publish_execution_result(data, metadata) {
+    if (!globalExecResult.collecting) return;
     globalExecResult.result = data; // Metadata is not used here but could be stored if needed  
 }
 
 // Publish execution error (removed unused parameters for clarity)  
 function publish_execution_error(ename, evalue, traceback) {
+    if (!globalExecResult.collecting) return;
+
     const errorTraceback = traceback.length > 0 ? traceback : `${ename}: ${evalue}`;
     globalExecResult.error = errorTraceback;
 }
@@ -269,24 +279,24 @@ function format_code_output(result, indent = 0, withCode = true, codeMask = null
         lines.push("During execution, the following messages were logged:");
         if ((result.log) && (result.log.length > 0)) {
             console.log("((result.log) && (result.log.length > 0))");
-            console.log(`type of result.log:${result.log}`);
+            console.log(`type of result.log:${typeof result.log}`);
             result.log.forEach((ln, idx) => lines.push(`- [(l${idx + 1})]${ln[0]}: ${ln[2]}`));
         }
         
         if (result.error) {
             console.log("result.error");
-            console.log(`type of result.error:${result.error}`);
+            console.log(`type of result.error:${typeof result.error}`);
             lines.push(result.error);
         }
         if (result.stdout.length > 0) {
             console.log("(result.stdout.length > 0)");
-            console.log(`type of result.stdout:${result.stdout}`);
+            console.log(`type of result.stdout:${typeof result.stdout}`);
 
             lines.push(result.stdout.join("\n"));
         }
         if (result.stderr.length > 0) {
             console.log("(result.stderr.length > 0)");
-            console.log(`type of result.stderr:${result.stderr}`);
+            console.log(`type of result.stderr:${typeof result.stderr}`);
 
             lines.push(result.stderr.join("\n"));
         }
@@ -1706,11 +1716,12 @@ function _config_user() {
 
             try {
                 globalThis.globalExecResult = {
+                    collecting: true,
                     stdout: [],
                     stderr: [],
                     displays: [],
                     result: {},
-                    error: {},
+                    error: "",
                     code: jsCode
                 };
 
@@ -1781,6 +1792,17 @@ function _config_user() {
                     Please improve your code and output the improved code only.
                     `;
                 has_error = true;
+            }
+            finally {
+                globalThis.globalExecResult = {
+                    collecting: false,
+                    stdout: [],
+                    stderr: [],
+                    displays: [],
+                    result: {},
+                    error: "",
+                    code: ""
+                };
             }
         }
         display_markdown("---");
