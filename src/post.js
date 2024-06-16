@@ -224,7 +224,7 @@ function _parse_exec_result(execResult, extraResult = null) {
 }
 
 // Function to format code output
-function format_code_output(result, indent = 0, withCode = true, codeMask = null, useLocalUri = false, markdown_language='JavaScript') {
+function format_code_output(result, indent = 0, withCode = true, codeMask = null, useLocalUri = false, markdown_language = 'JavaScript') {
     const lines = [];
 
     // code execution result
@@ -241,9 +241,10 @@ function format_code_output(result, indent = 0, withCode = true, codeMask = null
 
     // console.log('before output');
     // code output
-    if (result.output !== "") {
+    if (result.output && (result.output !== "")) {
         // console.log('in output');
         const output = result.output;
+
         if (Array.isArray(output) && output.length > 0) {
             lines.push(`The values of variables of the above ${markdown_language} code after execution are:\n`);
             output.forEach(o => lines.push(`${String(o)}`));
@@ -1697,9 +1698,10 @@ function _config_user() {
                     stderr: [],
                     displays: [],
                     result: {},
-                    error: {}
+                    error: {},
+                    code: jsCode
                 };
-                
+
                 // console.debug(`---pre ---`);
                 // const { result_json, result4AI } = await _runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
                 const result_json = await _runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
@@ -1754,7 +1756,7 @@ function _config_user() {
                     const result4AI_val = result4AI;
 
                     console.log(`type of result4AI_val in JS:${typeof result4AI_val}`);
-                    console.debug(`result4AI_val:${result4AI_val}`);
+                    console.log(`result4AI_val:${result4AI_val}`);
                 }
             }
             catch (error) {
