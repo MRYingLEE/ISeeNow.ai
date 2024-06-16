@@ -236,13 +236,13 @@ function format_code_output(result, indent = 0, withCode = true, codeMask = null
     }
 
     lines.push(
-        `The execution of the generated ${markdown_language} code above has ${result.is_success ? "succeeded." : "failed."}\n`
+        `The execution of the generated ${markdown_language} code above has ${result.is_success ? "succeeded" : "failed"}\n`
     );
 
-    // console.log('before output');
+    console.log('before output');
     // code output
     if (result.output && (result.output !== "")) {
-        // console.log('in output');
+        console.log('in output');
         const output = result.output;
 
         if (Array.isArray(output) && output.length > 0) {
@@ -253,7 +253,7 @@ function format_code_output(result, indent = 0, withCode = true, codeMask = null
             lines.push(`The result of above ${markdown_language} code after execution is:\n${String(output)}`);
         }
     } else if (result.is_success) {
-        // console.log('result.is_success');
+        console.log('result.is_success');
         if (result.stdout.length > 0) {
             lines.push("The stdout is:");
             lines.push(result.stdout.join("\n"));
@@ -264,19 +264,30 @@ function format_code_output(result, indent = 0, withCode = true, codeMask = null
 
     // console output when execution failed
     if (!result.is_success) {
-        // console.log("!result.is_success");
+        console.log("!result.is_success");
 
         lines.push("During execution, the following messages were logged:");
         if ((result.log) && (result.log.length > 0)) {
+            console.log("((result.log) && (result.log.length > 0))");
+            console.log(`type of result.log:${result.log}`);
             result.log.forEach((ln, idx) => lines.push(`- [(l${idx + 1})]${ln[0]}: ${ln[2]}`));
         }
+        
         if (result.error) {
+            console.log("result.error");
+            console.log(`type of result.error:${result.error}`);
             lines.push(result.error);
         }
         if (result.stdout.length > 0) {
+            console.log("(result.stdout.length > 0)");
+            console.log(`type of result.stdout:${result.stdout}`);
+
             lines.push(result.stdout.join("\n"));
         }
         if (result.stderr.length > 0) {
+            console.log("(result.stderr.length > 0)");
+            console.log(`type of result.stderr:${result.stderr}`);
+
             lines.push(result.stderr.join("\n"));
         }
         lines.push("");
@@ -298,6 +309,7 @@ function format_code_output(result, indent = 0, withCode = true, codeMask = null
 
     return lines.map(ln => " ".repeat(indent) + ln).join("\n");
 }
+
 // Mocked function getArtifactUri for demonstration purposes
 function getArtifactUri(executionId, file, useLocalUri) {
     return `artifact-uri/${executionId}/${file}`;
