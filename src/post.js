@@ -1765,27 +1765,27 @@ function _config_user() {
                 //const result4AI = Module.interpreter.getJSExecutionResult4AI();
                 const result4AI = getJSExecutionResult4AI();
 
-                console.log(`type of result4AI in JS:${typeof result4AI}`);
-                console.log(`result4AI in JS:${result4AI}`);
+                //console.debug(`type of result4AI in JS:${typeof result4AI}`);
+                //console.debug(`result4AI in JS:${result4AI}`);
 
                 if (result4AI instanceof Promise) {
-                    console.log("Result4AI is a promise");
+                    //console.debug("Result4AI is a promise");
 
                     const result4AI_val = await result4AI;
 
-                    console.log(`type of result4AI_val in JS:${typeof result4AI_val}`);
+                    //console.debug(`type of result4AI_val in JS:${typeof result4AI_val}`);
 
                     console.debug(`result4AI_val:${result4AI_val}`);
                 } else {
                     const result4AI_val = result4AI;
 
-                    console.log(`type of result4AI_val in JS:${typeof result4AI_val}`);
-                    console.log(`result4AI_val:${result4AI_val}`);
+                    //console.debug(`type of result4AI_val in JS:${typeof result4AI_val}`);
+                    //console.debug(`result4AI_val:${result4AI_val}`);
                 }
             }
             catch (error) {
-                console.log("An error occurred while processing the generated JavaScript code:");
-                console.log(error);
+                //console.debug("An error occurred while processing the generated JavaScript code:");
+                //console.debug(error);
                 newPrompt = `- The original requirement is ${originalPrompt}.
                     - Your generated code is --- \n${jsCode}.\n---.
                     - The error is ${error}.
