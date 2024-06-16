@@ -246,13 +246,13 @@ function format_code_output(result, indent = 0, withCode = true, codeMask = null
     }
 
     lines.push(
-        `The execution of the generated ${markdown_language} code above has ${result.is_success ? "succeeded" : "failed"}\n`
+        `The execution of the generated ${markdown_language} code above has ${result.is_success ? "succeeded." : "failed."}\n`
     );
 
-    console.log('before output');
+    //console.debug('before output');
     // code output
     if (result.output && (result.output !== "")) {
-        console.log('in output');
+        //console.debug('in output');
         const output = result.output;
 
         if (Array.isArray(output) && output.length > 0) {
@@ -263,7 +263,7 @@ function format_code_output(result, indent = 0, withCode = true, codeMask = null
             lines.push(`The result of above ${markdown_language} code after execution is:\n${String(output)}`);
         }
     } else if (result.is_success) {
-        console.log('result.is_success');
+        //console.debug('result.is_success');
         if (result.stdout.length > 0) {
             lines.push("The stdout is:");
             lines.push(result.stdout.join("\n"));
@@ -274,36 +274,36 @@ function format_code_output(result, indent = 0, withCode = true, codeMask = null
 
     // console output when execution failed
     if (!result.is_success) {
-        console.log("!result.is_success");
+        //console.debug("!result.is_success");
 
         lines.push("During execution, the following messages were logged:");
         if ((result.log) && (result.log.length > 0)) {
-            console.log("((result.log) && (result.log.length > 0))");
-            console.log(`type of result.log:${typeof result.log}`);
+            //console.debug("((result.log) && (result.log.length > 0))");
+            //console.debug(`type of result.log:${typeof result.log}`);
             result.log.forEach((ln, idx) => lines.push(`- [(l${idx + 1})]${ln[0]}: ${ln[2]}`));
         }
         
         if (result.error) {
-            console.log("result.error");
-            console.log(`type of result.error:${typeof result.error}`);
+            //console.debug("result.error");
+            //console.debug(`type of result.error:${typeof result.error}`);
             lines.push(result.error);
         }
         if (result.stdout.length > 0) {
-            console.log("(result.stdout.length > 0)");
-            console.log(`type of result.stdout:${typeof result.stdout}`);
+            //console.debug("(result.stdout.length > 0)");
+            //console.debug(`type of result.stdout:${typeof result.stdout}`);
 
             lines.push(result.stdout.join("\n"));
         }
         if (result.stderr.length > 0) {
-            console.log("(result.stderr.length > 0)");
-            console.log(`type of result.stderr:${typeof result.stderr}`);
+            //console.debug("(result.stderr.length > 0)");
+            //console.debug(`type of result.stderr:${typeof result.stderr}`);
 
             lines.push(result.stderr.join("\n"));
         }
         lines.push("");
     }
 
-    console.log("result.artifact.length");
+    //console.debug("result.artifact.length");
     // artifacts
     if (result.artifact) {
         if (result.artifact.length > 0) {
@@ -334,7 +334,7 @@ function getJSExecutionResult4AI() {
     ijs.display.json(result);
     const markdown_language = "JavaScript";
     const results4AI = format_code_output(result, 0, true, "", "", markdown_language);
-    console.log(`results4AI:${results4AI}`);
+    //console.debug(`results4AI:${results4AI}`);
 
     return results4AI;
 }
@@ -1116,7 +1116,8 @@ function _config_user() {
 
     console.debug = function (...args) {
         if (AIEngine.debugMode)
-            console.log('DEBUG-' + args);
+            //console.log('DEBUG-' + args);
+            Module._stdout('DEBUG-' + args);
     }
 
     // display_data = function (data1, metadata = {}, transient = {}) { //TODO: to upgrade to Xeus 4
