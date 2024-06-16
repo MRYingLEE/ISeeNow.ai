@@ -74,7 +74,7 @@ function publish_execution_result(data, metadata) {
 }  
   
 // Publish execution error (removed unused parameters for clarity)  
-function publish_execution_error(ename, evalue, traceback = []) {  
+function publish_execution_error(ename, evalue, traceback) {  
     const errorTraceback = traceback.length > 0 ? traceback.join('\n') : `${ename}: ${evalue}`;  
     globalExecResult.error = errorTraceback;  
 }  
