@@ -25,59 +25,59 @@ let magic_imports = {
 }
 
 // Improved JavaScript code for handling execution results and errors  
-  
+
 // Define a global execution result object for storing outputs  
-globalThis.globalExecResult = {  
-    stdout: [],  
-    stderr: [],  
-    displays: [],  
-    result: null,  
-    error: null  
-};  
-  
+globalThis.globalExecResult = {
+    stdout: [],
+    stderr: [],
+    displays: [],
+    result: {},
+    error: {}
+};
+
 // Publish stream based on the name (stdout or stderr)  
-function publish_stream(requestContext, name, text) {  
+function publish_stream(requestContext, name, text) {
     // Directly publish stream without unnecessary variable assignments  
-    Module.interpreter.publish_stream(requestContext, name, text);  
-  
+    Module.interpreter.publish_stream(requestContext, name, text);
+
     // Using switch case for cleaner handling of multiple conditions  
-    switch (name) {  
-        case 'stdout':  
-            globalExecResult.stdout.push(text);  
-            break;  
-        case 'stderr':  
-            globalExecResult.stderr.push(text);  
-            break;  
-        default:  
+    switch (name) {
+        case 'stdout':
+            globalExecResult.stdout.push(text);
+            break;
+        case 'stderr':
+            globalExecResult.stderr.push(text);
+            break;
+        default:
             // Optionally throw an error for unsupported stream names  
-            console.error(`Unsupported stream name: ${name}`);  
-    }  
-}  
-  
+            console.error(`Unsupported stream name: ${name}`);
+    }
+}
+
 // Display data  
-function display_data(requestContext, data, metadata, transient) {  
+function display_data(requestContext, data, metadata, transient) {
     // Simplifying object structure with shorthand property names  
-    Module.interpreter.display_data(requestContext, data, metadata, transient);  
-    globalExecResult.displays.push({ data, metadata, transient });  
-}  
-  
+    Module.interpreter.display_data(requestContext, data, metadata, transient);
+    globalExecResult.displays.push({ data, metadata, transient });
+}
+
 // Update display data (consider merging with display_data if behavior is identical)  
-function update_display_data(requestContext, data, metadata, transient) {  
-    Module.interpreter.update_display_data(requestContext, data, metadata, transient);  
+function update_display_data(requestContext, data, metadata, transient) {
+    Module.interpreter.update_display_data(requestContext, data, metadata, transient);
     // Here we can add a logic to replace/update existing display data instead of pushing new  
-    globalExecResult.displays.push({ data, metadata, transient });  
-}  
-  
+    globalExecResult.displays.push({ data, metadata, transient });
+}
+
 // Publish execution result (removed unused parameters for clarity)  
-function publish_execution_result(data, metadata) {  
+function publish_execution_result(data, metadata) {
     globalExecResult.result = data; // Metadata is not used here but could be stored if needed  
-}  
-  
+}
+
 // Publish execution error (removed unused parameters for clarity)  
-function publish_execution_error(ename, evalue, traceback) {  
-    const errorTraceback = traceback.length > 0 ? traceback : `${ename}: ${evalue}`;  
-    globalExecResult.error = errorTraceback;  
-}  
+function publish_execution_error(ename, evalue, traceback) {
+    const errorTraceback = traceback.length > 0 ? traceback : `${ename}: ${evalue}`;
+    globalExecResult.error = errorTraceback;
+}
 
 // Data class for ExecutionArtifact
 class ExecutionArtifact {
@@ -224,32 +224,35 @@ function _parse_exec_result(execResult, extraResult = null) {
 }
 
 // Function to format code output
-function format_code_output(result, indent = 0, withCode = true, codeMask = null, useLocalUri = false) {
+function format_code_output(result, indent = 0, withCode = true, codeMask = null, useLocalUri = false, markdown_language='JavaScript') {
     const lines = [];
 
     // code execution result
     if (withCode) {
         const displayCode = codeMask ? result.code.replace(new RegExp(codeMask, 'g'), "") : result.code;
         lines.push(
-            `The following python code has been executed:\n\`\`\`python\n${displayCode}\n\`\`\`\n\n`
+            `The following ${markdown_language} code has been executed:\n\`\`\`${markdown_language}\n${displayCode}\n\`\`\`\n\n`
         );
     }
 
     lines.push(
-        `The execution of the generated python code above has ${result.is_success ? "succeeded" : "failed"}\n`
+        `The execution of the generated ${markdown_language} code above has ${result.is_success ? "succeeded" : "failed"}\n`
     );
 
+    // console.log('before output');
     // code output
     if (result.output !== "") {
+        // console.log('in output');
         const output = result.output;
         if (Array.isArray(output) && output.length > 0) {
-            lines.push("The values of variables of the above Python code after execution are:\n");
+            lines.push(`The values of variables of the above ${markdown_language} code after execution are:\n`);
             output.forEach(o => lines.push(`${String(o)}`));
             lines.push("");
         } else {
-            lines.push(`The result of above Python code after execution is:\n${String(output)}`);
+            lines.push(`The result of above ${markdown_language} code after execution is:\n${String(output)}`);
         }
     } else if (result.is_success) {
+        // console.log('result.is_success');
         if (result.stdout.length > 0) {
             lines.push("The stdout is:");
             lines.push(result.stdout.join("\n"));
@@ -260,8 +263,10 @@ function format_code_output(result, indent = 0, withCode = true, codeMask = null
 
     // console output when execution failed
     if (!result.is_success) {
+        // console.log("!result.is_success");
+
         lines.push("During execution, the following messages were logged:");
-        if (result.log.length > 0) {
+        if ((result.log) && (result.log.length > 0)) {
             result.log.forEach((ln, idx) => lines.push(`- [(l${idx + 1})]${ln[0]}: ${ln[2]}`));
         }
         if (result.error) {
@@ -276,20 +281,22 @@ function format_code_output(result, indent = 0, withCode = true, codeMask = null
         lines.push("");
     }
 
+    // console.log("result.artifact.length");
     // artifacts
-    if (result.artifact.length > 0) {
-        lines.push("The following artifacts were generated:");
-        result.artifact.forEach(a => {
-            lines.push(
-                `- type: ${a.type} ; uri: ${getArtifactUri(result.execution_id, a.file_name, useLocalUri)} ; description: ${a.preview}`
-            );
-        });
-        lines.push("");
+    if (result.artifact) {
+        if (result.artifact.length > 0) {
+            lines.push("The following artifacts were generated:");
+            result.artifact.forEach(a => {
+                lines.push(
+                    `- type: ${a.type} ; uri: ${getArtifactUri(result.execution_id, a.file_name, useLocalUri)} ; description: ${a.preview}`
+                );
+            });
+            lines.push("");
+        }
     }
 
     return lines.map(ln => " ".repeat(indent) + ln).join("\n");
 }
-
 // Mocked function getArtifactUri for demonstration purposes
 function getArtifactUri(executionId, file, useLocalUri) {
     return `artifact-uri/${executionId}/${file}`;
@@ -301,7 +308,8 @@ function getJSExecutionResult4AI() {
 
     const result = _parse_exec_result(globalExecResult, null);
 
-    ijs.display.json(`result:${result}`);
+    ijs.display.json(result);
+    const markdown_language = "JavaScript";
     const results4AI = format_code_output(result, 0, true, "", "", markdown_language);
     console.log(`results4AI:${results4AI}`);
 
@@ -1684,6 +1692,14 @@ function _config_user() {
             console.debug(`jsCode:${jsCode}`);
 
             try {
+                globalThis.globalExecResult = {
+                    stdout: [],
+                    stderr: [],
+                    displays: [],
+                    result: {},
+                    error: {}
+                };
+                
                 // console.debug(`---pre ---`);
                 // const { result_json, result4AI } = await _runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
                 const result_json = await _runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
