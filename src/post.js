@@ -27,7 +27,7 @@ let magic_imports = {
 // Improved JavaScript code for handling execution results and errors  
   
 // Define a global execution result object for storing outputs  
-let globalExecResult = {  
+globalThis.globalExecResult = {  
     stdout: [],  
     stderr: [],  
     displays: [],  
