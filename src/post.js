@@ -236,7 +236,7 @@ function format_code_output(result, indent = 0, withCode = true, codeMask = null
     }
 
     lines.push(
-        `The execution of the generated ${markdown_language} code above has ${result.is_success ? "succeeded" : "failed"}\n`
+        `The execution of the generated ${markdown_language} code above has ${result.is_success ? "succeeded." : "failed."}\n`
     );
 
     // console.log('before output');
@@ -282,7 +282,7 @@ function format_code_output(result, indent = 0, withCode = true, codeMask = null
         lines.push("");
     }
 
-    // console.log("result.artifact.length");
+    console.log("result.artifact.length");
     // artifacts
     if (result.artifact) {
         if (result.artifact.length > 0) {
