@@ -728,11 +728,11 @@ async function _runCode(code, to_convert = false) {
 
     //TODO: return the displays as JSON text for AI also. 
     // https://github.com/microsoft/TaskWeaver/blob/143fd2a301a240906fad0f5242bc8dc700be9392/taskweaver/ces/environment.py#L605
-    const session_id = crypto.randomUUID();
+    // const session_id = crypto.randomUUID();
 
     // console.log(`code:${code}`);
 
-    Module.interpreter.initExecutionResult(session_id, code, "user");
+    // Module.interpreter.initExecutionResult(session_id, code, "user");
 
     const result = await _runCode_native(code, to_convert);
 
@@ -745,6 +745,20 @@ async function _runCode(code, to_convert = false) {
     // console.log(`Result for AI: ${result4AI}.`);
 
     // return { result, result4AI };
+
+    if (!result.has_error){
+        // added to capture the result -- Ying
+        // const result_json = await result_promise;
+        // const with_result = result_json.with_result;
+        // const pub_data = result_json.pub_data;
+
+        // Publishing execution result
+        publish_execution_result(/*request_context, execution_counter ,*/ result.data, {});
+        // added to capture the result -- Ying -end
+    } else {
+        // Publishing execution error
+        publish_execution_error(/*request_context,*/ result.error_type, result.error_message, result.error_stack);
+    }
     return result;
 }
 
@@ -768,14 +782,6 @@ async function _runCode_native(code, to_convert = false) {
             await result_promise;
         }
 
-        // added to capture the result -- Ying
-        // const result_json = await result_promise;
-        // const with_result = result_json.with_result;
-        // const pub_data = result_json.pub_data;
-
-        // Publishing execution result
-        publish_execution_result(/*request_context, execution_counter ,*/ data, {});
-        // added to capture the result -- Ying -end
 
         return {
             has_error: false,
@@ -819,16 +825,6 @@ async function _runCode_native(code, to_convert = false) {
         }
         err_stack_str = used_lines.join("\n");
 
-        //added by ying
-        const error_type = `${err.name || "UnkwownError"}`;
-        const error_message = `${err.message || ""}`;
-        const error_stack = `${err_stack_str}`;
-
-
-        // Publishing execution error
-        publish_execution_error(/*request_context,*/ error_type, error_message, error_stack);
-
-
         return {
             error_type: error_type, //`${err.name || "UnkwownError"}`,
             error_message: error_message, //`${err.message || ""}`,
@@ -848,7 +844,7 @@ async function _call_user_code(context, code) {
     }
     Module._xrequest_context = context;
 
-    return _runCode_native(code, true);
+    return await _runCode_native(code, true);
 
 }
 
