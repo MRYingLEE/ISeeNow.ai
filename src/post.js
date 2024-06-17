@@ -41,6 +41,8 @@ function publish_stream(requestContext, name, text) {
     // Directly publish stream without unnecessary variable assignments  
     Module.interpreter.publish_stream(requestContext, name, text);
 
+    console.debug(`publish_stream(${requestContext}, ${name}, ${text})`);
+
     if (!globalExecResult.collecting) return;
 
     // Using switch case for cleaner handling of multiple conditions  
@@ -77,12 +79,16 @@ function update_display_data(requestContext, data, metadata, transient) {
 
 // Publish execution result (removed unused parameters for clarity)  
 function publish_execution_result(data, metadata) {
+    console.debug(`publish_execution_result(${data}, ${metadata})`);
+
     if (!globalExecResult.collecting) return;
     globalExecResult.result = data; // Metadata is not used here but could be stored if needed  
 }
 
 // Publish execution error (removed unused parameters for clarity)  
 function publish_execution_error(ename, evalue, traceback) {
+    console.debug(`publish_execution_error(${ename}, ${evalue}, ${traceback})`);
+
     if (!globalExecResult.collecting) return;
 
     const errorTraceback = traceback.length > 0 ? traceback : `${ename}: ${evalue}`;
@@ -331,7 +337,8 @@ function getJSExecutionResult4AI() {
 
     const result = _parse_exec_result(globalExecResult, null);
 
-    ijs.display.json(result);
+    // ijs.display.json(result);
+    console.debug(`result:${JSON.stringify(result)}`);
     const markdown_language = "JavaScript";
     const results4AI = format_code_output(result, 0, true, "", "", markdown_language);
     //console.debug(`results4AI:${results4AI}`);
@@ -1644,6 +1651,7 @@ function _config_user() {
         console.log(`${a} has been described as ${mapping[a]}`);
     }
 
+    //TODO: Optimization for prompt will happen automatically? Or let the server do it?
     function roleFor(a, b) {
         updateMapping('roles', a, b);
     }
@@ -1652,6 +1660,7 @@ function _config_user() {
         roleFor(b, a);
     }
 
+    //TODO: Optimization for prompt will happen automatically? Or let the server do it?
     function actionFor(a, b) {
         updateMapping('actions', a, b);
     }
@@ -1808,7 +1817,7 @@ function _config_user() {
         }
         display_markdown("---");
         if (!has_error) {
-            display_markdown("Please use the final improved code. Please note correct statement in syntax does NOT mean it is useful.");
+            display_markdown("Please use the final improved code. Please note correct statements in syntax and execution without errors do NOT mean it is useful.");
         }
         else {
             display_markdown(`Sorry, after ${tries} tries, the task still failed.`);
