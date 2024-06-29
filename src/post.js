@@ -2509,3 +2509,7 @@ function _config_user() {
             .replace(/'/g, "&#039;");
     }
 }
+
+globalThis.file2md = async function (filename) {
+
+}
