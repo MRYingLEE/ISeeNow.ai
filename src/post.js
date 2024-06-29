@@ -826,9 +826,9 @@ async function _runCode_native(code, to_convert = false) {
         err_stack_str = used_lines.join("\n");
 
         return {
-            error_type: error_type, //`${err.name || "UnkwownError"}`,
-            error_message: error_message, //`${err.message || ""}`,
-            error_stack: error_stack, //`${err_stack_str}`,
+            error_type: `${err.name || "UnkwownError"}`,
+            error_message: `${err.message || ""}`,
+            error_stack: `${err_stack_str}`,
             has_error: true
         };
     }
