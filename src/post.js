@@ -28,7 +28,7 @@ let magic_imports = {
 
 // Define a global execution result object for storing outputs  
 globalThis.globalExecResult = {
-    collecting : false,
+    collecting: false,
     stdout: [],
     stderr: [],
     displays: [],
@@ -288,7 +288,7 @@ function format_code_output(result, indent = 0, withCode = true, codeMask = null
             //console.debug(`type of result.log:${typeof result.log}`);
             result.log.forEach((ln, idx) => lines.push(`- [(l${idx + 1})]${ln[0]}: ${ln[2]}`));
         }
-        
+
         if (result.error) {
             //console.debug("result.error");
             //console.debug(`type of result.error:${typeof result.error}`);
@@ -746,7 +746,7 @@ async function _runCode(code, to_convert = false) {
 
     // return { result, result4AI };
 
-    if (!result.has_error){
+    if (!result.has_error) {
         // added to capture the result -- Ying
         // const result_json = await result_promise;
         // const with_result = result_json.with_result;
@@ -1767,25 +1767,32 @@ function _config_user() {
                     //return;
                 }
 
-                //const result4AI = Module.interpreter.getJSExecutionResult4AI();
-                const result4AI = getJSExecutionResult4AI();
+                try {
+                    // TODO: A bug in this section.
+                    //const result4AI = Module.interpreter.getJSExecutionResult4AI();
+                    const result4AI = getJSExecutionResult4AI();
 
-                //console.debug(`type of result4AI in JS:${typeof result4AI}`);
-                //console.debug(`result4AI in JS:${result4AI}`);
+                    //console.debug(`type of result4AI in JS:${typeof result4AI}`);
+                    //console.debug(`result4AI in JS:${result4AI}`);
 
-                if (result4AI instanceof Promise) {
-                    //console.debug("Result4AI is a promise");
+                    if (result4AI instanceof Promise) {
+                        //console.debug("Result4AI is a promise");
 
-                    const result4AI_val = await result4AI;
+                        const result4AI_val = await result4AI;
 
-                    //console.debug(`type of result4AI_val in JS:${typeof result4AI_val}`);
+                        //console.debug(`type of result4AI_val in JS:${typeof result4AI_val}`);
 
-                    console.debug(`result4AI_val:${result4AI_val}`);
-                } else {
-                    const result4AI_val = result4AI;
+                        console.debug(`result4AI_val:${result4AI_val}`);
+                    } else {
+                        const result4AI_val = result4AI;
 
-                    //console.debug(`type of result4AI_val in JS:${typeof result4AI_val}`);
-                    //console.debug(`result4AI_val:${result4AI_val}`);
+                        console.debug(`type of result4AI_val in JS:${typeof result4AI_val}`);
+                        console.debug(`result4AI_val:${result4AI_val}`);
+                    }
+                }
+                catch (error) {
+                    console.debug("An error occurred while processing getJSExecutionResult4AI");
+                    console.debug(error);
                 }
             }
             catch (error) {
