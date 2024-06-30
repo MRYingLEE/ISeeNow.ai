@@ -142,26 +142,11 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v3 # or specific "vX.X.X" version tag for this action
-
-      - name: Generate token
-        id: generate_token
-        uses: tibdex/github-app-token@v1
-        with:
-          app_id: ${{ secrets.APP_ID }}
-          private_key: ${{ secrets.APP_PRIVATE_KEY }}
-      - name: Wait for approval
-        id: manual_approval
-        uses: trstringer/manual-approval@v1
-        with:
-          secret: ${{ steps.generate_token.outputs.token }}
-          approvers: myteam
-          minimum-approvals: 1
-                
+               
       - name: FTP Deploy
         # You may pin to the exact commit or the version.
         # uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        if: github.event.inputs.approval == 'true'
         with:
           # ftp server
           server: 10fed81.dcomhost.com
