@@ -153,6 +153,6 @@ jobs:
           # ftp username
           username: github4iseenow
           # ftp password
-          password: ${{ secrets.github4iseenow }}
+          password: ${{ secrets.GITHUB4ISEENOW }}
           # Server port to connect to (read your web hosts docs)
                 
