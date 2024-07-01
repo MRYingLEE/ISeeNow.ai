@@ -129,7 +129,7 @@ jobs:
           password: ${{ secrets.GITHUB4ISEENOW }}
           # Server port to connect to (read your web hosts docs)
           local-dir: _output/ #./dist/
-          server-dir: /htdocs/
+          server-dir: /
 
   # Deploy job (only for the repo and **not** for forks)
 
