@@ -1934,6 +1934,9 @@ function _config_user() {
         return Module.get_interpreter().decode_sse_str(sse_data_str, session_id, Module.get_request_context());
     }
 
+    globalThis.login = function (key) {
+        AIEngine.openai_api_key = key;
+    }
 
     globalThis.chatCompletion = async function (fetchUrl, params) {
         // Generate a unique id for the display
@@ -1941,32 +1944,36 @@ function _config_user() {
         const session_id = crypto.randomUUID();
 
         // NOTE: throws `Response` if not 2xx status
+        try {
+            let events = await stream(fetchUrl, {
+                method: 'POST',
+                headers: {
+                    'Authorization': "Bearer " + AIEngine.openai_api_key,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(params),
+            });
 
-        let events = await stream(fetchUrl, {
-            method: 'POST',
-            headers: {
-                'Authorization': "Bearer " + AIEngine.openai_api_key,
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(params),
-        });
+            console.debug(JSON.stringify(params));
 
-        console.debug(JSON.stringify(params));
-
-        let snapshot = {};
-        const process = async function (events) {
-            for await (let event of events) {
-                if (event.data) {
-                    const sse_data_str = event.data;
-                    console.debug(sse_data_str);
-                    snapshot = decode_sse_str(sse_data_str, session_id);
+            let snapshot = {};
+            const process = async function (events) {
+                for await (let event of events) {
+                    if (event.data) {
+                        const sse_data_str = event.data;
+                        console.debug(sse_data_str);
+                        snapshot = decode_sse_str(sse_data_str, session_id);
+                    }
                 }
-            }
-        };
+            };
 
-        await process(events);
-        //process(events).then(()=>{return snapshot;}); //TODO: A bug here, snapshot is always undefined. 
-        //return How to get the final output?
+            await process(events);
+            //process(events).then(()=>{return snapshot;}); //TODO: A bug here, snapshot is always undefined. 
+            //return How to get the final output?
+        }
+        catch (err) {
+            display_markdown("The error is ${err}. Most likely your API key is not valid.", {}, { display_id: session_id })
+        }
     }
 
 
@@ -2311,6 +2318,7 @@ function _config_user() {
             if (message.trim().length === 0) {
                 messageHistory.clear();
                 console.log("The chat history has been cleared!");
+                //TODO: we should show more information here!
                 return;
             }
 
