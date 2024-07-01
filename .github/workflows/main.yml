@@ -95,9 +95,9 @@ jobs:
         run: |
           find . -name "*.js.map" -type f -exec rm {} \;
           npm install uglify-js -g
+          find . -name "*.js"
           find . -name "*.js" -exec uglifyjs {} -o {} \;
           # find ./dist/extensions/jupyterlite-prompts -name "*.js" -exec uglifyjs {} -o {} \;
-          ls -l
 
       ################################################################
       # fix permissions
@@ -128,7 +128,7 @@ jobs:
           # ftp password
           password: ${{ secrets.GITHUB4ISEENOW }}
           # Server port to connect to (read your web hosts docs)
-          local-dir: _output #./dist/
+          local-dir: _output/ #./dist/
           server-dir: /htdocs/
 
   # Deploy job (only for the repo and **not** for forks)
@@ -157,5 +157,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v3 # or specific "vX.X.X" version tag for this action
-              
-                
