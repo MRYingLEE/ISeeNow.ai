@@ -5,7 +5,7 @@ globalThis.AIEngine = {
     openai_api_base_decorated: 'https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2',
     openai_api_base: 'https://delta.helloway.workers.dev/v1',
     model: 'gpt-4o',
-    openai_api_key: 'test-01-user-Hong-Kong-Traditional-Chinese-20240901', // fake for testing
+    openai_api_key: 'You need a valid access key', // fake for testing
     Tavily_api_key: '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',// fake for testing
 
     roles: {},
@@ -1925,7 +1925,15 @@ function _config_user() {
         const request = new Request(url, init);
         ensureHeader(request.headers, "Accept", "text/event-stream");
         const response = await fetch(request);
-        if (!response.ok) throw new Error('Network response was not ok.');
+        
+        if (!response.ok) {
+            if (response.status === 403) {
+                throw new Error('Forbidden: You do not have permission to access this resource. Please get a valid access key.');
+            } else {
+                throw new Error(`Network response was not ok. Status code: ${response.status}`);
+            }
+        }
+        
         return events(response, request.signal);
     }
     //-----------------------------------------------------------------------------------------
@@ -1972,7 +1980,7 @@ function _config_user() {
             //return How to get the final output?
         }
         catch (err) {
-            display_markdown("The error is ${err}. Most likely your API key is not valid.", {}, { display_id: session_id })
+            display_markdown(`An error happened. The error is "${err}"`, {}, { display_id: session_id })
         }
     }
 
