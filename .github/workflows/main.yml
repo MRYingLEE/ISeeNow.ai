@@ -97,7 +97,7 @@ jobs:
           npm install uglify-js -g
           find . -name "*.js" -exec uglifyjs {} -o {} \;
           # find ./dist/extensions/jupyterlite-prompts -name "*.js" -exec uglifyjs {} -o {} \;
-
+          ls -l
 
       ################################################################
       # fix permissions
@@ -128,7 +128,7 @@ jobs:
           # ftp password
           password: ${{ secrets.GITHUB4ISEENOW }}
           # Server port to connect to (read your web hosts docs)
-          local-dir: ./dist/
+          local-dir: _output #./dist/
           server-dir: /htdocs/
 
   # Deploy job (only for the repo and **not** for forks)
