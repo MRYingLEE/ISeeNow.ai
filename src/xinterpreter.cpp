@@ -25,16 +25,207 @@
 
 #include <xeus-javascript/convert.hpp>
 
-#include <chrono>
-#include <random>
+#include <chrono> // added for extended part
+#include <random> // added for extended part
 
 namespace nl = nlohmann;
 namespace em = emscripten;
 
-using json = nlohmann::json;
-
 namespace xeus_javascript
 {
+
+    void send_reply_callback_wrapper::call(const nl::json &reply) const
+    {
+        callback(reply);
+    }
+
+    void send_reply_callback_wrapper::reply_success() const 
+    //TODO: Maybe add post calling here
+    {
+        callback(
+            xeus::create_successful_reply(nl::json::array(), nl::json::object()));
+    }
+    void send_reply_callback_wrapper::reply_error(const std::string &error_type, const std::string &error_message, const std::string &error_stack) const
+     //TODO: Maybe add post calling here
+    {
+        callback(
+            xeus::create_error_reply(error_type, error_message, {error_stack}));
+    }
+
+    interpreter::interpreter()
+    {
+        std::cout << "build #224" << std::endl;
+        xeus::register_interpreter(this);
+    }
+
+    void interpreter::execute_request_impl(send_reply_callback cb,
+                                           int execution_counter,
+                                           const std::string &code,
+                                           xeus::execute_request_config config,
+                                           nl::json /*user_expressions*/)
+    {
+        nl::json kernel_res;
+
+        auto cb_wrapper = send_reply_callback_wrapper{cb};
+
+        emscripten::val::module_property("_call_user_code")(execution_counter, config, cb_wrapper, code);
+
+        //TODO: To clean up the following 
+
+        // auto result_promise = emscripten::val::module_property("_call_user_code")(request_context_copy, code);
+        // const nl::json result_json = result_promise.await().as<nl::json>();
+
+        // const bool has_error = result_json["has_error"].get<bool>();
+
+        // if (has_error)
+        // {
+
+        //     const auto error_type = result_json["error_type"].get<std::string>();
+        //     const auto error_message = result_json["error_message"].get<std::string>();
+        //     const auto error_stack = result_json["error_stack"].get<std::string>();
+
+        //     kernel_res["status"] = "error";
+        //     kernel_res["ename"] = error_type;
+        //     kernel_res["evalue"] = error_message;
+        //     kernel_res["traceback"] = {error_stack};
+        //     if (!config.silent)
+        //     {
+        //         publish_execution_error_ext(request_context, error_type, error_message, {error_stack}); // Modified by Ying. We have do it!
+        //     }
+        //     cb(kernel_res);
+        //     return;
+        // }
+
+        // if (!config.silent)
+        // {
+        //     const bool with_result = result_json["with_result"].get<bool>();
+        //     nl::json pub_data = result_json["pub_data"];
+        //     publish_execution_result_ext(request_context, execution_counter, std::move(pub_data), nl::json::object()); // Modified by Ying. We have do it!
+        // }
+
+        // auto reply = xeus::create_successful_reply(nl::json::array(), nl::json::object());
+        // cb(reply);
+    }
+
+    void interpreter::configure_impl()
+    {
+        emscripten::val::module_property("_configure")();
+    }
+
+    nl::json interpreter::is_complete_request_impl(const std::string & /*cod*/)
+    {
+        // Insert code here to validate the ``code``
+        // and use `create_is_complete_reply` with the corresponding status
+        // "unknown", "incomplete", "invalid", "complete"
+        return xeus::create_is_complete_reply("complete" /*status*/, "   " /*indent*/);
+    }
+
+    nl::json interpreter::complete_request_impl(const std::string &code,
+                                                int cursor_pos)
+    {
+        const nl::json result_json = emscripten::val::module_property("_complete_request")(code, cursor_pos).as<nl::json>();
+        auto matches = result_json["matches"];
+        auto cursor_start = result_json["cursor_start"];
+        auto cursor_end = result_json["cursor_end"];
+        auto status = result_json["status"];
+
+        std::cout << "found #" << matches.size() << std::endl;
+
+        return xeus::create_complete_reply(
+            matches,
+            cursor_start,
+            cursor_end);
+    }
+
+    nl::json interpreter::inspect_request_impl(const std::string & /*code*/,
+                                               int /*cursor_pos*/,
+                                               int /*detail_level*/)
+    {
+        return xeus::create_inspect_reply(false /*found*/,
+                                          {{std::string("text/plain"), std::string("hello!")}}, /*data*/
+                                          {{std::string("text/plain"), std::string("hello!")}}  /*meta-data*/
+        );
+    }
+    void interpreter::shutdown_request_impl()
+    {
+        // std::cout << "Bye!!" << std::endl;
+    }
+
+    nl::json interpreter::kernel_info_request_impl()
+    {
+
+        const std::string protocol_version = "5.3";
+        const std::string implementation = "AI"; //"xjavascript";
+        const std::string implementation_version = XEUS_JAVASCRIPT_VERSION;
+        const std::string language_name = "ipythongfm";            //"markdown";//"javascript";
+        const std::string language_version = "";                   //"ES6";
+        const std::string language_mimetype = "text/x-ipythongfm"; // text/x-markdown";//"text/x-javascript";;etype for GitHub Flavored Markdown (GFM)
+        const std::string language_file_extension = "md";          //"js";;
+        const std::string language_pygments_lexer = "";
+        const std::string language_codemirror_mode = "markdown";
+        const std::string language_nbconvert_exporter = "";
+        const std::string banner = "AI"; //"xjavascript";
+        const bool debugger = false;
+
+        const nl::json help_links = nl::json::array();
+
+        return xeus::create_info_reply(
+            protocol_version,
+            implementation,
+            implementation_version,
+            language_name,
+            language_version,
+            language_mimetype,
+            language_file_extension,
+            language_pygments_lexer,
+            language_codemirror_mode,
+            language_nbconvert_exporter,
+            banner,
+            debugger,
+            help_links);
+    }
+
+    void interpreter::js_publish_execution_error(const std::string &error_type, const std::string &error_message, const std::string &error_stack)
+    {
+        xeus::get_interpreter().publish_execution_error(error_type, error_message, {error_stack});
+    }
+
+    void export_xinterpreter()
+    {
+
+        em::class_<xeus::execute_request_config>("execute_request_config")
+            .constructor<>()
+            .property("silent", &xeus::execute_request_config::silent)
+            .property("store_history", &xeus::execute_request_config::store_history)
+            .property("allow_stdin", &xeus::execute_request_config::allow_stdin);
+
+        em::class_<xeus::xinterpreter>("xinterpreter")
+            .function("publish_stream", &interpreter::publish_stream)
+            .function("display_data", &interpreter::display_data)
+            .function("update_display_data", &interpreter::update_display_data)
+            .function("publish_execution_result", &interpreter::publish_execution_result);
+
+        em::class_<send_reply_callback_wrapper>("send_reply_callback_wrapper")
+            .function("call", &send_reply_callback_wrapper::call)
+            .function("reply_success", &send_reply_callback_wrapper::reply_success)
+            .function("reply_error", &send_reply_callback_wrapper::reply_error);
+
+        em::class_<interpreter, em::base<xeus::xinterpreter>>("Iterpreter")
+            .function("publish_execution_error", &interpreter::js_publish_execution_error);
+
+        // get the interpreter
+        em::function("_get_interpreter", em::select_overload<interpreter *()>([]() -> interpreter *
+                                                                              {
+                auto i =  static_cast<interpreter*>(&xeus::get_interpreter());
+                return i; }),
+                     em::allow_raw_pointers());
+    }
+
+// --------------------------------- The following is pure extended part
+
+
+    using json = nlohmann::json;
+
     // Parsing function
     ExecutionResult parse_exec_result(const EnvExecution &exec_result, const std::map<std::string, json> *extra_result)
     {
@@ -310,129 +501,6 @@ namespace xeus_javascript
         }
     }
 
-    void interpreter::execute_request_impl(xeus::xrequest_context request_context,
-                                           send_reply_callback cb,
-                                           int execution_counter,
-                                           const std::string &code,
-                                           xeus::execute_request_config config,
-                                           nl::json /*user_expressions*/)
-    {
-        nl::json kernel_res;
-
-        xeus::xrequest_context request_context_copy = request_context;
-        auto result_promise = emscripten::val::module_property("_call_user_code")(request_context_copy, code);
-        const nl::json result_json = result_promise.await().as<nl::json>();
-
-        const bool has_error = result_json["has_error"].get<bool>();
-
-        if (has_error)
-        {
-
-            const auto error_type = result_json["error_type"].get<std::string>();
-            const auto error_message = result_json["error_message"].get<std::string>();
-            const auto error_stack = result_json["error_stack"].get<std::string>();
-
-            kernel_res["status"] = "error";
-            kernel_res["ename"] = error_type;
-            kernel_res["evalue"] = error_message;
-            kernel_res["traceback"] = {error_stack};
-            if (!config.silent)
-            {
-                publish_execution_error_ext(request_context, error_type, error_message, {error_stack}); // Modified by Ying. We have do it!
-            }
-            cb(kernel_res);
-            return;
-        }
-
-        if (!config.silent)
-        {
-            const bool with_result = result_json["with_result"].get<bool>();
-            nl::json pub_data = result_json["pub_data"];
-            publish_execution_result_ext(request_context, execution_counter, std::move(pub_data), nl::json::object()); // Modified by Ying. We have do it!
-        }
-
-        auto reply = xeus::create_successful_reply(nl::json::array(), nl::json::object());
-        cb(reply);
-    }
-
-    void interpreter::configure_impl()
-    {
-        emscripten::val::module_property("_configure")();
-    }
-
-    nl::json interpreter::is_complete_request_impl(const std::string & /*cod*/)
-    {
-        // Insert code here to validate the ``code``
-        // and use `create_is_complete_reply` with the corresponding status
-        // "unknown", "incomplete", "invalid", "complete"
-        return xeus::create_is_complete_reply("complete" /*status*/, "   " /*indent*/);
-    }
-
-    nl::json interpreter::complete_request_impl(const std::string &code,
-                                                int cursor_pos)
-    {
-        const nl::json result_json = emscripten::val::module_property("_complete_request")(code, cursor_pos).as<nl::json>();
-        auto matches = result_json["matches"];
-        auto cursor_start = result_json["cursor_start"];
-        auto cursor_end = result_json["cursor_end"];
-        auto status = result_json["status"];
-
-        std::cout << "found #" << matches.size() << std::endl;
-
-        return xeus::create_complete_reply(
-            matches,
-            cursor_start,
-            cursor_end);
-    }
-
-    nl::json interpreter::inspect_request_impl(const std::string & /*code*/,
-                                               int /*cursor_pos*/,
-                                               int /*detail_level*/)
-    {
-        return xeus::create_inspect_reply(false /*found*/,
-                                          {{std::string("text/plain"), std::string("hello!")}}, /*data*/
-                                          {{std::string("text/plain"), std::string("hello!")}}  /*meta-data*/
-        );
-    }
-    void interpreter::shutdown_request_impl()
-    {
-        // std::cout << "Bye!!" << std::endl;
-    }
-
-    nl::json interpreter::kernel_info_request_impl()
-    {
-
-        const std::string protocol_version = "5.3";
-        const std::string implementation = "AI"; //"xjavascript";
-        const std::string implementation_version = XEUS_JAVASCRIPT_VERSION;
-        const std::string language_name = "ipythongfm";            //"markdown";//"javascript";
-        const std::string language_version = "";                   //"ES6";
-        const std::string language_mimetype = "text/x-ipythongfm"; // text/x-markdown";//"text/x-javascript";;etype for GitHub Flavored Markdown (GFM)
-        const std::string language_file_extension = "md";          //"js";;
-        const std::string language_pygments_lexer = "";
-        const std::string language_codemirror_mode = "markdown";
-        const std::string language_nbconvert_exporter = "";
-        const std::string banner = "AI"; //"xjavascript";
-        const bool debugger = false;
-
-        const nl::json help_links = nl::json::array();
-
-        return xeus::create_info_reply(
-            protocol_version,
-            implementation,
-            implementation_version,
-            language_name,
-            language_version,
-            language_mimetype,
-            language_file_extension,
-            language_pygments_lexer,
-            language_codemirror_mode,
-            language_nbconvert_exporter,
-            banner,
-            debugger,
-            help_links);
-    }
-
     nl::json interpreter::decode_sse_str(const std::string &sse_data_str, const std::string &session_id, xeus::xrequest_context request_context)
     {
         nl::json dataObj = nl::json::parse(sse_data_str);
@@ -514,141 +582,56 @@ namespace xeus_javascript
         // return snapshots[session_id];
     }
 
-    void export_xinterpreter()
+void export_xinterpreter()
     {
-        em::class_<xeus::xrequest_context>("xrequest_context")
-            .function("header", &xeus::xrequest_context::header);
+
+
+        em::class_<xeus::execute_request_config>("execute_request_config")
+            .constructor<>()
+            .property("silent", &xeus::execute_request_config::silent)
+            .property("store_history", &xeus::execute_request_config::store_history)
+            .property("allow_stdin", &xeus::execute_request_config::allow_stdin)
+        ;
+
+        // em::class_<xeus::xinterpreter>("xinterpreter")
+        //     .function("publish_stream", &interpreter::publish_stream_ext)
+        //     .function("display_data", &interpreter::display_data_ext)
+        //     .function("update_display_data", &interpreter::update_display_data_ext)
+        //     .function("publish_execution_error", &interpreter::publish_execution_error_ext)
+            //         .function("initExecutionResult", &interpreter::initExecutionResult)         // Added for decoding sse
+            // .function("getExecutionResult", &interpreter::getExecutionResult)           // Added for decoding sse
+            // .function("getJSExecutionResult4AI", &interpreter::getJSExecutionResult4AI) // Added for decoding sse
+
+            // .function("publish_execution_result", &interpreter::publish_execution_result_ext);
 
         em::class_<xeus::xinterpreter>("xinterpreter")
-            .function("publish_stream", &interpreter::publish_stream_ext)
-            .function("display_data", &interpreter::display_data_ext)
-            .function("update_display_data", &interpreter::update_display_data_ext)
-            .function("publish_execution_error", &interpreter::publish_execution_error_ext)
+            .function("publish_stream", &interpreter::publish_stream)
+            .function("display_data", &interpreter::display_data)
+            .function("update_display_data", &interpreter::update_display_data)
+            .function("publish_execution_result", &interpreter::publish_execution_result)            
             .function("decode_sse_str", &interpreter::decode_sse_str) // Added for decoding sse
+        ;
 
-            .function("initExecutionResult", &interpreter::initExecutionResult)         // Added for decoding sse
-            .function("getExecutionResult", &interpreter::getExecutionResult)           // Added for decoding sse
-            .function("getJSExecutionResult4AI", &interpreter::getJSExecutionResult4AI) // Added for decoding sse
+        em::class_<send_reply_callback_wrapper>("send_reply_callback_wrapper")
+            .function("call", &send_reply_callback_wrapper::call)
+            .function("reply_success", &send_reply_callback_wrapper::reply_success)
+            .function("reply_error", &send_reply_callback_wrapper::reply_error)
+        ;
 
-            .function("publish_execution_result", &interpreter::publish_execution_result_ext);
+        em::class_<interpreter, em::base<xeus::xinterpreter>>("Iterpreter")
+            .function("publish_execution_error", &interpreter::js_publish_execution_error)
+        ;
 
-        em::class_<interpreter, em::base<xeus::xinterpreter>>("Iterpreter");
 
         // get the interpreter
-        em::function("_get_interpreter", em::select_overload<interpreter *()>([]() -> interpreter *
-                                                                              {
+        em::function("_get_interpreter", em::select_overload<interpreter*()>(
+            []() -> interpreter* {
                 auto i =  static_cast<interpreter*>(&xeus::get_interpreter());
-                return i; }),
-                     em::allow_raw_pointers());
+                return i;
+            }
+        ), em::allow_raw_pointers());
+
     }
-
-    void interpreter::publish_stream_ext(xeus::xrequest_context request_context, const std::string &stream_name, const std::string &stream_text)
-    {
-        // std::cout << "Child class publish_stream called" << std::endl;
-
-        if (stream_name == "stdout")
-        {
-            exec_result.std_out.push_back(stream_text);
-        }
-        else if (stream_name == "stderr")
-        {
-            exec_result.std_err.push_back(stream_text);
-        }
-        else
-        {
-            throw std::runtime_error("Unsupported stream name: " + stream_name);
-        }
-
-        // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
-
-        publish_stream(request_context, stream_name, stream_text);
-    }
-
-    void interpreter::display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient)
-    {
-        // std::cout << "Child class display_data called" << std::endl;
-
-        DisplayData display_data1{data, metadata, transient};
-        exec_result.displays.push_back(display_data1);
-
-        // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
-
-        display_data(request_context, data, metadata, transient);
-    }
-
-    void interpreter::update_display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient)
-    {
-        // std::cout << "Child class update_display_data called" << std::endl;
-
-        DisplayData display_data1{data, metadata, transient};
-        exec_result.displays.push_back(display_data1);
-
-        // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
-
-        update_display_data(request_context, data, metadata, transient);
-    }
-
-    void interpreter::publish_execution_result_ext(xeus::xrequest_context request_context, int execution_count, json data, json metadata)
-    {
-        // std::cout << "Child class publish_execution_result called" << std::endl;
-        // std::cout << "Json data:" << data << std::endl;
-
-        exec_result.result = data;
-
-        // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
-
-        // std::cout << "Child class publish_execution_result called 2" << std::endl;
-        publish_execution_result(request_context, execution_count, data, metadata);
-        // std::cout << "Child class publish_execution_result called 3" << std::endl;
-
-        // auto result_promise = emscripten::val::module_property("_call_user_code")(request_context_copy, code);
-    }
-
-    void interpreter::publish_execution_error_ext(xeus::xrequest_context request_context, const std::string &error_name, const std::string &error_value, const std::vector<std::string> &trace_back)
-    {
-        // std::cout << "Child class publish_execution_error called" << std::endl;
-
-        std::string combined_traceback = std::accumulate(trace_back.begin(), trace_back.end(), std::string(), [](const std::string &a, const std::string &b)
-                                                         { return a + (a.length() > 0 ? "\n" : "") + b; });
-
-        exec_result.error = error_name + ": " + error_value + "\n" + combined_traceback;
-
-        // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
-
-        // std::cout << "Child class publish_execution_error called 2" << std::endl;
-        publish_execution_error(request_context, error_name, error_value, trace_back);
-    }
-
-    // void interpreter::initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user")
-    // {
-    //     // exec_result= exec_result("", "", "user") ;
-    // }
-
-    EnvExecution interpreter::getExecutionResult()
-    {
-        return exec_result;
-    }
-
-    // std::string interpreter::getJSExecutionResult4AI(const std::string &markdown_language)
-    nl::json interpreter::getJSExecutionResult4AI()
-    {
-        std::string markdown_language = "JavaScript";
-
-        // return "This is a fake getJSExecutionResult4AI";
-        // std::cout << "exec_result.code:" << exec_result.code << std::endl;
-        xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result, nullptr);
-        // std::cout << "result.code:" << result.code << std::endl;
-
-        const auto results4AI = xeus_javascript::format_code_output(result, 0, true, "", "", markdown_language);
-
-        std::cout << "results4AI in cpp:" << results4AI << std::endl;
-
-        // std::string results4AI="test";
-        // const nlohmann::json 
-        result4AI_json = { {"value", results4AI} };
-        return result4AI_json;
-    };
-};
 
 bool isCurrentDateInRange(const std::chrono::system_clock::time_point &start, const std::chrono::system_clock::time_point &end)
 {
@@ -666,3 +649,114 @@ std::chrono::system_clock::time_point createTimePoint(int year, int month, int d
     // 使用系统时钟创建 time_point
     return std::chrono::system_clock::from_time_t(std::mktime(&timeinfo));
 }
+
+//TODO: To cleanup the ext of messaging or refine them
+
+void interpreter::publish_stream_ext(xeus::xrequest_context request_context, const std::string &stream_name, const std::string &stream_text)
+//     {
+//         // std::cout << "Child class publish_stream called" << std::endl;
+
+//         if (stream_name == "stdout")
+//         {
+//             exec_result.std_out.push_back(stream_text);
+//         }
+//         else if (stream_name == "stderr")
+//         {
+//             exec_result.std_err.push_back(stream_text);
+//         }
+//         else
+//         {
+//             throw std::runtime_error("Unsupported stream name: " + stream_name);
+//         }
+
+//         // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
+
+//         publish_stream(request_context, stream_name, stream_text);
+//     }
+
+//     void interpreter::display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient)
+//     {
+//         // std::cout << "Child class display_data called" << std::endl;
+
+//         DisplayData display_data1{data, metadata, transient};
+//         exec_result.displays.push_back(display_data1);
+
+//         // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
+
+//         display_data(request_context, data, metadata, transient);
+//     }
+
+//     void interpreter::update_display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient)
+//     {
+//         // std::cout << "Child class update_display_data called" << std::endl;
+
+//         DisplayData display_data1{data, metadata, transient};
+//         exec_result.displays.push_back(display_data1);
+
+//         // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
+
+//         update_display_data(request_context, data, metadata, transient);
+//     }
+
+//     void interpreter::publish_execution_result_ext(xeus::xrequest_context request_context, int execution_count, json data, json metadata)
+//     {
+//         // std::cout << "Child class publish_execution_result called" << std::endl;
+//         // std::cout << "Json data:" << data << std::endl;
+
+//         exec_result.result = data;
+
+//         // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
+
+//         // std::cout << "Child class publish_execution_result called 2" << std::endl;
+//         publish_execution_result(request_context, execution_count, data, metadata);
+//         // std::cout << "Child class publish_execution_result called 3" << std::endl;
+
+//         // auto result_promise = emscripten::val::module_property("_call_user_code")(request_context_copy, code);
+//     }
+
+//     void interpreter::publish_execution_error_ext(xeus::xrequest_context request_context, const std::string &error_name, const std::string &error_value, const std::vector<std::string> &trace_back)
+//     {
+//         // std::cout << "Child class publish_execution_error called" << std::endl;
+
+//         std::string combined_traceback = std::accumulate(trace_back.begin(), trace_back.end(), std::string(), [](const std::string &a, const std::string &b)
+//                                                          { return a + (a.length() > 0 ? "\n" : "") + b; });
+
+//         exec_result.error = error_name + ": " + error_value + "\n" + combined_traceback;
+
+//         // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
+
+//         // std::cout << "Child class publish_execution_error called 2" << std::endl;
+//         publish_execution_error(request_context, error_name, error_value, trace_back);
+//     }
+
+//     // void interpreter::initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user")
+//     // {
+//     //     // exec_result= exec_result("", "", "user") ;
+//     // }
+
+//     EnvExecution interpreter::getExecutionResult()
+//     {
+//         return exec_result;
+//     }
+
+//     // std::string interpreter::getJSExecutionResult4AI(const std::string &markdown_language)
+//     nl::json interpreter::getJSExecutionResult4AI()
+//     {
+//         std::string markdown_language = "JavaScript";
+
+//         // return "This is a fake getJSExecutionResult4AI";
+//         // std::cout << "exec_result.code:" << exec_result.code << std::endl;
+//         xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result, nullptr);
+//         // std::cout << "result.code:" << result.code << std::endl;
+
+//         const auto results4AI = xeus_javascript::format_code_output(result, 0, true, "", "", markdown_language);
+
+//         std::cout << "results4AI in cpp:" << results4AI << std::endl;
+
+//         // std::string results4AI="test";
+//         // const nlohmann::json
+//         result4AI_json = {{"value", results4AI}};
+//         return result4AI_json;
+//     };
+// };
+
