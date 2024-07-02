@@ -607,7 +607,7 @@ namespace xeus_javascript
 
     // TODO: To cleanup the ext of messaging or refine them
 
-    void interpreter::publish_stream_ext(xeus::xrequest_context request_context, const std::string &stream_name, const std::string &stream_text)
+    // void interpreter::publish_stream_ext(xeus::xrequest_context request_context, const std::string &stream_name, const std::string &stream_text)
     //     {
     //         // std::cout << "Child class publish_stream called" << std::endl;
 
