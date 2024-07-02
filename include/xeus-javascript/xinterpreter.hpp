@@ -185,7 +185,7 @@ namespace xeus_javascript
 
         std::unordered_map<std::string, nlohmann::json> snapshots;
 
-        nlohmann::json decode_sse_str(const std::string &sse_data_str, const std::string &session_id, xeus::xrequest_context request_context);
+        nlohmann::json decode_sse_str(const std::string &sse_data_str, const std::string &session_id);
         // Added to memorize published messages
         // void publish_stream_ext(xeus::xrequest_context request_context, const std::string &name, const std::string &text);
         // void display_data_ext(xeus::xrequest_context request_context, nl::json data, nl::json metadata, nl::json transient);
