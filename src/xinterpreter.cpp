@@ -575,13 +575,15 @@ namespace xeus_javascript
             // std::cout<<"dataObj[t] :"<<dataObj["t"] <<std::endl;
             // std::cout<<"snapshots[display_id]:"<<snapshots[display_id]<<std::endl;
             // TODO: To automatically add text/plain property!!
-            update_display_data_ext(request_context, snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
+            //update_display_data_ext(request_context, snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
+            update_display_data(request_context, snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
         }
         else
         {
             //  std::cout<<"diaplay"<<std::endl;
             // TODO: To automatically add text/plain property!!
-            display_data_ext(request_context, snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
+            // display_data_ext(request_context, snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
+            display_data(request_context, snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
         }
 
         return snapshots[display_id];

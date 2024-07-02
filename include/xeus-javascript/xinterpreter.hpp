@@ -187,14 +187,14 @@ namespace xeus_javascript
 
         nlohmann::json decode_sse_str(const std::string &sse_data_str, const std::string &session_id, xeus::xrequest_context request_context);
         // Added to memorize published messages
-        void publish_stream_ext(xeus::xrequest_context request_context, const std::string &name, const std::string &text);
-        void display_data_ext(xeus::xrequest_context request_context, nl::json data, nl::json metadata, nl::json transient);
-        void update_display_data_ext(xeus::xrequest_context request_context, nl::json data, nl::json metadata, nl::json transient);
-        void publish_execution_result_ext(xeus::xrequest_context request_context, int execution_count, nl::json data, nl::json metadata);
-        void publish_execution_error_ext(xeus::xrequest_context request_context,
-                                         const std::string &ename,
-                                         const std::string &evalue,
-                                         const std::vector<std::string> &trace_back);
+        // void publish_stream_ext(xeus::xrequest_context request_context, const std::string &name, const std::string &text);
+        // void display_data_ext(xeus::xrequest_context request_context, nl::json data, nl::json metadata, nl::json transient);
+        // void update_display_data_ext(xeus::xrequest_context request_context, nl::json data, nl::json metadata, nl::json transient);
+        // void publish_execution_result_ext(xeus::xrequest_context request_context, int execution_count, nl::json data, nl::json metadata);
+        // void publish_execution_error_ext(xeus::xrequest_context request_context,
+        //                                  const std::string &ename,
+        //                                  const std::string &evalue,
+        //                                  const std::vector<std::string> &trace_back);
 
     protected:
 
