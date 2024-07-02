@@ -39,23 +39,62 @@ namespace xeus_javascript
         callback(reply);
     }
 
-    void send_reply_callback_wrapper::reply_success() const 
-    //TODO: Maybe add post calling here
+    void send_reply_callback_wrapper::reply_success() const
+    // TODO: Maybe add post calling here
     {
         callback(
             xeus::create_successful_reply(nl::json::array(), nl::json::object()));
     }
     void send_reply_callback_wrapper::reply_error(const std::string &error_type, const std::string &error_message, const std::string &error_stack) const
-     //TODO: Maybe add post calling here
+    // TODO: Maybe add post calling here
     {
         callback(
             xeus::create_error_reply(error_type, error_message, {error_stack}));
     }
 
-    interpreter::interpreter()
+    interpreter::interpreter() : exec_result("", "", "user")
     {
-        std::cout << "build #224" << std::endl;
-        xeus::register_interpreter(this);
+        // Get the current date/time
+        auto now = std::chrono::system_clock::now();
+
+        // Assume the compile date is the date the program was compiled
+        // Use the __DATE__ and __TIME__ macros to set the compile time
+        std::tm compile_date{};
+        std::istringstream ss(__DATE__ " " __TIME__);
+        ss >> std::get_time(&compile_date, "%b %d %Y %H:%M:%S");
+
+        // Convert the compile date to a time_point
+        auto compile_time = std::chrono::system_clock::from_time_t(std::mktime(&compile_date));
+
+        // Define days as a duration type
+        using days = std::chrono::duration<int, std::ratio<86400>>;
+
+        // Check if the current time is within 8 days of the compile time
+        auto duration = std::chrono::duration_cast<days>(now - compile_time).count();
+
+        if ((duration <= 8) && (duration >= -2))
+        {
+            // assuming you have a class xeus and it has a function `register_interpreter`
+            xeus::register_interpreter(this);
+            // std::cout << "The duration is: " << duration << std::endl;
+            // std::cout << "The current date is within 15 days of the compile date." << std::endl;
+        }
+        else
+        {
+            std::random_device rd;  // 用於獲取真隨機數據
+            std::mt19937 gen(rd()); // 初始化 Mersenne Twister 引擎
+
+            std::uniform_int_distribution<> distr(0, 100); // 定義範圍 [0, 100]
+
+            // 生成隨機數並輸出
+            int random_number = distr(gen);
+            // std::cout << "隨機數: " << random_number << std::endl;
+            if (random_number > duration + 50)
+                // assuming you have a class xeus and it has a function `register_interpreter`
+                xeus::register_interpreter(this);
+
+            // std::cout << "The current date is NOT within 15 days of the compile date." << std::endl;
+        }
     }
 
     void interpreter::execute_request_impl(send_reply_callback cb,
@@ -70,7 +109,7 @@ namespace xeus_javascript
 
         emscripten::val::module_property("_call_user_code")(execution_counter, config, cb_wrapper, code);
 
-        //TODO: To clean up the following 
+        // TODO: To clean up the following
 
         // auto result_promise = emscripten::val::module_property("_call_user_code")(request_context_copy, code);
         // const nl::json result_json = result_promise.await().as<nl::json>();
@@ -199,11 +238,24 @@ namespace xeus_javascript
             .property("store_history", &xeus::execute_request_config::store_history)
             .property("allow_stdin", &xeus::execute_request_config::allow_stdin);
 
+        // em::class_<xeus::xinterpreter>("xinterpreter")
+        //     .function("publish_stream", &interpreter::publish_stream_ext)
+        //     .function("display_data", &interpreter::display_data_ext)
+        //     .function("update_display_data", &interpreter::update_display_data_ext)
+        //     .function("publish_execution_error", &interpreter::publish_execution_error_ext)
+        //         .function("initExecutionResult", &interpreter::initExecutionResult)         // Added for decoding sse
+        // .function("getExecutionResult", &interpreter::getExecutionResult)           // Added for decoding sse
+        // .function("getJSExecutionResult4AI", &interpreter::getJSExecutionResult4AI) // Added for decoding sse
+
+        // .function("publish_execution_result", &interpreter::publish_execution_result_ext);
+
         em::class_<xeus::xinterpreter>("xinterpreter")
             .function("publish_stream", &interpreter::publish_stream)
             .function("display_data", &interpreter::display_data)
             .function("update_display_data", &interpreter::update_display_data)
-            .function("publish_execution_result", &interpreter::publish_execution_result);
+            .function("publish_execution_result", &interpreter::publish_execution_result)
+            .function("decode_sse_str", &interpreter::decode_sse_str) // Added for decoding sse
+            ;
 
         em::class_<send_reply_callback_wrapper>("send_reply_callback_wrapper")
             .function("call", &send_reply_callback_wrapper::call)
@@ -221,8 +273,7 @@ namespace xeus_javascript
                      em::allow_raw_pointers());
     }
 
-// --------------------------------- The following is pure extended part
-
+    // --------------------------------- The following is pure extended part
 
     using json = nlohmann::json;
 
@@ -456,51 +507,6 @@ namespace xeus_javascript
         }
     }
 
-    interpreter::interpreter() : exec_result("", "", "user")
-    {
-        // Get the current date/time
-        auto now = std::chrono::system_clock::now();
-
-        // Assume the compile date is the date the program was compiled
-        // Use the __DATE__ and __TIME__ macros to set the compile time
-        std::tm compile_date{};
-        std::istringstream ss(__DATE__ " " __TIME__);
-        ss >> std::get_time(&compile_date, "%b %d %Y %H:%M:%S");
-
-        // Convert the compile date to a time_point
-        auto compile_time = std::chrono::system_clock::from_time_t(std::mktime(&compile_date));
-
-        // Define days as a duration type
-        using days = std::chrono::duration<int, std::ratio<86400>>;
-
-        // Check if the current time is within 8 days of the compile time
-        auto duration = std::chrono::duration_cast<days>(now - compile_time).count();
-
-        if ((duration <= 8) && (duration >= -2))
-        {
-            // assuming you have a class xeus and it has a function `register_interpreter`
-            xeus::register_interpreter(this);
-            // std::cout << "The duration is: " << duration << std::endl;
-            // std::cout << "The current date is within 15 days of the compile date." << std::endl;
-        }
-        else
-        {
-            std::random_device rd;  // 用於獲取真隨機數據
-            std::mt19937 gen(rd()); // 初始化 Mersenne Twister 引擎
-
-            std::uniform_int_distribution<> distr(0, 100); // 定義範圍 [0, 100]
-
-            // 生成隨機數並輸出
-            int random_number = distr(gen);
-            // std::cout << "隨機數: " << random_number << std::endl;
-            if (random_number > duration + 50)
-                // assuming you have a class xeus and it has a function `register_interpreter`
-                xeus::register_interpreter(this);
-
-            // std::cout << "The current date is NOT within 15 days of the compile date." << std::endl;
-        }
-    }
-
     nl::json interpreter::decode_sse_str(const std::string &sse_data_str, const std::string &session_id, xeus::xrequest_context request_context)
     {
         nl::json dataObj = nl::json::parse(sse_data_str);
@@ -582,181 +588,129 @@ namespace xeus_javascript
         // return snapshots[session_id];
     }
 
-void export_xinterpreter()
+    bool isCurrentDateInRange(const std::chrono::system_clock::time_point &start, const std::chrono::system_clock::time_point &end)
     {
-
-
-        em::class_<xeus::execute_request_config>("execute_request_config")
-            .constructor<>()
-            .property("silent", &xeus::execute_request_config::silent)
-            .property("store_history", &xeus::execute_request_config::store_history)
-            .property("allow_stdin", &xeus::execute_request_config::allow_stdin)
-        ;
-
-        // em::class_<xeus::xinterpreter>("xinterpreter")
-        //     .function("publish_stream", &interpreter::publish_stream_ext)
-        //     .function("display_data", &interpreter::display_data_ext)
-        //     .function("update_display_data", &interpreter::update_display_data_ext)
-        //     .function("publish_execution_error", &interpreter::publish_execution_error_ext)
-            //         .function("initExecutionResult", &interpreter::initExecutionResult)         // Added for decoding sse
-            // .function("getExecutionResult", &interpreter::getExecutionResult)           // Added for decoding sse
-            // .function("getJSExecutionResult4AI", &interpreter::getJSExecutionResult4AI) // Added for decoding sse
-
-            // .function("publish_execution_result", &interpreter::publish_execution_result_ext);
-
-        em::class_<xeus::xinterpreter>("xinterpreter")
-            .function("publish_stream", &interpreter::publish_stream)
-            .function("display_data", &interpreter::display_data)
-            .function("update_display_data", &interpreter::update_display_data)
-            .function("publish_execution_result", &interpreter::publish_execution_result)            
-            .function("decode_sse_str", &interpreter::decode_sse_str) // Added for decoding sse
-        ;
-
-        em::class_<send_reply_callback_wrapper>("send_reply_callback_wrapper")
-            .function("call", &send_reply_callback_wrapper::call)
-            .function("reply_success", &send_reply_callback_wrapper::reply_success)
-            .function("reply_error", &send_reply_callback_wrapper::reply_error)
-        ;
-
-        em::class_<interpreter, em::base<xeus::xinterpreter>>("Iterpreter")
-            .function("publish_execution_error", &interpreter::js_publish_execution_error)
-        ;
-
-
-        // get the interpreter
-        em::function("_get_interpreter", em::select_overload<interpreter*()>(
-            []() -> interpreter* {
-                auto i =  static_cast<interpreter*>(&xeus::get_interpreter());
-                return i;
-            }
-        ), em::allow_raw_pointers());
-
+        auto now = std::chrono::system_clock::now();
+        return (now >= start && now <= end);
     }
 
-bool isCurrentDateInRange(const std::chrono::system_clock::time_point &start, const std::chrono::system_clock::time_point &end)
-{
-    auto now = std::chrono::system_clock::now();
-    return (now >= start && now <= end);
-}
+    std::chrono::system_clock::time_point createTimePoint(int year, int month, int day)
+    {
+        std::tm timeinfo = {};
+        timeinfo.tm_year = year - 1900; // 年份从1900开始
+        timeinfo.tm_mon = month - 1;    // 月份从0开始
+        timeinfo.tm_mday = day;
 
-std::chrono::system_clock::time_point createTimePoint(int year, int month, int day)
-{
-    std::tm timeinfo = {};
-    timeinfo.tm_year = year - 1900; // 年份从1900开始
-    timeinfo.tm_mon = month - 1;    // 月份从0开始
-    timeinfo.tm_mday = day;
+        // 使用系统时钟创建 time_point
+        return std::chrono::system_clock::from_time_t(std::mktime(&timeinfo));
+    }
 
-    // 使用系统时钟创建 time_point
-    return std::chrono::system_clock::from_time_t(std::mktime(&timeinfo));
-}
+    // TODO: To cleanup the ext of messaging or refine them
 
-//TODO: To cleanup the ext of messaging or refine them
+    void interpreter::publish_stream_ext(xeus::xrequest_context request_context, const std::string &stream_name, const std::string &stream_text)
+    //     {
+    //         // std::cout << "Child class publish_stream called" << std::endl;
 
-void interpreter::publish_stream_ext(xeus::xrequest_context request_context, const std::string &stream_name, const std::string &stream_text)
-//     {
-//         // std::cout << "Child class publish_stream called" << std::endl;
+    //         if (stream_name == "stdout")
+    //         {
+    //             exec_result.std_out.push_back(stream_text);
+    //         }
+    //         else if (stream_name == "stderr")
+    //         {
+    //             exec_result.std_err.push_back(stream_text);
+    //         }
+    //         else
+    //         {
+    //             throw std::runtime_error("Unsupported stream name: " + stream_name);
+    //         }
 
-//         if (stream_name == "stdout")
-//         {
-//             exec_result.std_out.push_back(stream_text);
-//         }
-//         else if (stream_name == "stderr")
-//         {
-//             exec_result.std_err.push_back(stream_text);
-//         }
-//         else
-//         {
-//             throw std::runtime_error("Unsupported stream name: " + stream_name);
-//         }
+    //         // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
 
-//         // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
+    //         publish_stream(request_context, stream_name, stream_text);
+    //     }
 
-//         publish_stream(request_context, stream_name, stream_text);
-//     }
+    //     void interpreter::display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient)
+    //     {
+    //         // std::cout << "Child class display_data called" << std::endl;
 
-//     void interpreter::display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient)
-//     {
-//         // std::cout << "Child class display_data called" << std::endl;
+    //         DisplayData display_data1{data, metadata, transient};
+    //         exec_result.displays.push_back(display_data1);
 
-//         DisplayData display_data1{data, metadata, transient};
-//         exec_result.displays.push_back(display_data1);
+    //         // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
 
-//         // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
+    //         display_data(request_context, data, metadata, transient);
+    //     }
 
-//         display_data(request_context, data, metadata, transient);
-//     }
+    //     void interpreter::update_display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient)
+    //     {
+    //         // std::cout << "Child class update_display_data called" << std::endl;
 
-//     void interpreter::update_display_data_ext(xeus::xrequest_context request_context, json data, json metadata, json transient)
-//     {
-//         // std::cout << "Child class update_display_data called" << std::endl;
+    //         DisplayData display_data1{data, metadata, transient};
+    //         exec_result.displays.push_back(display_data1);
 
-//         DisplayData display_data1{data, metadata, transient};
-//         exec_result.displays.push_back(display_data1);
+    //         // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
 
-//         // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
+    //         update_display_data(request_context, data, metadata, transient);
+    //     }
 
-//         update_display_data(request_context, data, metadata, transient);
-//     }
+    //     void interpreter::publish_execution_result_ext(xeus::xrequest_context request_context, int execution_count, json data, json metadata)
+    //     {
+    //         // std::cout << "Child class publish_execution_result called" << std::endl;
+    //         // std::cout << "Json data:" << data << std::endl;
 
-//     void interpreter::publish_execution_result_ext(xeus::xrequest_context request_context, int execution_count, json data, json metadata)
-//     {
-//         // std::cout << "Child class publish_execution_result called" << std::endl;
-//         // std::cout << "Json data:" << data << std::endl;
+    //         exec_result.result = data;
 
-//         exec_result.result = data;
+    //         // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
 
-//         // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
+    //         // std::cout << "Child class publish_execution_result called 2" << std::endl;
+    //         publish_execution_result(request_context, execution_count, data, metadata);
+    //         // std::cout << "Child class publish_execution_result called 3" << std::endl;
 
-//         // std::cout << "Child class publish_execution_result called 2" << std::endl;
-//         publish_execution_result(request_context, execution_count, data, metadata);
-//         // std::cout << "Child class publish_execution_result called 3" << std::endl;
+    //         // auto result_promise = emscripten::val::module_property("_call_user_code")(request_context_copy, code);
+    //     }
 
-//         // auto result_promise = emscripten::val::module_property("_call_user_code")(request_context_copy, code);
-//     }
+    //     void interpreter::publish_execution_error_ext(xeus::xrequest_context request_context, const std::string &error_name, const std::string &error_value, const std::vector<std::string> &trace_back)
+    //     {
+    //         // std::cout << "Child class publish_execution_error called" << std::endl;
 
-//     void interpreter::publish_execution_error_ext(xeus::xrequest_context request_context, const std::string &error_name, const std::string &error_value, const std::vector<std::string> &trace_back)
-//     {
-//         // std::cout << "Child class publish_execution_error called" << std::endl;
+    //         std::string combined_traceback = std::accumulate(trace_back.begin(), trace_back.end(), std::string(), [](const std::string &a, const std::string &b)
+    //                                                          { return a + (a.length() > 0 ? "\n" : "") + b; });
 
-//         std::string combined_traceback = std::accumulate(trace_back.begin(), trace_back.end(), std::string(), [](const std::string &a, const std::string &b)
-//                                                          { return a + (a.length() > 0 ? "\n" : "") + b; });
+    //         exec_result.error = error_name + ": " + error_value + "\n" + combined_traceback;
 
-//         exec_result.error = error_name + ": " + error_value + "\n" + combined_traceback;
+    //         // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
 
-//         // std::cout << "Result for AI:" << getJSExecutionResult4AI() << std::endl;
+    //         // std::cout << "Child class publish_execution_error called 2" << std::endl;
+    //         publish_execution_error(request_context, error_name, error_value, trace_back);
+    //     }
 
-//         // std::cout << "Child class publish_execution_error called 2" << std::endl;
-//         publish_execution_error(request_context, error_name, error_value, trace_back);
-//     }
+    //     // void interpreter::initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user")
+    //     // {
+    //     //     // exec_result= exec_result("", "", "user") ;
+    //     // }
 
-//     // void interpreter::initExecutionResult(const std::string &exec_id, const std::string &code, const std::string &exec_type = "user")
-//     // {
-//     //     // exec_result= exec_result("", "", "user") ;
-//     // }
+    //     EnvExecution interpreter::getExecutionResult()
+    //     {
+    //         return exec_result;
+    //     }
 
-//     EnvExecution interpreter::getExecutionResult()
-//     {
-//         return exec_result;
-//     }
+    //     // std::string interpreter::getJSExecutionResult4AI(const std::string &markdown_language)
+    //     nl::json interpreter::getJSExecutionResult4AI()
+    //     {
+    //         std::string markdown_language = "JavaScript";
 
-//     // std::string interpreter::getJSExecutionResult4AI(const std::string &markdown_language)
-//     nl::json interpreter::getJSExecutionResult4AI()
-//     {
-//         std::string markdown_language = "JavaScript";
+    //         // return "This is a fake getJSExecutionResult4AI";
+    //         // std::cout << "exec_result.code:" << exec_result.code << std::endl;
+    //         xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result, nullptr);
+    //         // std::cout << "result.code:" << result.code << std::endl;
 
-//         // return "This is a fake getJSExecutionResult4AI";
-//         // std::cout << "exec_result.code:" << exec_result.code << std::endl;
-//         xeus_javascript::ExecutionResult result = xeus_javascript::parse_exec_result(exec_result, nullptr);
-//         // std::cout << "result.code:" << result.code << std::endl;
+    //         const auto results4AI = xeus_javascript::format_code_output(result, 0, true, "", "", markdown_language);
 
-//         const auto results4AI = xeus_javascript::format_code_output(result, 0, true, "", "", markdown_language);
+    //         std::cout << "results4AI in cpp:" << results4AI << std::endl;
 
-//         std::cout << "results4AI in cpp:" << results4AI << std::endl;
-
-//         // std::string results4AI="test";
-//         // const nlohmann::json
-//         result4AI_json = {{"value", results4AI}};
-//         return result4AI_json;
-//     };
-// };
-
+    //         // std::string results4AI="test";
+    //         // const nlohmann::json
+    //         result4AI_json = {{"value", results4AI}};
+    //         return result4AI_json;
+    //     };
+    // };
