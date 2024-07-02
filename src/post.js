@@ -337,8 +337,7 @@ function _configure() {
                 msg += " ";
             }
         }
-        // Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}\n`);
-        publish_stream(Module.get_request_context(), "stdout", `${msg}\n`);
+        Module.interpreter.publish_stream("stdout", `${msg}\n`);
     }
     // alias
     globalThis.pp = globalThis.pprint;
@@ -351,8 +350,7 @@ function _configure() {
                 msg += " ";
             }
         }
-        // Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}\n`);
-        publish_stream(Module.get_request_context(), "stdout", `${msg}\n`);
+        Module.interpreter.publish_stream("stdout", `${msg}\n`);
     }
     console.error = function (...args) {
         let msg = ""
@@ -362,8 +360,7 @@ function _configure() {
                 msg += " ";
             }
         }
-        //Module.interpreter.publish_stream(Module.get_request_context(), "stderr", `${msg}\n`);
-        publish_stream(Module.get_request_context(), "stderr", `${msg}\n`);
+        Module.interpreter.publish_stream("stderr", `${msg}\n`);
     }
 
     // add ijs to global scope
@@ -613,12 +610,10 @@ let ijs = {
     magic_imports: magic_imports,
     display: {
         display: function (data, metadata = {}, transient = {}) {
-            //Module.get_interpreter().display_data(Module.get_request_context(), data, metadata, transient);
-            display_data(Module.get_request_context(), data, metadata, transient);
+            Module.get_interpreter().display_data(data, metadata, transient);
         },
         update_display_data: function (data, metadata = {}, transient = {}) {
-            //Module.get_interpreter().update_display_data(Module.get_request_context(), data, metadata, transient);
-            update_display_data(Module.get_request_context(), data, metadata, transient);
+            Module.get_interpreter().update_display_data(data, metadata, transient);
         },
         mime_type: function (mime_type, data) {
             this.display({ mime_type: data });
@@ -700,8 +695,7 @@ let ijs = {
                 }
             }
             catch (err) {
-                //Module.interpreter.publish_stream(Module.get_request_context(), "stderr", `display error: ${err}\n`);
-                publish_stream(Module.get_request_context(), "stderr", `display error: ${err}\n`);
+                Module.interpreter.publish_stream("stderr", `display error: ${err}\n`);
             }
         }
 
@@ -1106,8 +1100,7 @@ function _config_user() {
                 msg += " ";
             }
         }
-        //Module.interpreter.publish_stream(Module.get_request_context(), "stdout", `${msg}`);
-        publish_stream(Module.get_request_context(), "stdout", `${msg}`);
+        Module.interpreter.publish_stream("stdout", `${msg}`);
     }
 
     console.debug = function (...args) {
@@ -1935,7 +1928,7 @@ function _config_user() {
     //-----------------------------------------------------------------------------------------
 
     globalThis.decode_sse_str = function (sse_data_str, session_id) {
-        return Module.get_interpreter().decode_sse_str(sse_data_str, session_id, Module.get_request_context());
+        return Module.get_interpreter().decode_sse_str(sse_data_str, session_id);
     }
 
     globalThis.login = function (key) {

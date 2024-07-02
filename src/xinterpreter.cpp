@@ -507,7 +507,7 @@ namespace xeus_javascript
         }
     }
 
-    nl::json interpreter::decode_sse_str(const std::string &sse_data_str, const std::string &session_id, xeus::xrequest_context request_context)
+    nl::json interpreter::decode_sse_str(const std::string &sse_data_str, const std::string &session_id)
     {
         nl::json dataObj = nl::json::parse(sse_data_str);
         nl::json latestData = dataObj["d"];
@@ -576,14 +576,14 @@ namespace xeus_javascript
             // std::cout<<"snapshots[display_id]:"<<snapshots[display_id]<<std::endl;
             // TODO: To automatically add text/plain property!!
             //update_display_data_ext(request_context, snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
-            update_display_data(request_context, snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
+            update_display_data( snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
         }
         else
         {
             //  std::cout<<"diaplay"<<std::endl;
             // TODO: To automatically add text/plain property!!
             // display_data_ext(request_context, snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
-            display_data(request_context, snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
+            display_data(snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
         }
 
         return snapshots[display_id];
