@@ -253,7 +253,7 @@ function rewrite_import_statements(code, ast) {
 }
 
 
-function make_async_from_code(code, to_convert = false) {
+function make_async_from_code(code) {
 
     if (code.length == 0) {
         return {
@@ -262,15 +262,6 @@ function make_async_from_code(code, to_convert = false) {
         };
     }
 
-    if (to_convert)
-        code = anytext2js(code);
-
-    if (code.length == 0) {
-        return {
-            async_function: async function () { },
-            with_return: false
-        };
-    }
 
     const ast = globalThis["meriyah"].parseScript(code, {
         ranges: true,
@@ -385,6 +376,9 @@ async function _call_user_code(execution_counter, config, reply_callback, code) 
 
     try {
 
+        code = anytext2js(code);
+
+
         const ret = make_async_from_code(code);
         const async_function = ret.async_function;
 
@@ -443,52 +437,6 @@ async function _call_user_code(execution_counter, config, reply_callback, code) 
     }
 
 }
-
-async function _runCode(code, to_convert = false) {
-    // We may need a Linter to improve the response speed!!!
-
-    //TODO: Capture the running related messages, just like https://github.com/microsoft/TaskWeaver/blob/143fd2a301a240906fad0f5242bc8dc700be9392/taskweaver/ces/environment.py#L495
-    // We have to capture the messages at Kernel side instead of UI side for we need it at Kernel.
-
-    //TODO: return the displays as JSON text for AI also. 
-    // https://github.com/microsoft/TaskWeaver/blob/143fd2a301a240906fad0f5242bc8dc700be9392/taskweaver/ces/environment.py#L605
-    // const session_id = crypto.randomUUID();
-
-    // console.log(`code:${code}`);
-
-    // Module.interpreter.initExecutionResult(session_id, code, "user");
-
-    const result = await _call_user_code(code, to_convert); 
-
-    // console.log(`Before result for AI.`);
-
-    // const result4AI="";
-    // const result4AI = Module.get_interpreter().getJSExecutionResult4AI("JavaScript");
-
-    // console.log(`Type of Result for AI: ${typeof result4AI}.`);
-    // console.log(`Result for AI: ${result4AI}.`);
-
-    // return { result, result4AI };
-
-    if (!result.has_error) {
-        // added to capture the result -- Ying
-        // const result_json = await result_promise;
-        // const with_result = result_json.with_result;
-        // const pub_data = result_json.pub_data;
-
-        // Publishing execution result
-        publish_execution_result(/*request_context, execution_counter ,*/ result.data, {});
-        // added to capture the result -- Ying -end
-    } else {
-        // Publishing execution error
-        publish_execution_error(/*request_context,*/ result.error_type, result.error_message, result.error_stack);
-    }
-    return result;
-}
-
-globalThis._runCode = _runCode;
-
-
 
 
 function complete_line(code_line) {
@@ -745,6 +693,110 @@ function get_comm_manager() {
 Module.get_comm_manager = get_comm_manager;
 
 //======================================= Platform code Now =============================
+
+
+// We should define reply_callback for the code executor
+// The following code is c++ version for a normal code executor
+
+// void send_reply_callback_wrapper::call(const nl::json &reply) const
+// {
+//     callback(reply);
+// }
+
+// void send_reply_callback_wrapper::reply_success() const
+// // TODO: Maybe add post calling here
+// {
+//     callback(
+//         xeus::create_successful_reply(nl::json::array(), nl::json::object()));
+// }
+// void send_reply_callback_wrapper::reply_error(const std::string &error_type, const std::string &error_message, const std::string &error_stack) const
+// // TODO: Maybe add post calling here
+// {
+//     callback(
+//         xeus::create_error_reply(error_type, error_message, {error_stack}));
+// }
+
+
+async function call_javascript_code(/*execution_counter, config,  reply_callback,*/ code) {
+    // We may need a Linter to improve the response speed!!!
+
+    //TODO: Capture the running related messages, just like https://github.com/microsoft/TaskWeaver/blob/143fd2a301a240906fad0f5242bc8dc700be9392/taskweaver/ces/environment.py#L495
+    // We have to capture the messages at Kernel side instead of UI side for we need it at Kernel.
+
+    //TODO: return the displays as JSON text for AI also. 
+    // https://github.com/microsoft/TaskWeaver/blob/143fd2a301a240906fad0f5242bc8dc700be9392/taskweaver/ces/environment.py#L605
+
+
+    try {
+
+        const ret = make_async_from_code(code);
+        const async_function = ret.async_function;
+
+        let result_promise = async_function();
+
+        let data = {};
+
+        if (ret.with_return) {
+            let result_holder = await result_promise;
+            let result = result_holder[0];
+            data = Module["ijs"]["get_mime_bundle"](result);
+            // if (!config.silent) {
+            //  Module.get_interpreter().publish_execution_result(execution_counter, data, {});
+            // }
+            publish_execution_result(/*request_context, execution_counter ,*/ result.data, {});
+            // added to capture the result -- Ying -end
+
+
+        }
+        else {
+            await result_promise;
+        }
+        // reply_callback.reply_success();
+    }
+    catch (err) {
+
+        // if the error is an integer,  then
+        // its a c++ exception ptr
+        // so we need to get the error message
+
+        if (typeof err === "number") {
+            let msg = Module["get_exception_message"](err);
+
+            // if promise
+            if (msg instanceof Promise) {
+                msg = await msg;
+            }
+            //Module.get_interpreter().publish_execution_error("C++ Exception", `${msg}`, "");
+            publish_execution_error("C++ Exception", `${msg}`, "");
+            // reply_callback.reply_error("C++ Exception", `${msg}`, "");
+        }
+        else {
+            // remove a bunch of noise from the stack
+            let err_stack_str = `${err.stack || ""}`;
+            let err_stack_lines = err_stack_str.split("\n");
+            let used_lines = [];
+            for (const line of err_stack_lines) {
+                if (line.includes("make_async_from_code ")) {
+                    break;
+                }
+                used_lines.push(line);
+            }
+            err_stack_str = used_lines.join("\n");
+            // Module.get_interpreter().publish_execution_error(`${err.name || "UnkwownError"}`, `${err.message || ""}`, `${err_stack_str}`);
+            publish_execution_error(`${err.name || "UnkwownError"}`, `${err.message || ""}`, `${err_stack_str}`);
+            // reply_callback.reply_error(`${err.name || "UnkwownError"}`, `${err.message || ""}`, `${err_stack_str}`);
+        }
+    }
+    finally {
+        // config.delete();
+        // reply_callback.delete();
+    }
+
+}
+
+globalThis.call_javascript_code = call_javascript_code;
+
+
 
 //import { AIEngine } from './AIEngine';
 globalThis.AIEngine = {
@@ -1563,7 +1615,7 @@ function _config_user() {
 
     AIEngine.hiddenFuncs = getFunctionsDict({}); //All above functions will be ignored in AI Language!
 
-    
+
     //======================================= Built-in Functions Now =============================
 
     //-------------------------------------------------- built-in functions ---------------------------------------------------------
@@ -1721,8 +1773,8 @@ function _config_user() {
                 };
 
                 // console.debug(`---pre ---`);
-                // const { result_json, result4AI } = await _runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
-                const result_json = await _runCode(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
+                // const { result_json, result4AI } = await call_javascript_code(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
+                const result_json = await call_javascript_code(jsCode); //TODO: we have to deal with potential error and failed tests here!!!
                 console.debug(`---post ---`);
 
                 console.debug(`result_json:${JSON.stringify(result_json)}`);
