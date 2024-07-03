@@ -709,6 +709,7 @@ globalThis.AIEngine = {
     hiddenFuncs: {},
     roleFunctions: {},
     actionFunctions: {},
+    allNamesDict:{},
     user: "I am Max, 12 years old. I stay in Hong Kong. My mother tongue is Cantonese. My mother language is Traditional Chinese. My English level is about B1 on the CEFR scale."
 }
 
@@ -1009,12 +1010,14 @@ const anytext2js = function (code) {
         return "help();";
     }
 
-    let funcDict = getFunctionsDict(AIEngine.hiddenFuncs);
-    let rolesDict = createRoleOrActionDict(AIEngine.roles);
-    let actionsDict = createRoleOrActionDict(AIEngine.actions);
+    TODO: to move the logic after the execution of code!!!
+    // let funcDict = getFunctionsDict(AIEngine.hiddenFuncs);
+    // let rolesDict = createRoleOrActionDict(AIEngine.roles);
+    // let actionsDict = createRoleOrActionDict(AIEngine.actions);
 
-    let allNamesDict = { ...funcDict, ...rolesDict, ...actionsDict };
-    const splittedPhrases = text2Phrases2(code, allNamesDict);
+    // let allNamesDict = { ...funcDict, ...rolesDict, ...actionsDict };
+    
+    const splittedPhrases = text2Phrases2(code, AIEngine.allNamesDict);
     console.debug("splittedPhrases", splittedPhrases);
     let parsedJS = phrasesByUser(splittedPhrases, allNamesDict);
     console.debug("parsedJS", parsedJS);
