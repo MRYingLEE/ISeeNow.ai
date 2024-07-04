@@ -934,6 +934,15 @@ namespace xeus_javascript
         return j.dump();
     }
 
+    // Utility functions
+    std::string to_lower(std::string s)
+    {
+        std::transform(s.begin(), s.end(), s.begin(),
+                       [](unsigned char c)
+                       { return std::tolower(c); });
+        return s;
+    }
+
     /**
      * Generates JavaScript code based on text commands and available functions.
      *
@@ -991,15 +1000,6 @@ namespace xeus_javascript
             // return "error('" + escapeTextForJSON(e.what()) + "');";
             return code;
         }
-    }
-
-    // Utility functions
-    std::string to_lower(std::string s)
-    {
-        std::transform(s.begin(), s.end(), s.begin(),
-                       [](unsigned char c)
-                       { return std::tolower(c); });
-        return s;
     }
 
     std::string join(const std::vector<std::string> &vec, const std::string &delim)
