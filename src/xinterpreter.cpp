@@ -109,11 +109,11 @@ namespace xeus_javascript
 
         auto cb_wrapper = send_reply_callback_wrapper{cb};
 
-        std::cout << "The code is:" << code << std::endl;
+        std::cerr << "The code is:" << code << std::endl;
 
         const auto newCode = anytext2code(code);
 
-        std::cout << "The new code is:" << newCode << std::endl;
+        std::cerr << "The new code is:" << newCode << std::endl;
 
         emscripten::val::module_property("_call_user_code")(execution_counter, config, cb_wrapper, newCode);
 
@@ -953,21 +953,30 @@ namespace xeus_javascript
     {
         try
         {
-            if (code.substr(0, JAVASCRIPT_PREFIX_LENGTH) == JAVASCRIPT_PREFIX)
+            try
             {
-                return code.substr(JAVASCRIPT_PREFIX_LENGTH);
+                if (code.substr(0, JAVASCRIPT_PREFIX_LENGTH) == JAVASCRIPT_PREFIX)
+                {
+                    return code.substr(JAVASCRIPT_PREFIX_LENGTH);
+                }
+
+                if (code.length() < MIN_CODE_LENGTH)
+                {
+                    return HELP_FUNCTION;
+                }
+
+                std::string lowerCode = to_lower(code);
+
+                if (lowerCode == "h" || lowerCode == "help" || lowerCode == "@h" || lowerCode == "@help")
+                {
+                    return HELP_FUNCTION;
+                }
             }
-
-            if (code.length() < MIN_CODE_LENGTH)
+            catch (const std::exception &e)
             {
-                return HELP_FUNCTION;
-            }
-
-            std::string lowerCode = to_lower(code);
-
-            if (lowerCode == "h" || lowerCode == "help" || lowerCode == "@h" || lowerCode == "@help")
-            {
-                return HELP_FUNCTION;
+                std::cerr << "Error in preprocess of anytext2code: " << e.what() << std::endl;
+                // return "error('" + escapeTextForJSON(e.what()) + "');";
+                // return code;
             }
 
             auto allNamesDict = getNeededFunctions();
