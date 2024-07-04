@@ -22,6 +22,7 @@
 #include <emscripten/emscripten.h>
 #include <xeus-javascript/convert.hpp>
 #include <sstream>
+#include <regex>
 
 #include <xeus-javascript/convert.hpp>
 
@@ -107,7 +108,12 @@ namespace xeus_javascript
 
         auto cb_wrapper = send_reply_callback_wrapper{cb};
 
-        emscripten::val::module_property("_call_user_code")(execution_counter, config, cb_wrapper, code);
+        const auto newCode= anytext2code(code);
+
+        std::cout << "The code is:" << code << std::endl;
+        std::cout << "The new code is:" << newCode<< std::endl;
+
+        emscripten::val::module_property("_call_user_code")(execution_counter, config, cb_wrapper, newCode);
 
         // TODO: To clean up the following
 
@@ -575,8 +581,8 @@ namespace xeus_javascript
             // std::cout<<"dataObj[t] :"<<dataObj["t"] <<std::endl;
             // std::cout<<"snapshots[display_id]:"<<snapshots[display_id]<<std::endl;
             // TODO: To automatically add text/plain property!!
-            //update_display_data_ext(request_context, snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
-            update_display_data( snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
+            // update_display_data_ext(request_context, snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
+            update_display_data(snapshots[display_id], nl::json({}), nl::json({{"display_id", display_id}}));
         }
         else
         {
@@ -715,4 +721,314 @@ namespace xeus_javascript
     //         result4AI_json = {{"value", results4AI}};
     //         return result4AI_json;
     //     };
-  };
+
+    // anytext2code
+
+    std::unordered_map<std::string, bool> AIEngine_roles;
+    std::unordered_map<std::string, bool> AIEngine_actions;
+
+    /**
+     * Splits a chat message into text components and special symbols or quoted strings.
+     *
+     * @param message The chat message to be split.
+     * @return A vector of message components.
+     */
+    std::vector<std::string> splitChatMessage(const std::string &message)
+    {
+        const std::regex pattern(R"((@[\p{L}\p{N}\-_.]*[\p{L}\p{N}])|(#[\p{L}\p{N}\-_.]*[\p{L}\p{N}])|(\/[\p{L}\p{N}\-_.]*[\p{L}\p{N}])|(["'`])(?:(?=(\\?))\2.)*?\4)", std::regex::ECMAScript);
+        std::vector<std::string> components;
+        std::sregex_iterator it(message.begin(), message.end(), pattern);
+        std::sregex_iterator end;
+
+        size_t lastEnd = 0;
+        for (; it != end; ++it)
+        {
+            size_t matchStart = it->position();
+            size_t matchEnd = matchStart + it->length();
+
+            // Text before special symbol or quote
+            if (matchStart > lastEnd)
+            {
+                components.push_back(message.substr(lastEnd, matchStart - lastEnd));
+            }
+
+            // Special symbol or quote
+            components.push_back(it->str());
+
+            lastEnd = matchEnd;
+        }
+
+        // Remaining text after last special symbol or quote
+        if (lastEnd < message.length())
+        {
+            components.push_back(message.substr(lastEnd));
+        }
+
+        return components;
+    }
+
+    /**
+     * Converts a message into phrases separating user mentions if they match any from the provided list.
+     *
+     * @param message The message to be split into phrases.
+     * @param names The list of user mentions to check against.
+     * @return A vector of message phrases.
+     */
+    std::vector<std::string> text2Phrases(const std::string &message, const std::unordered_map<std::string, FuncInfo> &names)
+    {
+        std::vector<std::string> splits = splitChatMessage(message);
+        std::vector<std::string> selected;
+        std::string current;
+
+        for (const auto &split : splits)
+        {
+            if (!split.empty())
+            {
+                if (split[0] == '@' && names.find(split.substr(1)) != names.end())
+                {
+                    if (!current.empty())
+                    {
+                        selected.push_back(current);
+                    }
+                    selected.push_back(split);
+                    current.clear();
+                }
+                else
+                {
+                    current += split;
+                }
+            }
+        }
+
+        if (!current.empty())
+        {
+            selected.push_back(current);
+        }
+
+        return selected;
+    }
+
+    /**
+     * Converts phrases into structured data based on recognized user mentions.
+     *
+     * @param phrases The vector of phrases to be processed.
+     * @param funcDict The dictionary of valid functions to check against.
+     * @return A vector of UserPhrase objects containing user, pre-text, and post-text.
+     */
+    std::vector<UserPhrase> phrasesByUser(const std::vector<std::string> &phrases, const std::unordered_map<std::string, FuncInfo> &funcDict)
+    {
+        std::unordered_set<std::string> userSet;
+        for (const auto &entry : funcDict)
+        {
+            userSet.insert("@" + entry.first);
+        }
+
+        std::vector<std::string> preTextList(phrases.size());
+        std::vector<std::string> postTextList(phrases.size());
+
+        // Prepare preTextList
+        for (size_t i = 0; i < phrases.size(); ++i)
+        {
+            if (userSet.find(phrases[i]) != userSet.end())
+            {
+                preTextList[i] = i > 0 ? preTextList[i - 1] : "";
+            }
+            else
+            {
+                preTextList[i] = (i > 0 ? preTextList[i - 1] + " " : "") + phrases[i];
+            }
+        }
+
+        // Prepare postTextList in reverse order
+        for (int i = phrases.size() - 1; i >= 0; --i)
+        {
+            if (i == static_cast<int>(phrases.size()) - 1)
+            {
+                postTextList[i] = "";
+            }
+            else
+            {
+                std::string nxt = userSet.find(phrases[i + 1]) != userSet.end() ? "" : phrases[i + 1];
+                postTextList[i] = nxt + " " + postTextList[i + 1];
+            }
+        }
+
+        std::vector<UserPhrase> result;
+        for (size_t i = 0; i < phrases.size(); ++i)
+        {
+            if (userSet.find(phrases[i]) != userSet.end())
+            {
+                result.push_back({phrases[i], preTextList[i], postTextList[i]});
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * Generates a code segment for a given function and phrase details.
+     *
+     * @param phrase The phrase details including pre and post-text.
+     * @param funcName The name of the function to call.
+     * @param funcInfo The information about the function (e.g., async status, parameter count).
+     * @return The generated code segment.
+     */
+    std::string generateCodeSegment(const UserPhrase &phrase, const std::string &funcName, const FuncInfo &funcInfo)
+    {
+        std::string codePrefix = funcInfo.isAsync ? "await " : "";
+
+        if (funcInfo.paramsCount == 0)
+        {
+            return codePrefix + funcName + "()";
+        }
+
+        if (funcInfo.paramsCount >= 1)
+        {
+            std::string wholeText = phrase.Pre_text + " " + phrase.Post_text;
+            std::string escapedMessage = escapeTextForJSON(wholeText);
+
+            if (funcInfo.paramsCount == 1)
+            {
+                return codePrefix + funcName + "(JSON.parse(" + escapedMessage + "['a']));";
+            }
+
+            if (funcInfo.paramsCount == 2)
+            {
+                std::string escapedPreMessage = escapeTextForJSON(phrase.Pre_text);
+                std::string escapedPostMessage = escapeTextForJSON(phrase.Post_text);
+                return codePrefix + funcName + "(JSON.parse(" + escapedPreMessage + "['a']), JSON.parse(" + escapedPostMessage + "['a']));";
+            }
+        }
+
+        if (funcInfo.paramsCount == -1)
+        {
+            std::string wholeText = phrase.Pre_text + " " + phrase.Post_text;
+            std::string escapedMessage = escapeTextForJSON(wholeText);
+
+            if (AIEngine_roles[funcName])
+            {
+                return codePrefix + "chat(JSON.parse(" + escapedMessage + "['a']), '" + funcName + "');";
+            }
+            if (AIEngine_actions[funcName])
+            {
+                return codePrefix + "ask(JSON.parse(" + escapedMessage + "['a']), '" + funcName + "');";
+            }
+        }
+
+        std::cerr << "Unsupported paramsCount: " << funcInfo.paramsCount << std::endl;
+        return "";
+    }
+
+    /**
+     * Escapes text for JSON encoding.
+     *
+     * @param text The text to be escaped.
+     * @return The escaped text in JSON format.
+     */
+    std::string escapeTextForJSON(const std::string &text)
+    {
+        json j;
+        j["a"] = json(text).dump();
+        return j.dump();
+    }
+
+    /**
+     * Generates JavaScript code based on text commands and available functions.
+     *
+     * @param code The text input to be converted into code.
+     * @return The generated JavaScript code.
+     */
+    std::string anytext2code(const std::string &code)
+    {
+        if (code.substr(0, 13) == "```javascript")
+        {
+            return code.substr(13);
+        }
+
+        if (code.length() < 2)
+        {
+            return "help();";
+        }
+
+        std::string lowerCode = code;
+        std::transform(lowerCode.begin(), lowerCode.end(), lowerCode.begin(), ::tolower);
+        if (lowerCode == "h" || lowerCode == "help" || lowerCode == "@h" || lowerCode == "@help")
+        {
+            return "help();";
+        }
+
+        auto allNamesDict = getNeededFunctions();
+
+        auto splittedPhrases = text2Phrases(code, allNamesDict);
+        auto parsedJS = phrasesByUser(splittedPhrases, allNamesDict);
+        std::vector<std::string> finalCode;
+
+        for (const auto &phrase : parsedJS)
+        {
+            std::string funcName = phrase.User.substr(1);
+            auto funcInfo = getFunctionInfo(funcName);
+
+            if (funcInfo.paramsCount != -2)
+            { // Assuming -2 means invalid function
+                finalCode.push_back(generateCodeSegment(phrase, funcName, funcInfo));
+            }
+        }
+
+        if (finalCode.empty())
+        {
+            std::string escapedMessage = escapeTextForJSON(code);
+            finalCode.push_back("await ask(JSON.parse(" + escapedMessage + "['a']));");
+        }
+
+        return join(finalCode, " display_markdown(\"---\"); ");
+    }
+
+    // Utility function to join strings
+    std::string join(const std::vector<std::string> &vec, const std::string &delim)
+    {
+        std::string result;
+        for (size_t i = 0; i < vec.size(); ++i)
+        {
+            if (i > 0)
+                result += delim;
+            result += vec[i];
+        }
+        return result;
+    }
+
+    // External function declarations
+    FuncInfo getFunctionInfo(const std::string &funcName)
+    {
+        auto result_promise = emscripten::val::module_property("getFunctionInfo")(funcName);
+        const nl::json result_json = result_promise.await().as<nl::json>();
+
+        FuncInfo funcInfo;
+        funcInfo.isAsync = result_json["isAsync"];
+        funcInfo.paramsCount = result_json["paramsCount"];
+
+        return funcInfo;
+    }
+
+    std::unordered_map<std::string, FuncInfo> getNeededFunctions()
+    {
+        auto result_promise = emscripten::val::module_property("getNeededFunctions")();
+        const nl::json result_json = result_promise.await().as<nl::json>();
+
+        std::unordered_map<std::string, FuncInfo> funcMap;
+
+        for (const auto &item : result_json.items())
+        {
+            const std::string &funcName = item.key();
+            const nl::json &funcDetails = item.value();
+
+            FuncInfo funcInfo;
+            funcInfo.isAsync = funcDetails["isAsync"];
+            funcInfo.paramsCount = funcDetails["paramsCount"];
+
+            funcMap[funcName] = funcInfo;
+        }
+
+        return funcMap;
+    }
+
+};

@@ -22,7 +22,10 @@
 
 #include "xeus_javascript_config.hpp"
 #include "xeus/xinterpreter.hpp"
+#include <vector>
+#include <unordered_map>
 
+using json = nlohmann::json;
 
 namespace nl = nlohmann;
 
@@ -230,6 +233,40 @@ namespace xeus_javascript
 
     void publish_execution_result(const std::string jstring);
     void publish_execution_error(const std::string jstring);
+
+
+// anytext2code
+
+
+
+struct FuncInfo {
+    bool isAsync;
+    int paramsCount;
+};
+
+struct UserPhrase {
+    std::string User;
+    std::string Pre_text;
+    std::string Post_text;
+};
+
+
+
+std::vector<std::string> splitChatMessage(const std::string& message);
+std::vector<std::string> text2Phrases(const std::string& message, const std::unordered_map<std::string, FuncInfo>& names);
+std::vector<UserPhrase> phrasesByUser(const std::vector<std::string>& phrases, const std::unordered_map<std::string, FuncInfo>& funcDict);
+std::string generateCodeSegment(const UserPhrase& phrase, const std::string& funcName, const FuncInfo& funcInfo);
+std::string escapeTextForJSON(const std::string& text);
+std::string anytext2code(const std::string& code);
+
+// External function declarations
+
+std::unordered_map<std::string, FuncInfo> getNeededFunctions();
+FuncInfo getFunctionInfo(const std::string& funcName);
+
+// Global variables (consider making these part of a class in a real-world application)
+extern std::unordered_map<std::string, bool> AIEngine_roles;
+extern std::unordered_map<std::string, bool> AIEngine_actions;
 
 }
 
