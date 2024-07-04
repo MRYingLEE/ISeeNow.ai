@@ -246,7 +246,7 @@ const anytext2js = function (code) {
 
     parsedJS.forEach(phrase => {
         let funcName = phrase.User.slice(1);
-        let funcInfo = getFunctionInfo(funcName);
+        let funcInfo = _getFunctionInfo(funcName);
 
         if (funcInfo) {
             finalCode.push(generateCodeSegment(phrase, funcName, funcInfo));

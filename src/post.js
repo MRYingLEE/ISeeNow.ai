@@ -679,6 +679,8 @@ Module.async_init = async_init;
 Module._configure = _configure;
 Module._call_user_code = _call_user_code;
 Module._complete_request = _complete_request;
+Module._getFunctionInfo= _getFunctionInfo;
+Module._getFunctionsDict =_getFunctionsDict;
 
 Module.FS = FS;
 Module.ijs = ijs;
@@ -732,8 +734,8 @@ const createRoleOrActionDict = (dict) => {
  * @param {string} funcName - The name of the function to look up.
  * @returns {FuncInfo | undefined} - An object containing information about the function, or undefined if not found.
  */
-const getFunctionInfo = (funcName) => {
-    let funcDict = getFunctionsDict(AIEngine.hiddenFuncs);
+const _getFunctionInfo = (funcName) => {
+    let funcDict = _getFunctionsDict(AIEngine.hiddenFuncs);
     let rolesDict = createRoleOrActionDict(AIEngine.roles);
     let actionsDict = createRoleOrActionDict(AIEngine.actions);
     
@@ -780,7 +782,7 @@ function getParamsCount(func) {
  * @param {Object.<string, boolean>} hidenFunctions - Dictionary specifying hidden functions to omit.
  * @returns {Object.<string, FuncInfo>} - A dictionary containing information about detected global functions.
  */
-const getFunctionsDict = (hidenFunctions) => {
+const _getFunctionsDict = (hidenFunctions) => {
     const funcDict = {};
 
     for (const key in globalThis) {
@@ -818,7 +820,7 @@ const getFunctionsDict = (hidenFunctions) => {
  */
 function getNeededFunctions(){
         //TODO: to move the logic after the execution of code!!!
-    let funcDict = getFunctionsDict(AIEngine.hiddenFuncs);
+    let funcDict = _getFunctionsDict(AIEngine.hiddenFuncs);
     let rolesDict = createRoleOrActionDict(AIEngine.roles);
     let actionsDict = createRoleOrActionDict(AIEngine.actions);
     let allNamesDict ={ ...funcDict, ...rolesDict, ...actionsDict };
@@ -838,7 +840,7 @@ function getNeededFunctions(){
 globalThis.createRoleOrActionDict = createRoleOrActionDict; //for debug
 
 
-AIEngine.hiddenFuncs = getFunctionsDict({}); //All above functions will be ignored in AI Language!
+AIEngine.hiddenFuncs = _getFunctionsDict({}); //All above functions will be ignored in AI Language!
 
 
 //======================================= javascript executor for AI =============================
