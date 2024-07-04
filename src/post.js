@@ -816,7 +816,7 @@ const _getFunctionsDict = (hidenFunctions) => {
  * Gathers needed function names from different sources.
  * @returns {Object.<string, FuncInfo>} - A consolidated dictionary of function information.
  */
-function getNeededFunctions(){
+function _getNeededFunctions(){
         //TODO: to move the logic after the execution of code!!!
     let funcDict = _getFunctionsDict(AIEngine.hiddenFuncs);
     let rolesDict = createRoleOrActionDict(AIEngine.roles);
@@ -839,7 +839,7 @@ globalThis.createRoleOrActionDict = createRoleOrActionDict; //for debug
 
 
 Module._getFunctionInfo= _getFunctionInfo;
-Module._getFunctionsDict =_getFunctionsDict;
+Module._getNeededFunctions =_getNeededFunctions;
 
 AIEngine.hiddenFuncs = _getFunctionsDict({}); //All above functions will be ignored in AI Language!
 
