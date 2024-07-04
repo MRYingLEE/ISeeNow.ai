@@ -831,10 +831,10 @@ function getNeededFunctions(){
 
 // for debug convenience
 // globalThis.text2Phrases = text2Phrases;
-globalThis.text2Phrases = text2Phrases;
-globalThis.phrasesByUser = phrasesByUser;
-globalThis.getParamsCount = getParamsCount;
-globalThis.getFunctionsDict = getFunctionsDict;
+// globalThis.text2Phrases = text2Phrases;
+// globalThis.phrasesByUser = phrasesByUser;
+// globalThis.getParamsCount = getParamsCount;
+// globalThis.getFunctionsDict = getFunctionsDict;
 globalThis.createRoleOrActionDict = createRoleOrActionDict; //for debug
 
 
