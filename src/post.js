@@ -1164,7 +1164,7 @@ const anytext2js = function (code) {
 
     let allNamesDict = getNeededFunctions();
     
-    const splittedPhrases = text2Phrases(code, AIEngine.allNamesDict);
+    const splittedPhrases = text2Phrases(code, allNamesDict);
     console.debug("splittedPhrases", splittedPhrases);
     let parsedJS = phrasesByUser(splittedPhrases, allNamesDict);
     console.debug("parsedJS", parsedJS);
