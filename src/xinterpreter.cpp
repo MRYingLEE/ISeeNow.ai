@@ -23,6 +23,7 @@
 #include <xeus-javascript/convert.hpp>
 #include <sstream>
 #include <regex>
+#include <unordered_set>
 
 #include <xeus-javascript/convert.hpp>
 

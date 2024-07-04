@@ -259,6 +259,7 @@ std::string generateCodeSegment(const UserPhrase& phrase, const std::string& fun
 std::string escapeTextForJSON(const std::string& text);
 std::string anytext2code(const std::string& code);
 
+std::string join(const std::vector<std::string> &vec, const std::string &delim);
 // External function declarations
 
 std::unordered_map<std::string, FuncInfo> getNeededFunctions();
