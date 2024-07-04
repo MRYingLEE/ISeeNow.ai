@@ -1000,8 +1000,7 @@ namespace xeus_javascript
     // External function declarations
     FuncInfo getFunctionInfo(const std::string &funcName)
     {
-        auto result_promise = emscripten::val::module_property("getFunctionInfo")(funcName);
-        const nl::json result_json = result_promise.await().as<nl::json>();
+        const nl::json result_json = emscripten::val::module_property("getFunctionInfo")(funcName);
 
         FuncInfo funcInfo;
         funcInfo.isAsync = result_json["isAsync"];
@@ -1012,8 +1011,7 @@ namespace xeus_javascript
 
     std::unordered_map<std::string, FuncInfo> getNeededFunctions()
     {
-        auto result_promise = emscripten::val::module_property("getNeededFunctions")();
-        const nl::json result_json = result_promise.await().as<nl::json>();
+        const nl::json result_json = emscripten::val::module_property("getNeededFunctions")();
 
         std::unordered_map<std::string, FuncInfo> funcMap;
 
