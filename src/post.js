@@ -733,12 +733,13 @@ const createRoleOrActionDict = (dict) => {
 
 /**
  * @param {string} funcName - The name of the function to look up.
- * @param {Object.<string, FuncInfo>} funcDict - Dictionary containing function information.
- * @param {Object.<string, FuncInfo>} rolesDict - Dictionary containing roles information.
- * @param {Object.<string, FuncInfo>} actionsDict - Dictionary containing actions information.
  * @returns {FuncInfo | undefined} - An object containing information about the function, or undefined if not found.
  */
-const getFunctionInfo = (funcName, funcDict, rolesDict, actionsDict) => {
+const getFunctionInfo = (funcName) => {
+    let funcDict = getFunctionsDict(AIEngine.hiddenFuncs);
+    let rolesDict = createRoleOrActionDict(AIEngine.roles);
+    let actionsDict = createRoleOrActionDict(AIEngine.actions);
+    
     return funcDict[funcName] || rolesDict[funcName] || actionsDict[funcName];
 };
 
@@ -1172,7 +1173,7 @@ const anytext2js = function (code) {
 
     parsedJS.forEach(phrase => {
         let funcName = phrase.User.slice(1);
-        let funcInfo = getFunctionInfo(funcName, funcDict, rolesDict, actionsDict);
+        let funcInfo = getFunctionInfo(funcName);
 
         if (funcInfo) {
             finalCode.push(generateCodeSegment(phrase, funcName, funcInfo));
