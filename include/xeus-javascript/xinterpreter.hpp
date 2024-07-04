@@ -6,7 +6,6 @@
  * The full license is in the file LICENSE, distributed with this software.
  ****************************************************************************/
 
-
 #ifndef XEUS_JAVASCRIPT_INTERPRETER_HPP
 #define XEUS_JAVASCRIPT_INTERPRETER_HPP
 
@@ -32,7 +31,6 @@ namespace nl = nlohmann;
 namespace xeus_javascript
 {
 
-    
     // Alias for nlohmann::json
     using json = nlohmann::json;
 
@@ -146,10 +144,10 @@ namespace xeus_javascript
     struct XEUS_JAVASCRIPT_API send_reply_callback_wrapper
     {
         xeus::xinterpreter::send_reply_callback callback;
-        void call(const nl::json& reply) const;
+        void call(const nl::json &reply) const;
 
         void reply_success() const;
-        void reply_error(const std::string& error_type, const std::string& error_message, const std::string & error_stack) const;
+        void reply_error(const std::string &error_type, const std::string &error_message, const std::string &error_stack) const;
     };
 
     class XEUS_JAVASCRIPT_API interpreter : public xeus::xinterpreter
@@ -179,12 +177,12 @@ namespace xeus_javascript
         interpreter();
         virtual ~interpreter() = default;
 
-        inline std::string name()const
+        inline std::string name() const
         {
             // return "xjavascript";
             return "AI";
         }
-        void js_publish_execution_error(const std::string& error_type, const std::string& error_message, const std::string & error_stack);
+        void js_publish_execution_error(const std::string &error_type, const std::string &error_message, const std::string &error_stack);
 
         std::unordered_map<std::string, nlohmann::json> snapshots;
 
@@ -200,28 +198,25 @@ namespace xeus_javascript
         //                                  const std::vector<std::string> &trace_back);
 
     protected:
-
         void configure_impl() override;
 
         void execute_request_impl(send_reply_callback cb,
-                             int execution_counter,
-                             const std::string& code,
-                             xeus::execute_request_config config,
-                             nl::json user_expressions) override;
+                                  int execution_counter,
+                                  const std::string &code,
+                                  xeus::execute_request_config config,
+                                  nl::json user_expressions) override;
 
-        nl::json complete_request_impl(const std::string& code, int cursor_pos) override;
+        nl::json complete_request_impl(const std::string &code, int cursor_pos) override;
 
-        nl::json inspect_request_impl(const std::string& code,
+        nl::json inspect_request_impl(const std::string &code,
                                       int cursor_pos,
                                       int detail_level) override;
 
-        nl::json is_complete_request_impl(const std::string& code) override;
+        nl::json is_complete_request_impl(const std::string &code) override;
 
         nl::json kernel_info_request_impl() override;
 
         void shutdown_request_impl() override;
-
-
     };
 
     void export_xinterpreter();
@@ -234,40 +229,44 @@ namespace xeus_javascript
     void publish_execution_result(const std::string jstring);
     void publish_execution_error(const std::string jstring);
 
+    // anytext2code
 
-// anytext2code
+    // Constants
+    constexpr const char *JAVASCRIPT_PREFIX = "```javascript";
+    constexpr size_t JAVASCRIPT_PREFIX_LENGTH = 13;
+    constexpr size_t MIN_CODE_LENGTH = 2;
+    constexpr const char *HELP_FUNCTION = "help();";
+    constexpr int INVALID_FUNCTION = -2;
 
+    struct FuncInfo
+    {
+        bool isAsync;
+        int paramsCount;
+    };
 
+    struct UserPhrase
+    {
+        std::string User;
+        std::string Pre_text;
+        std::string Post_text;
+    };
 
-struct FuncInfo {
-    bool isAsync;
-    int paramsCount;
-};
+    std::vector<std::string> splitChatMessage(const std::string &message);
+    std::vector<std::string> text2Phrases(const std::string &message, const std::unordered_map<std::string, FuncInfo> &names);
+    std::vector<UserPhrase> phrasesByUser(const std::vector<std::string> &phrases, const std::unordered_map<std::string, FuncInfo> &funcDict);
+    std::string generateCodeSegment(const UserPhrase &phrase, const std::string &funcName, const FuncInfo &funcInfo);
+    std::string escapeTextForJSON(const std::string &text);
+    std::string anytext2code(const std::string &code);
 
-struct UserPhrase {
-    std::string User;
-    std::string Pre_text;
-    std::string Post_text;
-};
+    std::string join(const std::vector<std::string> &vec, const std::string &delim);
+    // External function declarations
 
+    std::unordered_map<std::string, FuncInfo> getNeededFunctions();
+    FuncInfo getFunctionInfo(const std::string &funcName);
 
-
-std::vector<std::string> splitChatMessage(const std::string& message);
-std::vector<std::string> text2Phrases(const std::string& message, const std::unordered_map<std::string, FuncInfo>& names);
-std::vector<UserPhrase> phrasesByUser(const std::vector<std::string>& phrases, const std::unordered_map<std::string, FuncInfo>& funcDict);
-std::string generateCodeSegment(const UserPhrase& phrase, const std::string& funcName, const FuncInfo& funcInfo);
-std::string escapeTextForJSON(const std::string& text);
-std::string anytext2code(const std::string& code);
-
-std::string join(const std::vector<std::string> &vec, const std::string &delim);
-// External function declarations
-
-std::unordered_map<std::string, FuncInfo> getNeededFunctions();
-FuncInfo getFunctionInfo(const std::string& funcName);
-
-// Global variables (consider making these part of a class in a real-world application)
-extern std::unordered_map<std::string, bool> AIEngine_roles;
-extern std::unordered_map<std::string, bool> AIEngine_actions;
+    // Global variables (consider making these part of a class in a real-world application)
+    extern std::unordered_map<std::string, bool> AIEngine_roles;
+    extern std::unordered_map<std::string, bool> AIEngine_actions;
 
 }
 

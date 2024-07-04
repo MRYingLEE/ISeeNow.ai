@@ -109,10 +109,11 @@ namespace xeus_javascript
 
         auto cb_wrapper = send_reply_callback_wrapper{cb};
 
-        const auto newCode= anytext2code(code);
-
         std::cout << "The code is:" << code << std::endl;
-        std::cout << "The new code is:" << newCode<< std::endl;
+
+        const auto newCode = anytext2code(code);
+
+        std::cout << "The new code is:" << newCode << std::endl;
 
         emscripten::val::module_property("_call_user_code")(execution_counter, config, cb_wrapper, newCode);
 
@@ -941,66 +942,83 @@ namespace xeus_javascript
      */
     std::string anytext2code(const std::string &code)
     {
-        if (code.substr(0, 13) == "```javascript")
+        try
         {
-            return code.substr(13);
-        }
-
-        if (code.length() < 2)
-        {
-            return "help();";
-        }
-
-        std::string lowerCode = code;
-        std::transform(lowerCode.begin(), lowerCode.end(), lowerCode.begin(), ::tolower);
-        if (lowerCode == "h" || lowerCode == "help" || lowerCode == "@h" || lowerCode == "@help")
-        {
-            return "help();";
-        }
-
-        auto allNamesDict = getNeededFunctions();
-
-        auto splittedPhrases = text2Phrases(code, allNamesDict);
-        auto parsedJS = phrasesByUser(splittedPhrases, allNamesDict);
-        std::vector<std::string> finalCode;
-
-        for (const auto &phrase : parsedJS)
-        {
-            std::string funcName = phrase.User.substr(1);
-            auto funcInfo = getFunctionInfo(funcName);
-
-            if (funcInfo.paramsCount != -2)
-            { // Assuming -2 means invalid function
-                finalCode.push_back(generateCodeSegment(phrase, funcName, funcInfo));
+            if (code.substr(0, JAVASCRIPT_PREFIX_LENGTH) == JAVASCRIPT_PREFIX)
+            {
+                return code.substr(JAVASCRIPT_PREFIX_LENGTH);
             }
-        }
 
-        if (finalCode.empty())
+            if (code.length() < MIN_CODE_LENGTH)
+            {
+                return HELP_FUNCTION;
+            }
+
+            std::string lowerCode = to_lower(code);
+
+            if (lowerCode == "h" || lowerCode == "help" || lowerCode == "@h" || lowerCode == "@help")
+            {
+                return HELP_FUNCTION;
+            }
+
+            auto allNamesDict = getNeededFunctions();
+            auto splittedPhrases = text2Phrases(code, allNamesDict);
+            auto parsedJS = phrasesByUser(splittedPhrases, allNamesDict);
+
+            std::vector<std::string> finalCode;
+            for (const auto &phrase : parsedJS)
+            {
+                std::string funcName = phrase.User.substr(1);
+                auto funcInfo = getFunctionInfo(funcName);
+
+                if (funcInfo.paramsCount != INVALID_FUNCTION)
+                {
+                    finalCode.push_back(generateCodeSegment(phrase, funcName, funcInfo));
+                }
+            }
+
+            if (finalCode.empty())
+            {
+                std::string escapedMessage = escapeTextForJSON(code);
+                finalCode.push_back("await ask(JSON.parse('" + escapedMessage + "')['a']);");
+            }
+
+            return join(finalCode, " display_markdown(\"---\"); ");
+        }
+        catch (const std::exception &e)
         {
-            std::string escapedMessage = escapeTextForJSON(code);
-            finalCode.push_back("await ask(JSON.parse(" + escapedMessage + "['a']));");
+            std::cerr << "Error in anytext2code: " << e.what() << std::endl;
+            // return "error('" + escapeTextForJSON(e.what()) + "');";
+            return code;
         }
-
-        return join(finalCode, " display_markdown(\"---\"); ");
     }
 
-    // Utility function to join strings
+    // Utility functions
+    std::string to_lower(std::string s)
+    {
+        std::transform(s.begin(), s.end(), s.begin(),
+                       [](unsigned char c)
+                       { return std::tolower(c); });
+        return s;
+    }
+
     std::string join(const std::vector<std::string> &vec, const std::string &delim)
     {
-        std::string result;
+        std::ostringstream result;
         for (size_t i = 0; i < vec.size(); ++i)
         {
             if (i > 0)
-                result += delim;
-            result += vec[i];
+                result << delim;
+            result << vec[i];
         }
-        return result;
+        return result.str();
     }
 
     // External function declarations
     FuncInfo getFunctionInfo(const std::string &funcName)
     {
-        const nl::json result_json = emscripten::val::module_property("_getFunctionInfo")(funcName).as<nl::json>();;
+        const nl::json result_json = emscripten::val::module_property("_getFunctionInfo")(funcName).as<nl::json>();
+        ;
 
         FuncInfo funcInfo;
         funcInfo.isAsync = result_json["isAsync"];
@@ -1011,7 +1029,8 @@ namespace xeus_javascript
 
     std::unordered_map<std::string, FuncInfo> getNeededFunctions()
     {
-        const nl::json result_json = emscripten::val::module_property("_getNeededFunctions")().as<nl::json>();;
+        const nl::json result_json = emscripten::val::module_property("_getNeededFunctions")().as<nl::json>();
+        ;
 
         std::unordered_map<std::string, FuncInfo> funcMap;
 
