@@ -679,8 +679,6 @@ Module.async_init = async_init;
 Module._configure = _configure;
 Module._call_user_code = _call_user_code;
 Module._complete_request = _complete_request;
-Module._getFunctionInfo= _getFunctionInfo;
-Module._getFunctionsDict =_getFunctionsDict;
 
 Module.FS = FS;
 Module.ijs = ijs;
@@ -839,6 +837,9 @@ function getNeededFunctions(){
 // globalThis.getFunctionsDict = getFunctionsDict;
 globalThis.createRoleOrActionDict = createRoleOrActionDict; //for debug
 
+
+Module._getFunctionInfo= _getFunctionInfo;
+Module._getFunctionsDict =_getFunctionsDict;
 
 AIEngine.hiddenFuncs = _getFunctionsDict({}); //All above functions will be ignored in AI Language!
 
