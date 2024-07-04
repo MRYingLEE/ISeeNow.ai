@@ -714,7 +714,129 @@ globalThis.AIEngine = {
 }
 
 //======================================= anytext2js =============================
+/**
+ * @typedef {Object} FuncInfo
+ * @property {boolean} isAsync - Indicates if the function is asynchronous.
+ * @property {number} paramsCount - The number of parameters the function accepts.
+ */
 
+/**
+ * @param {Object.<string, any>} dict - The input dictionary with keys representing function names or identifiers.
+ * @returns {Object.<string, FuncInfo>} - A new dictionary where each key is associated with an object containing isAsync and paramsCount properties.
+ */
+const createRoleOrActionDict = (dict) => {
+    return Object.keys(dict).reduce((acc, key) => {
+        acc[key] = { isAsync: true, paramsCount: -1 };
+        return acc;
+    }, {});
+};
+
+/**
+ * @param {string} funcName - The name of the function to look up.
+ * @param {Object.<string, FuncInfo>} funcDict - Dictionary containing function information.
+ * @param {Object.<string, FuncInfo>} rolesDict - Dictionary containing roles information.
+ * @param {Object.<string, FuncInfo>} actionsDict - Dictionary containing actions information.
+ * @returns {FuncInfo | undefined} - An object containing information about the function, or undefined if not found.
+ */
+const getFunctionInfo = (funcName, funcDict, rolesDict, actionsDict) => {
+    return funcDict[funcName] || rolesDict[funcName] || actionsDict[funcName];
+};
+
+/**
+ * Retrieves the number of parameters for a given function.
+ * @param {Function} func - The function to analyze.
+ * @returns {number} - The count of parameters that the function accepts.
+ */
+function getParamsCount(func) {
+    // Convert function to string
+    let str = func.toString();
+
+    // Remove comments of the form /* ... */
+    // and those of the form //
+    str = str.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/(.)*/g, '');
+    console.debug(`str1:${str}`);
+
+    // Trim spaces and remove function body if present
+    str = str.replace(/=>\s*{[\s\S]*}/, '').replace(/{[\s\S]*}/, '') + ")";
+    console.debug(`str2:${str}`);
+
+    // Extract the argument string
+    let args = str.slice(str.indexOf('(') + 1, str.indexOf(')'));
+    console.debug(`args:${args}`);
+
+    // Use a regex to match arguments, ignoring spaces and handling spread and defaults properly
+    let params = args.split(',').map(param => param.trim());
+    console.debug(`params:${JSON.stringify(params)}`);
+    // Count parameters that do not have default values and don't include '...'
+    let paramsCount = params.filter(param => {
+        // Remove inline comments inside parameters
+        param = param.replace(/\/\*[\s\S]*?\*\//g, '');
+
+        return param.length > 0 && !/=[\s\S]*$/.test(param) && !param.includes('...');
+    }).length;
+
+    return paramsCount;
+}
+
+/**
+ * @param {Object.<string, boolean>} hidenFunctions - Dictionary specifying hidden functions to omit.
+ * @returns {Object.<string, FuncInfo>} - A dictionary containing information about detected global functions.
+ */
+const getFunctionsDict = (hidenFunctions) => {
+    const funcDict = {};
+
+    for (const key in globalThis) {
+        if (hidenFunctions[key]) continue;
+
+        try {
+            const func = globalThis[key];
+            if (!func) continue;
+
+            // Check if the global property is a function
+            if (typeof func === 'function') {
+                if (!func.constructor) {
+                    console.log(`func ${key} has no constructor!`);
+                    continue;
+                }
+                const isAsync = func.constructor.name === "AsyncFunction";
+                const paramsCount = getParamsCount(func); // Use the function's length property to get parameter count
+
+                if (paramsCount < 3) {
+                    funcDict[key] = { isAsync: isAsync, paramsCount: paramsCount };
+                }
+            }
+        } catch (err) {
+            // Handle potential errors (Accommodate specific scenarios where property access may fail)
+            console.error(`Error processing global property ${key}:`, err);
+        }
+    }
+
+    return funcDict;
+};
+
+/**
+ * Gathers needed function names from different sources.
+ * @returns {Object.<string, FuncInfo>} - A consolidated dictionary of function information.
+ */
+function getNeededFunctions(){
+        //TODO: to move the logic after the execution of code!!!
+    let funcDict = getFunctionsDict(AIEngine.hiddenFuncs);
+    let rolesDict = createRoleOrActionDict(AIEngine.roles);
+    let actionsDict = createRoleOrActionDict(AIEngine.actions);
+    let allNamesDict ={ ...funcDict, ...rolesDict, ...actionsDict };
+    return allNamesDict;
+}
+
+//--------- Convert any text 2 js
+
+//1. Split by syntax
+
+/**
+ * Splits a chat message into text components and special symbols or quoted strings.
+ * 
+ * @param {string} message - The chat message to be split.
+ * @returns {Array<string>} An array of message components.
+ */
 function splitChatMessage(message) {
     const pattern = /(@[\p{L}\p{N}\-_.]*[\p{L}\p{N}])|(#[\p{L}\p{N}\-_.]*[\p{L}\p{N}])|(\/[\p{L}\p{N}\-_.]*[\p{L}\p{N}])|(["'`])(?:(?=(\\?))\2.)*?\4/gu;
     let components = [];
@@ -799,8 +921,17 @@ function splitChatMessage(message) {
 //       console.log('-----------------------------------');
 //   });
 
-//A new implementation
-function text2Phrases2(message, names) {
+
+// 2. Ignore the valid but not available functions
+
+/**
+ * Converts a message into phrases separating user mentions if they match any from the provided list.
+ * 
+ * @param {string} message - The message to be split into phrases.
+ * @param {Array<string>} names - The list of user mentions to check against.
+ * @returns {Array<string>} An array of message phrases.
+ */
+function text2Phrases(message, names) {
     // ijs.display.json(names); 
     const splits = splitChatMessage(message);
     console.debug(`splits:${splits}`);
@@ -830,6 +961,26 @@ function text2Phrases2(message, names) {
 
 // console.log(selectedSplit("@jsgo a function to validate email text", ["@jsgo"]));
 
+// 3. convert phrases to [{user, preText, postText}]
+
+/**
+ * @typedef {Object} FuncInfo
+ * @property {boolean} isAsync - Indicates if the function is asynchronous.
+ * @property {number} paramsCount - The number of parameters the function accepts.
+ */
+/**
+ * @typedef {Object} UserPhrase
+ * @property {string} User
+ * @property {string} Pre_text
+ * @property {string} Post_text
+ */
+/**
+ * Converts phrases into structured data based on recognized user mentions.
+ * 
+ * @param {Array<string>} phrases - The array of phrases to be processed.
+ * @param {Array<FuncInfo>} funcDict - The dictionary of valid functions to check against.
+ * @returns {Array<UserPhrase>} An array of objects containing user, pre-text, and post-text.
+ */
 function phrasesByUser(phrases, funcDict) {
     const validUsers = Object.keys(funcDict);
     // Convert validUsers array to a Set prefixed with '@'
@@ -932,126 +1083,17 @@ function phrasesByUser(phrases, funcDict) {
 // console.debug(`List of parameters of ${then.name || 'then'}:`, getParamsCount(then));
 // }
 
-function getParamsCount(func) {
-    // Convert function to string
-    let str = func.toString();
 
-    // Remove comments of the form /* ... */
-    // and those of the form //
-    str = str.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/(.)*/g, '');
-    console.debug(`str1:${str}`);
+//4. To convert [{user, preText, postText}] to code
 
-    // Trim spaces and remove function body if present
-    str = str.replace(/=>\s*{[\s\S]*}/, '').replace(/{[\s\S]*}/, '') + ")";
-    console.debug(`str2:${str}`);
-
-    // Extract the argument string
-    let args = str.slice(str.indexOf('(') + 1, str.indexOf(')'));
-    console.debug(`args:${args}`);
-
-    // Use a regex to match arguments, ignoring spaces and handling spread and defaults properly
-    let params = args.split(',').map(param => param.trim());
-    console.debug(`params:${JSON.stringify(params)}`);
-    // Count parameters that do not have default values and don't include '...'
-    let paramsCount = params.filter(param => {
-        // Remove inline comments inside parameters
-        param = param.replace(/\/\*[\s\S]*?\*\//g, '');
-
-        return param.length > 0 && !/=[\s\S]*$/.test(param) && !param.includes('...');
-    }).length;
-
-    return paramsCount;
-}
-
-const getFunctionsDict = (hidenFunctions) => {
-    const funcDict = {};
-
-    for (const key in globalThis) {
-        if (hidenFunctions[key]) continue;
-
-        try {
-            const func = globalThis[key];
-            if (!func) continue;
-
-            // Check if the global property is a function
-            if (typeof func === 'function') {
-                if (!func.constructor) {
-                    console.log(`func ${key} has no constructor!`);
-                    continue;
-                }
-                const isAsync = func.constructor.name === "AsyncFunction";
-                const paramsCount = getParamsCount(func); // Use the function's length property to get parameter count
-
-                if (paramsCount < 3) {
-                    funcDict[key] = { isAsync: isAsync, paramsCount: paramsCount };
-                }
-            }
-        } catch (err) {
-            // Handle potential errors (Accommodate specific scenarios where property access may fail)
-            console.error(`Error processing global property ${key}:`, err);
-        }
-    }
-
-    return funcDict;
-};
-
-
-
-const anytext2js = function (code) {
-    if (code.trim().toLowerCase().startsWith("```javascript")) {
-        return code.slice("```javascript".length);
-    }
-
-    if (code.trim().length < 2) {
-        return "help();";
-    }
-
-    if (["h", "help", "@h", "@help"].includes(code.trim().toLowerCase())) {
-        return "help();";
-    }
-
-    TODO: to move the logic after the execution of code!!!
-    // let funcDict = getFunctionsDict(AIEngine.hiddenFuncs);
-    // let rolesDict = createRoleOrActionDict(AIEngine.roles);
-    // let actionsDict = createRoleOrActionDict(AIEngine.actions);
-
-    // let allNamesDict = { ...funcDict, ...rolesDict, ...actionsDict };
-    
-    const splittedPhrases = text2Phrases2(code, AIEngine.allNamesDict);
-    console.debug("splittedPhrases", splittedPhrases);
-    let parsedJS = phrasesByUser(splittedPhrases, allNamesDict);
-    console.debug("parsedJS", parsedJS);
-    let finalCode = [];
-
-    parsedJS.forEach(phrase => {
-        let funcName = phrase.User.slice(1);
-        let funcInfo = getFunctionInfo(funcName, funcDict, rolesDict, actionsDict);
-
-        if (funcInfo) {
-            finalCode.push(generateCodeSegment(phrase, funcName, funcInfo));
-        }
-    });
-
-    if (finalCode.length === 0) {
-        const escapedMessage = escapeTextForJSON(code);
-        finalCode.push(`await ask(JSON.parse(${escapedMessage}['a']));`);
-    }
-
-    console.debug(`finalCode: ${finalCode.join(' display_markdown("---"); ')}`);
-    return finalCode.join(' display_markdown("---"); ');
-};
-
-const createRoleOrActionDict = (dict) => {
-    return Object.keys(dict).reduce((acc, key) => {
-        acc[key] = { isAsync: true, paramsCount: -1 };
-        return acc;
-    }, {});
-};
-
-const getFunctionInfo = (funcName, funcDict, rolesDict, actionsDict) => {
-    return funcDict[funcName] || rolesDict[funcName] || actionsDict[funcName];
-};
-
+/**
+ * Generates a code segment for a given function and phrase details.
+ * 
+ * @param {UserPhrase} phrase - The phrase details including pre and post-text.
+ * @param {string} funcName - The name of the function to call.
+ * @param {FuncInfo} funcInfo - The information about the function (e.g., async status, parameter count).
+ * @returns {string} The generated code segment.
+ */
 const generateCodeSegment = (phrase, funcName, { isAsync, paramsCount }) => {
     const codePrefix = isAsync ? 'await ' : '';
 
@@ -1090,8 +1132,60 @@ const generateCodeSegment = (phrase, funcName, { isAsync, paramsCount }) => {
     return '';
 };
 
+/**
+ * Escapes text for JSON encoding.
+ * 
+ * @param {string} text - The text to be escaped.
+ * @returns {string} The escaped text in JSON format.
+ */
 const escapeTextForJSON = (text) => {
     return JSON.stringify({ a: JSON.stringify(text) });
+};
+
+/**
+ * Generates JavaScript code based on text commands and available functions.
+ * 
+ * @param {string} code - The text input to be converted into code.
+ * @returns {string} The generated JavaScript code.
+ */
+const anytext2js = function (code) {
+
+    if (code.trim().toLowerCase().startsWith("```javascript")) {
+        return code.slice("```javascript".length);
+    }
+
+    if (code.trim().length < 2) {
+        return "help();";
+    }
+
+    if (["h", "help", "@h", "@help"].includes(code.trim().toLowerCase())) {
+        return "help();";
+    }
+
+    let allNamesDict = getNeededFunctions();
+    
+    const splittedPhrases = text2Phrases(code, AIEngine.allNamesDict);
+    console.debug("splittedPhrases", splittedPhrases);
+    let parsedJS = phrasesByUser(splittedPhrases, allNamesDict);
+    console.debug("parsedJS", parsedJS);
+    let finalCode = [];
+
+    parsedJS.forEach(phrase => {
+        let funcName = phrase.User.slice(1);
+        let funcInfo = getFunctionInfo(funcName, funcDict, rolesDict, actionsDict);
+
+        if (funcInfo) {
+            finalCode.push(generateCodeSegment(phrase, funcName, funcInfo));
+        }
+    });
+
+    if (finalCode.length === 0) {
+        const escapedMessage = escapeTextForJSON(code);
+        finalCode.push(`await ask(JSON.parse(${escapedMessage}['a']));`);
+    }
+
+    console.debug(`finalCode: ${finalCode.join(' display_markdown("---"); ')}`);
+    return finalCode.join(' display_markdown("---"); ');
 };
 
 // Export the function to the global scope.
@@ -1099,7 +1193,7 @@ globalThis.anytext2js = anytext2js;
 
 // for debug convenience
 // globalThis.text2Phrases = text2Phrases;
-globalThis.text2Phrases2 = text2Phrases2;
+globalThis.text2Phrases = text2Phrases;
 globalThis.phrasesByUser = phrasesByUser;
 globalThis.getParamsCount = getParamsCount;
 globalThis.getFunctionsDict = getFunctionsDict;
