@@ -738,42 +738,54 @@ namespace xeus_javascript
     std::vector<std::string> splitChatMessage(const std::string &message)
     {
         std::cerr << "splitChatMessage 1" << std::endl;
-
-        const std::regex pattern(R"((@[\p{L}\p{N}\-_.]*[\p{L}\p{N}])|(#[\p{L}\p{N}\-_.]*[\p{L}\p{N}])|(\/[\p{L}\p{N}\-_.]*[\p{L}\p{N}])|(["'`])(?:(?=(\\?))\2.)*?\4)", std::regex::ECMAScript);
+        const std::wregex pattern(L"(@[\\p{L}\\p{N}\\-_.]*[\\p{L}\\p{N}])|(#[\\p{L}\\p{N}\\-_.]*[\\p{L}\\p{N}])|(/[\\p{L}\\p{N}\\-_.]*[\\p{L}\\p{N}])|([\"\'\`])(?:(?=(\\\\?))\\2.)*?\\4", std::regex_constants::ECMAScript);
         std::vector<std::string> components;
-        std::sregex_iterator it(message.begin(), message.end(), pattern);
-        std::sregex_iterator end;
-
         std::cerr << "splitChatMessage 2" << std::endl;
 
-        size_t lastEnd = 0;
-        for (; it != end; ++it)
+        std::wstring wMessage(message.begin(), message.end());
+        std::wstring::const_iterator searchStart(wMessage.cbegin());
+        std::wsmatch match;
+        std::wstring::const_iterator lastEnd = wMessage.cbegin();
+
+        std::cerr << "splitChatMessage 3" << std::endl;
+        while (std::regex_search(searchStart, wMessage.cend(), match, pattern))
         {
-            size_t matchStart = it->position();
-            size_t matchEnd = matchStart + it->length();
+            auto matchStart = match.position();
+            auto matchEnd = matchStart + match.length();
 
             // Text before special symbol or quote
-            if (matchStart > lastEnd)
+            if (matchStart > 0)
             {
-                components.push_back(message.substr(lastEnd, matchStart - lastEnd));
+                std::wstring beforeMatch(lastEnd, searchStart + matchStart);
+                components.push_back(std::string(beforeMatch.begin(), beforeMatch.end()));
             }
 
             // Special symbol or quote
-            components.push_back(it->str());
+            std::wstring matchString(match.str());
+            components.push_back(std::string(matchString.begin(), matchString.end()));
 
-            lastEnd = matchEnd;
+            lastEnd = searchStart + matchEnd;
+            searchStart += matchEnd;
         }
 
         // Remaining text after last special symbol or quote
-        if (lastEnd < message.length())
+        if (lastEnd != wMessage.cend())
         {
-            components.push_back(message.substr(lastEnd));
+            std::wstring remaining(lastEnd, wMessage.cend());
+            components.push_back(std::string(remaining.begin(), remaining.end()));
         }
-
-        std::cerr << "splitChatMessage3 " << std::endl;
+        std::cerr << "splitChatMessage 4" << std::endl;
         return components;
     }
 
+    void printSplits(const std::vector<std::string> &splits)
+    {
+        std::cerr << "Generated splits:\n";
+        for (const auto &split : splits)
+        {
+            std::cerr << "- " << split << '\n';
+        }
+    }
     /**
      * Converts a message into phrases separating user mentions if they match any from the provided list.
      *
@@ -784,6 +796,7 @@ namespace xeus_javascript
     std::vector<std::string> text2Phrases(const std::string &message, const std::unordered_map<std::string, FuncInfo> &names)
     {
         std::vector<std::string> splits = splitChatMessage(message);
+        printSplits(splits);
         std::cerr << "After splits " << std::endl;
 
         std::vector<std::string> selected;
