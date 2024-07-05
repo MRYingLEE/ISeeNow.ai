@@ -1038,7 +1038,7 @@ namespace xeus_javascript
             if (finalCode.empty())
             {
                 std::string escapedMessage = escapeTextForJSON(code);
-                finalCode.push_back("await ask(JSON.parse('" + escapedMessage + "')['a']);");
+                finalCode.push_back("await ask(JSON.parse(" + escapedMessage + ")['a']);");
             }
 
             return join(finalCode, " display_markdown(\"---\"); ");
