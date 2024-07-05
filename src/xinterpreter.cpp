@@ -947,7 +947,7 @@ namespace xeus_javascript
     std::string escapeTextForJSON(const std::string &text)
     {
         json j;
-        j["a"] = json(text).dump();
+        j["a"] = text;//(text).dump();
         return j.dump();
     }
 
