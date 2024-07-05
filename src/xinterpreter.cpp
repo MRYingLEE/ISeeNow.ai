@@ -739,7 +739,7 @@ namespace xeus_javascript
     {
         std::cerr << "splitChatMessage 1" << std::endl;
         std::vector<std::string> components;
-        std::regex pattern("(@[\\w-_.]*[\\w])|(#[\\w-_.]*[\\w])|(/[\\w-_.]*[\\w])|([\"'`])(?:(?=(\\\\?))\\5.)*?\\4");
+        std::regex pattern(R"((@[\w\-.]+[\w])|(#[\w\-.]+[\w])|(/[\w\-.]+[\w])|([\"'`])(?:(?=(\\?))\5.)*?\4)");
         std::cerr << "splitChatMessage 2" << std::endl;
 
         std::sregex_iterator it(message.begin(), message.end(), pattern);
