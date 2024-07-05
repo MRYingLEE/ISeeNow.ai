@@ -951,6 +951,8 @@ namespace xeus_javascript
      */
     std::string anytext2code(const std::string &code)
     {
+        std::cerr << "anytext2code now" << std::endl;
+
         try
         {
             try
@@ -959,14 +961,17 @@ namespace xeus_javascript
                 {
                     return code.substr(JAVASCRIPT_PREFIX_LENGTH);
                 }
+                std::cerr << "anytext2code 1" << std::endl;
 
                 if (code.length() < MIN_CODE_LENGTH)
                 {
                     return HELP_FUNCTION;
                 }
+                std::cerr << "anytext2code 2" << std::endl;
 
                 std::string lowerCode = to_lower(code);
 
+                std::cerr << "anytext2code 3" << std::endl;
                 if (lowerCode == "h" || lowerCode == "help" || lowerCode == "@h" || lowerCode == "@help")
                 {
                     return HELP_FUNCTION;
@@ -979,9 +984,13 @@ namespace xeus_javascript
                 // return code;
             }
 
+            std::cerr << "anytext2code 4" << std::endl;
             auto allNamesDict = getNeededFunctions();
+            std::cerr << "after allNamesDict" << std::endl;
             auto splittedPhrases = text2Phrases(code, allNamesDict);
+            std::cerr << "after splittedPhrases" << std::endl;
             auto parsedJS = phrasesByUser(splittedPhrases, allNamesDict);
+            std::cerr << "after parsedJS" << std::endl;
 
             std::vector<std::string> finalCode;
             for (const auto &phrase : parsedJS)
