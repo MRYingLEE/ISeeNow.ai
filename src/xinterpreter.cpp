@@ -926,11 +926,11 @@ namespace xeus_javascript
 
             if (AIEngine_roles[funcName])
             {
-                return codePrefix + "chat(JSON.parse('" + escapedMessage + "')['a'], '" + funcName + "');";
+                return codePrefix + "chat(JSON.parse(" + escapedMessage + "['a']), '" + funcName + "');";
             }
             if (AIEngine_actions[funcName])
             {
-                return codePrefix + "ask(JSON.parse('" + escapedMessage + "')['a'], '" + funcName + "');";
+                return codePrefix + "ask(JSON.parse(" + escapedMessage + "['a']), '" + funcName + "');";
             }
         }
 
@@ -947,7 +947,7 @@ namespace xeus_javascript
     std::string escapeTextForJSON(const std::string &text)
     {
         json j;
-        j["a"] = text;//(text).dump();
+        j["a"] = json(text).dump();
         return j.dump();
     }
 
