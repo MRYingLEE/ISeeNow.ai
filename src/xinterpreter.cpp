@@ -738,43 +738,40 @@ namespace xeus_javascript
     std::vector<std::string> splitChatMessage(const std::string &message)
     {
         std::cerr << "splitChatMessage 1" << std::endl;
-        const std::wregex pattern(L"(@[\\p{L}\\p{N}\\-_.]*[\\p{L}\\p{N}])|(#[\\p{L}\\p{N}\\-_.]*[\\p{L}\\p{N}])|(/[\\p{L}\\p{N}\\-_.]*[\\p{L}\\p{N}])|([\"\'\`])(?:(?=(\\\\?))\\2.)*?\\4", std::regex_constants::ECMAScript);
         std::vector<std::string> components;
+        std::regex pattern("(@[\\w-_.]*[\\w])|(#[\\w-_.]*[\\w])|(/[\\w-_.]*[\\w])|([\"'`])(?:(?=(\\\\?))\\5.)*?\\4");
         std::cerr << "splitChatMessage 2" << std::endl;
 
-        std::wstring wMessage(message.begin(), message.end());
-        std::wstring::const_iterator searchStart(wMessage.cbegin());
-        std::wsmatch match;
-        std::wstring::const_iterator lastEnd = wMessage.cbegin();
+        std::sregex_iterator it(message.begin(), message.end(), pattern);
+        std::sregex_iterator end;
 
         std::cerr << "splitChatMessage 3" << std::endl;
-        while (std::regex_search(searchStart, wMessage.cend(), match, pattern))
+        size_t lastPos = 0;
+        while (it != end)
         {
-            auto matchStart = match.position();
-            auto matchEnd = matchStart + match.length();
+            std::smatch match = *it;
 
-            // Text before special symbol or quote
-            if (matchStart > 0)
+            // Add text before the match
+            if (match.position() > lastPos)
             {
-                std::wstring beforeMatch(lastEnd, searchStart + matchStart);
-                components.push_back(std::string(beforeMatch.begin(), beforeMatch.end()));
+                components.push_back(message.substr(lastPos, match.position() - lastPos));
             }
 
-            // Special symbol or quote
-            std::wstring matchString(match.str());
-            components.push_back(std::string(matchString.begin(), matchString.end()));
+            // Add the matched component
+            components.push_back(match.str());
 
-            lastEnd = searchStart + matchEnd;
-            searchStart += matchEnd;
-        }
-
-        // Remaining text after last special symbol or quote
-        if (lastEnd != wMessage.cend())
-        {
-            std::wstring remaining(lastEnd, wMessage.cend());
-            components.push_back(std::string(remaining.begin(), remaining.end()));
+            lastPos = match.position() + match.length();
+            ++it;
         }
         std::cerr << "splitChatMessage 4" << std::endl;
+
+        // Add any remaining text after the last match
+        if (lastPos < message.length())
+        {
+            components.push_back(message.substr(lastPos));
+        }
+
+        std::cerr << "splitChatMessage 5" << std::endl;
         return components;
     }
 
