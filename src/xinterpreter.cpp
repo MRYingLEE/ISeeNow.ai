@@ -737,10 +737,14 @@ namespace xeus_javascript
      */
     std::vector<std::string> splitChatMessage(const std::string &message)
     {
+        std::cerr << "splitChatMessage 1" << std::endl;
+
         const std::regex pattern(R"((@[\p{L}\p{N}\-_.]*[\p{L}\p{N}])|(#[\p{L}\p{N}\-_.]*[\p{L}\p{N}])|(\/[\p{L}\p{N}\-_.]*[\p{L}\p{N}])|(["'`])(?:(?=(\\?))\2.)*?\4)", std::regex::ECMAScript);
         std::vector<std::string> components;
         std::sregex_iterator it(message.begin(), message.end(), pattern);
         std::sregex_iterator end;
+
+        std::cerr << "splitChatMessage 2" << std::endl;
 
         size_t lastEnd = 0;
         for (; it != end; ++it)
@@ -766,6 +770,7 @@ namespace xeus_javascript
             components.push_back(message.substr(lastEnd));
         }
 
+        std::cerr << "splitChatMessage3 " << std::endl;
         return components;
     }
 
@@ -779,6 +784,8 @@ namespace xeus_javascript
     std::vector<std::string> text2Phrases(const std::string &message, const std::unordered_map<std::string, FuncInfo> &names)
     {
         std::vector<std::string> splits = splitChatMessage(message);
+        std::cerr << "After splits " << std::endl;
+
         std::vector<std::string> selected;
         std::string current;
 
@@ -943,6 +950,19 @@ namespace xeus_javascript
         return s;
     }
 
+    // Function to print the contents of the unordered_map
+    void printFuncInfoMap(const std::unordered_map<std::string, FuncInfo> &map)
+    {
+        for (const auto &pair : map)
+        {
+            const std::string &key = pair.first;
+            const FuncInfo &value = pair.second;
+            std::cerr << "Key: " << key << " | "
+                      << "isAsync: " << std::boolalpha << value.isAsync << " | "
+                      << "paramsCount: " << value.paramsCount << std::endl;
+        }
+    }
+
     /**
      * Generates JavaScript code based on text commands and available functions.
      *
@@ -987,6 +1007,7 @@ namespace xeus_javascript
             std::cerr << "anytext2code 4" << std::endl;
             auto allNamesDict = getNeededFunctions();
             std::cerr << "after allNamesDict" << std::endl;
+            printFuncInfoMap(allNamesDict);
             auto splittedPhrases = text2Phrases(code, allNamesDict);
             std::cerr << "after splittedPhrases" << std::endl;
             auto parsedJS = phrasesByUser(splittedPhrases, allNamesDict);
