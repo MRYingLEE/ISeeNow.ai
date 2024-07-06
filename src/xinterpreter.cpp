@@ -750,8 +750,8 @@ namespace xeus_javascript
 
     // anytext2code
 
-    std::unordered_map<std::string, bool> AIEngine_roles;
-    std::unordered_map<std::string, bool> AIEngine_actions;
+    // std::unordered_map<std::string, bool> AIEngine_roles;
+    // std::unordered_map<std::string, bool> AIEngine_actions;
 
     /**
      * Splits a chat message into text components and special symbols or quoted strings.
@@ -948,17 +948,19 @@ namespace xeus_javascript
             std::string wholeText = phrase.Pre_text + " " + phrase.Post_text;
             std::string escapedMessage = escapeTextForJSON(wholeText);
 
-            if (AIEngine_roles[funcName])
-            {
-                return codePrefix + "chat(JSON.parse(" + escapedMessage + "['a']), '" + funcName + "');";
-            }
-            if (AIEngine_actions[funcName])
-            {
-                return codePrefix + "ask(JSON.parse(" + escapedMessage + "['a']), '" + funcName + "');";
-            }
+            return codePrefix + "chatThenAct(JSON.parse(" + escapedMessage + "['a']), '" + funcName + "');";
+
+            // if (AIEngine_roles[funcName])
+            // {
+            //     return codePrefix + "chat(JSON.parse(" + escapedMessage + "['a']), '" + funcName + "');";
+            // }
+            // if (AIEngine_actions[funcName])
+            // {
+            //     return codePrefix + "ask(JSON.parse(" + escapedMessage + "['a']), '" + funcName + "');";
+            // }
         }
 
-        std::cerr << "Unsupported paramsCount: " << funcInfo.paramsCount << std::endl;
+        std::cerr << "Unsupported paramsCount: " << funcInfo.paramsCount << "funcName:" << funcName << std::endl;
         return "";
     }
 

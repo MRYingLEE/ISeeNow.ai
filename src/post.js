@@ -706,7 +706,7 @@ globalThis.AIEngine = {
     hiddenFuncs: {},
     roleFunctions: {},
     actionFunctions: {},
-    allNamesDict:{},
+    allNamesDict: {},
     user: "I am Max, 12 years old. I stay in Hong Kong. My mother tongue is Cantonese. My mother language is Traditional Chinese. My English level is about B1 on the CEFR scale."
 }
 
@@ -736,7 +736,7 @@ const _getFunctionInfo = (funcName) => {
     let funcDict = _getFunctionsDict(AIEngine.hiddenFuncs);
     let rolesDict = createRoleOrActionDict(AIEngine.roles);
     let actionsDict = createRoleOrActionDict(AIEngine.actions);
-    
+
     return funcDict[funcName] || rolesDict[funcName] || actionsDict[funcName];
 };
 
@@ -816,12 +816,12 @@ const _getFunctionsDict = (hidenFunctions) => {
  * Gathers needed function names from different sources.
  * @returns {Object.<string, FuncInfo>} - A consolidated dictionary of function information.
  */
-function _getNeededFunctions(){
-        //TODO: to move the logic after the execution of code!!!
+function _getNeededFunctions() {
+    //TODO: to move the logic after the execution of code!!!
     let funcDict = _getFunctionsDict(AIEngine.hiddenFuncs);
     let rolesDict = createRoleOrActionDict(AIEngine.roles);
     let actionsDict = createRoleOrActionDict(AIEngine.actions);
-    let allNamesDict ={ ...funcDict, ...rolesDict, ...actionsDict };
+    let allNamesDict = { ...funcDict, ...rolesDict, ...actionsDict };
     return allNamesDict;
 }
 
@@ -838,8 +838,8 @@ function _getNeededFunctions(){
 globalThis.createRoleOrActionDict = createRoleOrActionDict; //for debug
 
 
-Module._getFunctionInfo= _getFunctionInfo;
-Module._getNeededFunctions =_getNeededFunctions;
+Module._getFunctionInfo = _getFunctionInfo;
+Module._getNeededFunctions = _getNeededFunctions;
 
 AIEngine.hiddenFuncs = _getFunctionsDict({}); //All above functions will be ignored in AI Language!
 
@@ -1680,9 +1680,21 @@ function _config_user() {
         return Module.get_interpreter().decode_sse_str(sse_data_str, session_id);
     }
 
-    globalThis.login = function (key) {
-        AIEngine.openai_api_key = trim(key);
-        console.log("Your key has been set.");
+    globalThis.login = async function (key) {
+        const oldkey = AIEngine.openai_api_key;
+
+        //console.log(key);
+        //console.log(key.trim()); 
+        AIEngine.openai_api_key = key.trim();
+
+        try {
+            await ask(`Please say "Welcome" in English, Traditional Chinese, and Simplified Chinese, but nothing else.`);
+            console.log("Your key has been set.");
+        }
+        catch (err) {
+            console.log("Your key is not valid so the previouse key was restored.");
+            AIEngine.openai_api_key = oldkey;
+        }
     }
 
     globalThis.chatCompletion = async function (fetchUrl, params) {
@@ -2159,6 +2171,15 @@ function _config_user() {
     globalThis._chat = undefined;
     globalThis._chathistory = undefined;
 
+    globalThis.chatThenAsk = async function (message, roleOrActName = undefined) {
+        if (AIEngine.roles[roleOrActName]) {
+            await chat(message, roleOrActName);
+        } else {
+            await ask(message, AIEngine.actions[roleOrActName]);
+        }
+
+    }
+    
     async function chat(message, roleName = undefined) {
         // console.log(roleName);
         if (roleName) {

@@ -266,8 +266,9 @@ namespace xeus_javascript
     FuncInfo getFunctionInfo(const std::string &funcName);
 
     // Global variables (consider making these part of a class in a real-world application)
-    extern std::unordered_map<std::string, bool> AIEngine_roles;
-    extern std::unordered_map<std::string, bool> AIEngine_actions;
+    //TODO: To manage it in cpp instead of js?
+    // extern std::unordered_map<std::string, bool> AIEngine_roles;
+    // extern std::unordered_map<std::string, bool> AIEngine_actions;
 
 }
 
