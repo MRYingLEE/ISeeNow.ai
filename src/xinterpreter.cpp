@@ -948,7 +948,7 @@ namespace xeus_javascript
             std::string wholeText = phrase.Pre_text + " " + phrase.Post_text;
             std::string escapedMessage = escapeTextForJSON(wholeText);
 
-            return codePrefix + "chatThenAct(JSON.parse(" + escapedMessage + "['a']), '" + funcName + "');";
+            return codePrefix + "chatThenAsk(JSON.parse(" + escapedMessage + "['a']), '" + funcName + "');";
 
             // if (AIEngine_roles[funcName])
             // {

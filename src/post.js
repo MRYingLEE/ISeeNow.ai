@@ -1688,7 +1688,7 @@ function _config_user() {
         AIEngine.openai_api_key = key.trim();
 
         try {
-            await ask(`Please say "Welcome" in English, Traditional Chinese, and Simplified Chinese, but nothing else.`);
+            await ask(`Hi`);
             console.log("Your key has been set.");
         }
         catch (err) {
@@ -2179,7 +2179,7 @@ function _config_user() {
         }
 
     }
-    
+
     async function chat(message, roleName = undefined) {
         // console.log(roleName);
         if (roleName) {
