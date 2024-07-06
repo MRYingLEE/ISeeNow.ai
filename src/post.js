@@ -1681,7 +1681,8 @@ function _config_user() {
     }
 
     globalThis.login = function (key) {
-        AIEngine.openai_api_key = key;
+        AIEngine.openai_api_key = trim(key);
+        console.log("Your key has been set.");
     }
 
     globalThis.chatCompletion = async function (fetchUrl, params) {

@@ -109,11 +109,11 @@ namespace xeus_javascript
 
         auto cb_wrapper = send_reply_callback_wrapper{cb};
 
-        std::cerr << "The code is:" << code << std::endl;
+        // std::cerr << "The code is:" << code << std::endl;
 
         const auto newCode = anytext2code(code);
 
-        std::cerr << "The new code is:" << newCode << std::endl;
+        // std::cerr << "The new code is:" << newCode << std::endl;
 
         emscripten::val::module_property("_call_user_code")(execution_counter, config, cb_wrapper, newCode);
 
@@ -737,15 +737,15 @@ namespace xeus_javascript
      */
     std::vector<std::string> splitChatMessage(const std::string &message)
     {
-        std::cerr << "splitChatMessage 1" << std::endl;
+        // std::cerr << "splitChatMessage 1" << std::endl;
         std::vector<std::string> components;
         std::regex pattern(R"((@[\w\-.]+[\w])|(#[\w\-.]+[\w])|(/[\w\-.]+[\w])|([\"'`])(?:(?=(\\?))\5.)*?\4)");
-        std::cerr << "splitChatMessage 2" << std::endl;
+        // std::cerr << "splitChatMessage 2" << std::endl;
 
         std::sregex_iterator it(message.begin(), message.end(), pattern);
         std::sregex_iterator end;
 
-        std::cerr << "splitChatMessage 3" << std::endl;
+        // std::cerr << "splitChatMessage 3" << std::endl;
         size_t lastPos = 0;
         while (it != end)
         {
@@ -763,7 +763,7 @@ namespace xeus_javascript
             lastPos = match.position() + match.length();
             ++it;
         }
-        std::cerr << "splitChatMessage 4" << std::endl;
+        // std::cerr << "splitChatMessage 4" << std::endl;
 
         // Add any remaining text after the last match
         if (lastPos < message.length())
@@ -771,13 +771,13 @@ namespace xeus_javascript
             components.push_back(message.substr(lastPos));
         }
 
-        std::cerr << "splitChatMessage 5" << std::endl;
+        // std::cerr << "splitChatMessage 5" << std::endl;
         return components;
     }
 
     void printSplits(const std::vector<std::string> &splits)
     {
-        std::cerr << "Generated splits:\n";
+        // std::cerr << "Generated splits:\n";
         for (const auto &split : splits)
         {
             std::cerr << "- " << split << '\n';
@@ -793,8 +793,8 @@ namespace xeus_javascript
     std::vector<std::string> text2Phrases(const std::string &message, const std::unordered_map<std::string, FuncInfo> &names)
     {
         std::vector<std::string> splits = splitChatMessage(message);
-        printSplits(splits);
-        std::cerr << "After splits " << std::endl;
+        // printSplits(splits);
+        // std::cerr << "After splits " << std::endl;
 
         std::vector<std::string> selected;
         std::string current;
@@ -877,7 +877,7 @@ namespace xeus_javascript
         {
             if (userSet.find(phrases[i]) != userSet.end())
             {
-                result.push_back({phrases[i], preTextList[i], postTextList[i]});
+                result.push_back({trim(phrases[i]), trim(preTextList[i]), trim(postTextList[i])});
             }
         }
 
@@ -981,7 +981,7 @@ namespace xeus_javascript
      */
     std::string anytext2code(const std::string &code)
     {
-        std::cerr << "anytext2code now" << std::endl;
+        // std::cerr << "anytext2code now" << std::endl;
 
         try
         {
@@ -991,17 +991,17 @@ namespace xeus_javascript
                 {
                     return code.substr(JAVASCRIPT_PREFIX_LENGTH);
                 }
-                std::cerr << "anytext2code 1" << std::endl;
+                // std::cerr << "anytext2code 1" << std::endl;
 
                 if (code.length() < MIN_CODE_LENGTH)
                 {
                     return HELP_FUNCTION;
                 }
-                std::cerr << "anytext2code 2" << std::endl;
+                // std::cerr << "anytext2code 2" << std::endl;
 
                 std::string lowerCode = to_lower(code);
 
-                std::cerr << "anytext2code 3" << std::endl;
+                // std::cerr << "anytext2code 3" << std::endl;
                 if (lowerCode == "h" || lowerCode == "help" || lowerCode == "@h" || lowerCode == "@help")
                 {
                     return HELP_FUNCTION;
@@ -1014,14 +1014,14 @@ namespace xeus_javascript
                 // return code;
             }
 
-            std::cerr << "anytext2code 4" << std::endl;
+            // std::cerr << "anytext2code 4" << std::endl;
             auto allNamesDict = getNeededFunctions();
-            std::cerr << "after allNamesDict" << std::endl;
-            printFuncInfoMap(allNamesDict);
+            // std::cerr << "after allNamesDict" << std::endl;
+            // printFuncInfoMap(allNamesDict);
             auto splittedPhrases = text2Phrases(code, allNamesDict);
-            std::cerr << "after splittedPhrases" << std::endl;
+            // std::cerr << "after splittedPhrases" << std::endl;
             auto parsedJS = phrasesByUser(splittedPhrases, allNamesDict);
-            std::cerr << "after parsedJS" << std::endl;
+            // std::cerr << "after parsedJS" << std::endl;
 
             std::vector<std::string> finalCode;
             for (const auto &phrase : parsedJS)
