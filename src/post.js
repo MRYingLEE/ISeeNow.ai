@@ -697,8 +697,8 @@ globalThis.AIEngine = {
     openai_api_base_decorated: 'https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2',
     openai_api_base: 'https://delta.helloway.workers.dev/v1',
     model: 'gpt-4o',
-    openai_api_key: 'You need a valid access key', // fake for testing
-    Tavily_api_key: 'You need a valid access key',// fake for testing
+    openai_api_key: '', // fake for testing
+    Tavily_api_key: '',// fake for testing
 
     roles: {},
     actions: {},
