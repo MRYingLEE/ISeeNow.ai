@@ -698,7 +698,7 @@ globalThis.AIEngine = {
     openai_api_base: 'https://delta.helloway.workers.dev/v1',
     model: 'gpt-4o',
     openai_api_key: 'You need a valid access key', // fake for testing
-    Tavily_api_key: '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',// fake for testing
+    Tavily_api_key: 'You need a valid access key',// fake for testing
 
     roles: {},
     actions: {},
