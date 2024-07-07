@@ -1643,7 +1643,7 @@ function _config_user() {
         display_markdown(`正體:${chineseConv.tify(str)}`);
         display_markdown(`简体:${chineseConv.sify(str)}`);
         let mds = '';
-        str.slice(0, 4).split('').forEach(ch => {
+        str.trim().slice(0, 4).split('').forEach(ch => {
             const id = ch.charCodeAt(0);
 
             if (id > 0) {
