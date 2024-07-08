@@ -1606,7 +1606,7 @@ function _config_user() {
         if (AIEngine.roles[roleOrActName]) {
             await chat(message, roleOrActName);
         } else {
-            await ask(message, AIEngine.actions[roleOrActName]);
+            await ask(message, roleOrActName);
         }
 
     }
