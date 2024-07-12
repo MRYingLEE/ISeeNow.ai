@@ -1253,6 +1253,16 @@ function _config_user() {
 
 
     // importScripts('https://cdn.jsdelivr.net/npm/openai@4.38.5/index.min.js');
+    async function imageUrlToBase64(url) {
+        const response = await fetch(url);
+        const blob = await response.blob();
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+        });
+    }
 
     globalThis.image = async function (prompt) {
         const { default: OpenAI } = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
@@ -1277,6 +1287,13 @@ function _config_user() {
         const imageUrl = response.data[0].url;
 
         update_markdown("![" + prompt + "](" + imageUrl + ") <br> (" + imageUrl + ")", {}, { display_id: uuid });
+
+        const img64 = await imageUrlToBase64(imageUrl);
+        const img_tag = `<img src='${img64}' alt="Embedded Image" />`;
+
+        ijs.display.update_display_data({ "text/html": img_tag }, {}, { display_id: uuid });
+        console.log(`The generated image can be downloaded from ${imageUrl}.`);
+        console.log(`The storage size for this image is ${img64.length.toLocaleString()}`);
     };
 
 
