@@ -1267,7 +1267,7 @@ function _config_user() {
     globalThis.image = async function (prompt) {
         const { default: OpenAI } = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
         const uuid = crypto.randomUUID(); //uuidv4();
-        display_markdown("It may take up to 1 minute. Please remember to download the generated image or it will be discarded soon.", {}, { display_id: uuid });
+        display_markdown("It may take up to 1 minute. The generated image will be embedded in this notebook. Please remember to download the generated image and clear the output of this cell.", {}, { display_id: uuid });
 
         const openai = new OpenAI.OpenAI({
             baseURL: AIEngine.openai_api_base_decorated,
@@ -1279,20 +1279,17 @@ function _config_user() {
             model: 'dall-e-3',
             n: 1,
             quality: 'standard',
-            response_format: 'url',
+            response_format: 'b64_json',
             size: '1024x1024',
             style: 'vivid',
         });
 
-        const imageUrl = response.data[0].url;
-
-        update_markdown("![" + prompt + "](" + imageUrl + ") <br> (" + imageUrl + ")", {}, { display_id: uuid });
-
-        const img64 = await imageUrlToBase64(imageUrl);
-        const img_tag = `<img src='${img64}' alt="Embedded Image" />`;
+        let img64 = response.data[0].b64_json;
+        const img_tag = `<img src="data:image/png;base64,${img64}">`;
 
         ijs.display.update_display_data({ "text/html": img_tag }, {}, { display_id: uuid });
-        console.log(`The generated image can be downloaded from ${imageUrl}.`);
+
+        console.log(`The revised prompt is ${response.data[0].revised_prompt}`);
         console.log(`The storage size for this image is ${img64.length.toLocaleString()}`);
     };
 
