@@ -696,7 +696,7 @@ globalThis.AIEngine = {
     debugMode: false,
     openai_api_base_decorated: 'https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2',
     openai_api_base: 'https://delta.helloway.workers.dev/v1',
-    model: 'gpt-4o-2024-08-06',
+    model: 'chatgpt-4o-latest',
     openai_api_key: '', // fake for testing
     Tavily_api_key: '',// fake for testing
 
@@ -978,7 +978,7 @@ function _config_user() {
 
         display_markdown("", {}, { display_id: session_id });
         const stream = await openai.chat.completions.create({
-            model: 'gpt-4o-2024-08-06',
+            model: 'chatgpt-4o-latest',
             messages: [
                 {
                     role: 'system', content: `You are an expert on client-side JavaScript. The generated JavaScript is compliant to ECMAScript 2015 (ES6).It will run in a browser withou UI. Don't add any event listeners and do no access DOM. You may import ES6 compliant packages by "import" statement instead of "require" function. Please don not use Node.js specific modules.
