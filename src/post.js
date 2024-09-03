@@ -1090,7 +1090,7 @@ function _config_user() {
         }
     }
 
-    globalThis.stream = async function (url, init) {
+    globalThis.stream_sse = async function (url, init) {
         const request = new Request(url, init);
         ensureHeader(request.headers, "Accept", "text/event-stream");
         const response = await fetch(request);
@@ -1135,7 +1135,7 @@ function _config_user() {
 
         // NOTE: throws `Response` if not 2xx status
         try {
-            let events = await stream(fetchUrl, {
+            let events = await stream_sse(fetchUrl, {
                 method: 'POST',
                 headers: {
                     'Authorization': "Bearer " + AIEngine.openai_api_key,
