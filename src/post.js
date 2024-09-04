@@ -1,678 +1,645 @@
-
 let magic_imports = {
-    enabled: true,
-    base_url: "https://cdn.jsdelivr.net/",
-    enable_auto_npm: true
-}
-
+  enabled: true,
+  base_url: "https://cdn.jsdelivr.net/",
+  enable_auto_npm: true,
+};
 
 function add_to_global_this_code(key, identifier = key) {
-    return `globalThis[\"${key}\"] = ${identifier};`
+  return `globalThis[\"${key}\"] = ${identifier};`;
 }
 
 function replace_code(code, start, end, new_code) {
-    return code.substring(0, start) + new_code + code.substring(end);
+  return code.substring(0, start) + new_code + code.substring(end);
 }
 
 // add toplevel variables to global scope
 function add_to_global_scope(ast) {
-    let extra_code = [];
-    for (const node of ast.body) {
-        if (node.type == "FunctionDeclaration") {
-            const name = node.id.name;
-            extra_code.push(`globalThis[\"${name}\"] = ${name};`);
-        }
-        else if (node.type == "VariableDeclaration") {
+  let extra_code = [];
+  for (const node of ast.body) {
+    if (node.type == "FunctionDeclaration") {
+      const name = node.id.name;
+      extra_code.push(`globalThis[\"${name}\"] = ${name};`);
+    } else if (node.type == "VariableDeclaration") {
+      const declarations = node.declarations;
 
-            const declarations = node.declarations;
+      // for all decl in the declarations
+      for (const declaration of declarations) {
+        //const declaration = declarations[0];
+        const declaration_type = declaration.id.type;
 
-            // for all decl in the declarations
-            for (const declaration of declarations) {
+        if (declaration_type == "ObjectPattern") {
+          // manual loop
+          for (const prop of declaration.id.properties) {
+            const key = prop.key.name;
 
-                //const declaration = declarations[0];
-                const declaration_type = declaration.id.type;
-
-                if (declaration_type == "ObjectPattern") {
-
-
-                    // manual loop
-                    for (const prop of declaration.id.properties) {
-                        const key = prop.key.name;
-
-                        // in cases like const { default: defaultExport } = await import(url);
-                        if (key == "default") {
-                            // get the value
-                            if (!prop.value.type == "Identifier") {
-                                throw new Error("default value is not an identifier");
-                            }
-                            const value = prop.value.name;
-                            extra_code.push(add_to_global_this_code(prop.value.name));
-                        }
-                        // cases like const { a,b } = { a: 1, b: 2 , c: 3}
-                        else {
-                            // extra_code.push(`globalThis[\"${key}\"] = ${key};`);
-                            extra_code.push(add_to_global_this_code(key));
-                        }
-                    }
-
-                }
-                else if (declaration_type == "ArrayPattern") {
-                    // get all the keys
-                    const keys = declaration.id.elements.map((element) => element.name);
-                    for (const key of keys) {
-                        extra_code.push(add_to_global_this_code(key));
-                    }
-                }
-                else if (declaration_type == "Identifier") {
-                    extra_code.push(add_to_global_this_code(declaration.id.name));
-                }
-                else {
-                    throw new Error(`unknown VariableDeclaration type ${node.id.type}`);
-                }
+            // in cases like const { default: defaultExport } = await import(url);
+            if (key == "default") {
+              // get the value
+              if (!prop.value.type == "Identifier") {
+                throw new Error("default value is not an identifier");
+              }
+              const value = prop.value.name;
+              extra_code.push(add_to_global_this_code(prop.value.name));
             }
+            // cases like const { a,b } = { a: 1, b: 2 , c: 3}
+            else {
+              // extra_code.push(`globalThis[\"${key}\"] = ${key};`);
+              extra_code.push(add_to_global_this_code(key));
+            }
+          }
+        } else if (declaration_type == "ArrayPattern") {
+          // get all the keys
+          const keys = declaration.id.elements.map((element) => element.name);
+          for (const key of keys) {
+            extra_code.push(add_to_global_this_code(key));
+          }
+        } else if (declaration_type == "Identifier") {
+          extra_code.push(add_to_global_this_code(declaration.id.name));
+        } else {
+          throw new Error(`unknown VariableDeclaration type ${node.id.type}`);
         }
+      }
     }
-    return extra_code.join('\n');
-
+  }
+  return extra_code.join("\n");
 }
 
+function handle_last_statement(code_user, ast) {
+  // get the last node
+  const last_node = ast.body[ast.body.length - 1];
 
-function handle_last_statement(
-    code_user,
-    ast
-) {
+  // if the last node is an expression statement
+  // then we need to add a return statement
+  // so that the expression gets returned
+  if (
+    last_node.type == "ExpressionStatement" &&
+    last_node.expression.type != "AssignmentExpression"
+  ) {
+    const last_node_expr_start = last_node.expression.start;
+    const last_node_expr_end = last_node.expression.end;
 
-    // get the last node
-    const last_node = ast.body[ast.body.length - 1];
+    // "rest"
+    const last_node_rest_end = last_node.end;
+    // search between last_node_expr_end and last_node_rest_end for a semicolon
+    // if there is a semicolon then we dont need to add a return
 
-
-    // if the last node is an expression statement
-    // then we need to add a return statement
-    // so that the expression gets returned
-    if (last_node.type == "ExpressionStatement" && last_node.expression.type != "AssignmentExpression") {
-
-        const last_node_expr_start = last_node.expression.start;
-        const last_node_expr_end = last_node.expression.end;
-
-        // "rest"
-        const last_node_rest_end = last_node.end
-        // search between last_node_expr_end and last_node_rest_end for a semicolon
-        // if there is a semicolon then we dont need to add a return
-
-        let semicolon_found = false;
-        for (let i = last_node_expr_end; i < last_node_rest_end; i++) {
-            if (code_user[i] == ";") {
-                semicolon_found = true;
-                break;
-            }
-        }
-
-        if (!semicolon_found) {
-            //  remove the last node from the code
-            const modified_user_code = code_user.substring(0, last_node_expr_start) + code_user.substring(last_node_expr_end);
-            const code_of_last_node = code_user.substring(last_node_expr_start, last_node_expr_end);
-
-
-            const extra_return_code = `return [${code_of_last_node}];`;
-
-
-            return {
-                with_return: true,
-                modified_user_code: modified_user_code,
-                extra_return_code: extra_return_code
-            }
-        }
+    let semicolon_found = false;
+    for (let i = last_node_expr_end; i < last_node_rest_end; i++) {
+      if (code_user[i] == ";") {
+        semicolon_found = true;
+        break;
+      }
     }
 
-    return {
-        with_return: false,
-        modified_user_code: code_user,
-        extra_return_code: ""
+    if (!semicolon_found) {
+      //  remove the last node from the code
+      const modified_user_code =
+        code_user.substring(0, last_node_expr_start) +
+        code_user.substring(last_node_expr_end);
+      const code_of_last_node = code_user.substring(
+        last_node_expr_start,
+        last_node_expr_end
+      );
+
+      const extra_return_code = `return [${code_of_last_node}];`;
+
+      return {
+        with_return: true,
+        modified_user_code: modified_user_code,
+        extra_return_code: extra_return_code,
+      };
     }
+  }
 
-
+  return {
+    with_return: false,
+    modified_user_code: code_user,
+    extra_return_code: "",
+  };
 }
 
 function transform_import_source(source) {
-    const no_magic_starts = ['http://', 'https://', 'data:', 'file://', 'blob:'];
-    const no_ems_ends = ['.js', '.mjs', '.cjs', '.wasm', "+esm"];
+  const no_magic_starts = ["http://", "https://", "data:", "file://", "blob:"];
+  const no_ems_ends = [".js", ".mjs", ".cjs", ".wasm", "+esm"];
 
-    if (magic_imports.enabled) {
+  if (magic_imports.enabled) {
+    const base_url = magic_imports.base_url.endsWith("/")
+      ? magic_imports.base_url
+      : magic_imports.base_url + "/";
 
-        const base_url = magic_imports.base_url.endsWith("/") ? magic_imports.base_url : magic_imports.base_url + "/";
-
-
-        const add_ems = !no_ems_ends.some((end) => source.endsWith(end));
-        let ems_extra_end = add_ems ? source.endsWith("/") ? "+esm" : "/+esm" : "";
-        // if the source starts with http or https we dont do anything
-        if (no_magic_starts.some((start) => source.startsWith(start))) {
-            return source;
-        }
-        else {
-            if (["npm/", "gh/"].some((start) => source.startsWith(start)) || !magic_imports.enable_auto_npm) {
-                return `${base_url}${source}${ems_extra_end}`;
-            }
-            else {
-                return `${base_url}npm/${source}${ems_extra_end}`;
-            }
-        }
+    const add_ems = !no_ems_ends.some((end) => source.endsWith(end));
+    let ems_extra_end = add_ems
+      ? source.endsWith("/")
+        ? "+esm"
+        : "/+esm"
+      : "";
+    // if the source starts with http or https we dont do anything
+    if (no_magic_starts.some((start) => source.startsWith(start))) {
+      return source;
+    } else {
+      if (
+        ["npm/", "gh/"].some((start) => source.startsWith(start)) ||
+        !magic_imports.enable_auto_npm
+      ) {
+        return `${base_url}${source}${ems_extra_end}`;
+      } else {
+        return `${base_url}npm/${source}${ems_extra_end}`;
+      }
     }
-    return source;
+  }
+  return source;
 }
 
 function rewrite_import_statements(code, ast) {
-    let modified_user_code = code;
-    let code_add_to_global_scope = "";
-    // handle import statements (in reverse order)
-    // so that the line numbers stay correct
-    for (let i = ast.body.length - 1; i >= 0; i--) {
-        const node = ast.body[i];
-        if (node.type == "ImportDeclaration") {
+  let modified_user_code = code;
+  let code_add_to_global_scope = "";
+  // handle import statements (in reverse order)
+  // so that the line numbers stay correct
+  for (let i = ast.body.length - 1; i >= 0; i--) {
+    const node = ast.body[i];
+    if (node.type == "ImportDeclaration") {
+      const import_source = transform_import_source(node.source.value);
 
-            const import_source = transform_import_source(node.source.value);
-
-            if (node.specifiers.length == 0) {
-                if (node.source.type != "Literal") {
-                    throw Error("import source is not a literal");
-                }
-                modified_user_code = replace_code(modified_user_code,
-                    node.start, node.end, `await import("${import_source}");\n`);
-            }
-            else {
-
-                let has_default_import = false;
-                let default_import_name = "";
-
-                let has_namespace_import = false;
-                let namespace_import_name = "";
-
-                let imported_names = [];
-                let local_names = [];
-
-                // get imported and local names
-                for (const specifier of node.specifiers) {
-                    if (specifier.type == "ImportSpecifier") {
-                        if (specifier.imported.name == "default") {
-                            has_default_import = true;
-                            default_import_name = specifier.local.name;
-                        }
-                        else {
-                            imported_names.push(specifier.imported.name);
-                            local_names.push(specifier.local.name);
-                        }
-                    }
-                    else if (specifier.type == "ImportDefaultSpecifier") {
-                        has_default_import = true;
-                        default_import_name = specifier.local.name;
-                    }
-                    else if (specifier.type == "ImportNamespaceSpecifier") {
-                        has_namespace_import = true;
-                        namespace_import_name = specifier.local.name;
-
-                    }
-                    else {
-                        throw Error(`unknown specifier type ${specifier.type}`);
-                    }
-                }
-
-                let new_code_of_node = "";
-                if (has_default_import) {
-                    new_code_of_node += `const { default: ${default_import_name} } = await import("${import_source}");\n`;
-                    code_add_to_global_scope += add_to_global_this_code(default_import_name);
-                }
-
-                if (has_namespace_import) {
-                    new_code_of_node += `const ${namespace_import_name} = await import("${import_source}");\n`;
-                    code_add_to_global_scope += add_to_global_this_code(namespace_import_name);
-                }
-
-
-                if (imported_names.length > 0) {
-                    new_code_of_node += `const { `;
-                    for (let i = 0; i < imported_names.length; i++) {
-                        new_code_of_node += imported_names[i];
-                        code_add_to_global_scope += add_to_global_this_code(local_names[i], imported_names[i]);
-                        if (i < imported_names.length - 1) {
-                            new_code_of_node += ", ";
-                        }
-                    }
-                    new_code_of_node += `} = await import("${import_source}");\n`;
-                }
-
-                modified_user_code = replace_code(modified_user_code, node.start, node.end, new_code_of_node);
-
-            }
-
-
+      if (node.specifiers.length == 0) {
+        if (node.source.type != "Literal") {
+          throw Error("import source is not a literal");
         }
+        modified_user_code = replace_code(
+          modified_user_code,
+          node.start,
+          node.end,
+          `await import("${import_source}");\n`
+        );
+      } else {
+        let has_default_import = false;
+        let default_import_name = "";
+
+        let has_namespace_import = false;
+        let namespace_import_name = "";
+
+        let imported_names = [];
+        let local_names = [];
+
+        // get imported and local names
+        for (const specifier of node.specifiers) {
+          if (specifier.type == "ImportSpecifier") {
+            if (specifier.imported.name == "default") {
+              has_default_import = true;
+              default_import_name = specifier.local.name;
+            } else {
+              imported_names.push(specifier.imported.name);
+              local_names.push(specifier.local.name);
+            }
+          } else if (specifier.type == "ImportDefaultSpecifier") {
+            has_default_import = true;
+            default_import_name = specifier.local.name;
+          } else if (specifier.type == "ImportNamespaceSpecifier") {
+            has_namespace_import = true;
+            namespace_import_name = specifier.local.name;
+          } else {
+            throw Error(`unknown specifier type ${specifier.type}`);
+          }
+        }
+
+        let new_code_of_node = "";
+        if (has_default_import) {
+          new_code_of_node += `const { default: ${default_import_name} } = await import("${import_source}");\n`;
+          code_add_to_global_scope +=
+            add_to_global_this_code(default_import_name);
+        }
+
+        if (has_namespace_import) {
+          new_code_of_node += `const ${namespace_import_name} = await import("${import_source}");\n`;
+          code_add_to_global_scope += add_to_global_this_code(
+            namespace_import_name
+          );
+        }
+
+        if (imported_names.length > 0) {
+          new_code_of_node += `const { `;
+          for (let i = 0; i < imported_names.length; i++) {
+            new_code_of_node += imported_names[i];
+            code_add_to_global_scope += add_to_global_this_code(
+              local_names[i],
+              imported_names[i]
+            );
+            if (i < imported_names.length - 1) {
+              new_code_of_node += ", ";
+            }
+          }
+          new_code_of_node += `} = await import("${import_source}");\n`;
+        }
+
+        modified_user_code = replace_code(
+          modified_user_code,
+          node.start,
+          node.end,
+          new_code_of_node
+        );
+      }
     }
-    return {
-        modified_user_code: modified_user_code,
-        code_add_to_global_scope: code_add_to_global_scope
-    };
+  }
+  return {
+    modified_user_code: modified_user_code,
+    code_add_to_global_scope: code_add_to_global_scope,
+  };
 }
 
-
 function make_async_from_code(code) {
+  if (code.length == 0) {
+    return {
+      async_function: async function () {},
+      with_return: false,
+    };
+  }
 
-    if (code.length == 0) {
-        return {
-            async_function: async function () { },
-            with_return: false
-        };
-    }
+  const ast = globalThis["meriyah"].parseScript(code, {
+    ranges: true,
+    module: true,
+  });
 
+  // code to add top level variables to global scope
+  let code_add_to_global_scope = add_to_global_scope(ast);
 
-    const ast = globalThis["meriyah"].parseScript(code, {
-        ranges: true,
-        module: true,
-    });
+  // handle last statement / add return if needed
+  let { with_return, modified_user_code, extra_return_code } =
+    handle_last_statement(code, ast);
 
+  // handle import statements
+  const res = rewrite_import_statements(modified_user_code, ast);
+  modified_user_code = res.modified_user_code;
+  code_add_to_global_scope += res.code_add_to_global_scope;
 
-    // code to add top level variables to global scope
-    let code_add_to_global_scope = add_to_global_scope(ast);
-
-    // handle last statement / add return if needed
-    let { with_return, modified_user_code, extra_return_code } = handle_last_statement(
-        code,
-        ast
-    );
-
-
-    // handle import statements
-    const res = rewrite_import_statements(modified_user_code, ast);
-    modified_user_code = res.modified_user_code;
-    code_add_to_global_scope += res.code_add_to_global_scope;
-
-    const combined_code = `
+  const combined_code = `
     ${modified_user_code}
     ${code_add_to_global_scope}
     ${extra_return_code}
     `;
 
-    let async_function = Function(`const afunc = async function(){
+  let async_function = Function(`const afunc = async function(){
 
         ${combined_code}
 
     };
     return afunc;
     `)();
-    return {
-        async_function: async_function,
-        with_return: with_return
-    };
+  return {
+    async_function: async_function,
+    with_return: with_return,
+  };
 }
 
-
 function _configure() {
+  const url =
+    "https://cdn.jsdelivr.net/npm/meriyah@4.3.9/dist/meriyah.umd.min.js";
+  importScripts(url);
 
+  globalThis.ijs;
+  globalThis.pprint = function (...args) {
+    // stringify all with 2 spaces
+    // and join with space
+    // and add newline at the end
 
-
-
-
-    const url = "https://cdn.jsdelivr.net/npm/meriyah@4.3.9/dist/meriyah.umd.min.js"
-    importScripts(url);
-
-
-
-    globalThis.ijs
-    globalThis.pprint = function (...args) {
-        // stringify all with 2 spaces
-        // and join with space
-        // and add newline at the end
-
-        let msg = ""
-        for (let i = 0; i < args.length; i++) {
-            msg += `${JSON.stringify(args[i], null, 2)}`;
-            if (i < args.length - 1) {
-                msg += " ";
-            }
-        }
-        Module.interpreter.publish_stream("stdout", `${msg}\n`);
+    let msg = "";
+    for (let i = 0; i < args.length; i++) {
+      msg += `${JSON.stringify(args[i], null, 2)}`;
+      if (i < args.length - 1) {
+        msg += " ";
+      }
     }
-    // alias
-    globalThis.pp = globalThis.pprint;
+    Module.interpreter.publish_stream("stdout", `${msg}\n`);
+  };
+  // alias
+  globalThis.pp = globalThis.pprint;
 
-    console.log = function (...args) {
-        let msg = ""
-        for (let i = 0; i < args.length; i++) {
-            msg += `${args[i]}`;
-            if (i < args.length - 1) {
-                msg += " ";
-            }
-        }
-        Module.interpreter.publish_stream("stdout", `${msg}\n`);
+  console.log = function (...args) {
+    let msg = "";
+    for (let i = 0; i < args.length; i++) {
+      msg += `${args[i]}`;
+      if (i < args.length - 1) {
+        msg += " ";
+      }
     }
-    console.error = function (...args) {
-        let msg = ""
-        for (let i = 0; i < args.length; i++) {
-            msg += `${args[i]}`;
-            if (i < args.length - 1) {
-                msg += " ";
-            }
-        }
-        Module.interpreter.publish_stream("stderr", `${msg}\n`);
+    Module.interpreter.publish_stream("stdout", `${msg}\n`);
+  };
+  console.error = function (...args) {
+    let msg = "";
+    for (let i = 0; i < args.length; i++) {
+      msg += `${args[i]}`;
+      if (i < args.length - 1) {
+        msg += " ";
+      }
     }
+    Module.interpreter.publish_stream("stderr", `${msg}\n`);
+  };
 
-    // add ijs to global scope
-    globalThis["ijs"] = Module["ijs"];
+  // add ijs to global scope
+  globalThis["ijs"] = Module["ijs"];
 
-    Module.interpreter = Module._get_interpreter();
+  Module.interpreter = Module._get_interpreter();
 
-    _config_user();
+  _config_user();
 }
 
 Module.get_request_context = function () {
-    return Module._xrequest_context;
-}
+  return Module._xrequest_context;
+};
 
 Module.get_interpreter = function () {
-    return Module.interpreter;
+  return Module.interpreter;
+};
+
+async function _call_user_code(
+  execution_counter,
+  config,
+  reply_callback,
+  code
+) {
+  try {
+    const ret = make_async_from_code(code);
+    const async_function = ret.async_function;
+
+    let result_promise = async_function();
+
+    let data = {};
+
+    if (ret.with_return) {
+      let result_holder = await result_promise;
+      let result = result_holder[0];
+      data = Module["ijs"]["get_mime_bundle"](result);
+      if (!config.silent) {
+        Module.get_interpreter().publish_execution_result(
+          execution_counter,
+          data,
+          {}
+        );
+      }
+    } else {
+      await result_promise;
+    }
+    reply_callback.reply_success();
+  } catch (err) {
+    // if the error is an integer,  then
+    // its a c++ exception ptr
+    // so we need to get the error message
+
+    if (typeof err === "number") {
+      let msg = Module["get_exception_message"](err);
+
+      // if promise
+      if (msg instanceof Promise) {
+        msg = await msg;
+      }
+      Module.get_interpreter().publish_execution_error(
+        "C++ Exception",
+        `${msg}`,
+        ""
+      );
+      reply_callback.reply_error("C++ Exception", `${msg}`, "");
+    } else {
+      // remove a bunch of noise from the stack
+      let err_stack_str = `${err.stack || ""}`;
+      let err_stack_lines = err_stack_str.split("\n");
+      let used_lines = [];
+      for (const line of err_stack_lines) {
+        if (line.includes("make_async_from_code ")) {
+          break;
+        }
+        used_lines.push(line);
+      }
+      err_stack_str = used_lines.join("\n");
+      Module.get_interpreter().publish_execution_error(
+        `${err.name || "UnkwownError"}`,
+        `${err.message || ""}`,
+        `${err_stack_str}`
+      );
+      reply_callback.reply_error(
+        `${err.name || "UnkwownError"}`,
+        `${err.message || ""}`,
+        `${err_stack_str}`
+      );
+    }
+  } finally {
+    config.delete();
+    reply_callback.delete();
+  }
 }
-
-
-async function _call_user_code(execution_counter, config, reply_callback, code) {
-
-
-    try {
-
-        const ret = make_async_from_code(code);
-        const async_function = ret.async_function;
-
-        let result_promise = async_function();
-
-        let data = {};
-
-        if (ret.with_return) {
-            let result_holder = await result_promise;
-            let result = result_holder[0];
-            data = Module["ijs"]["get_mime_bundle"](result);
-            if (!config.silent) {
-                Module.get_interpreter().publish_execution_result(execution_counter, data, {});
-            }
-        }
-        else {
-            await result_promise;
-        }
-        reply_callback.reply_success();
-    }
-    catch (err) {
-
-        // if the error is an integer,  then
-        // its a c++ exception ptr
-        // so we need to get the error message
-
-        if (typeof err === "number") {
-            let msg = Module["get_exception_message"](err);
-
-            // if promise
-            if (msg instanceof Promise) {
-                msg = await msg;
-            }
-            Module.get_interpreter().publish_execution_error("C++ Exception", `${msg}`, "");
-            reply_callback.reply_error("C++ Exception", `${msg}`, "");
-        }
-        else {
-            // remove a bunch of noise from the stack
-            let err_stack_str = `${err.stack || ""}`;
-            let err_stack_lines = err_stack_str.split("\n");
-            let used_lines = [];
-            for (const line of err_stack_lines) {
-                if (line.includes("make_async_from_code ")) {
-                    break;
-                }
-                used_lines.push(line);
-            }
-            err_stack_str = used_lines.join("\n");
-            Module.get_interpreter().publish_execution_error(`${err.name || "UnkwownError"}`, `${err.message || ""}`, `${err_stack_str}`);
-            reply_callback.reply_error(`${err.name || "UnkwownError"}`, `${err.message || ""}`, `${err_stack_str}`);
-        }
-    }
-    finally {
-        config.delete();
-        reply_callback.delete();
-    }
-
-}
-
 
 function complete_line(code_line) {
-
-    // remove unwanted left part:
-    // ie if code is " if(postM)" then remove " if("
-    // ie if code is " postM" then remove " "
-    const stop_chars = " {}()=+-*/%&|^~<>,:;!?@#";
-    let code_begin = 0;
-    for (let i = code_line.length - 1; i >= 0; i--) {
-        if (stop_chars.includes(code_line[i])) {
-            code_begin = i + 1;
-            break;
-        }
+  // remove unwanted left part:
+  // ie if code is " if(postM)" then remove " if("
+  // ie if code is " postM" then remove " "
+  const stop_chars = " {}()=+-*/%&|^~<>,:;!?@#";
+  let code_begin = 0;
+  for (let i = code_line.length - 1; i >= 0; i--) {
+    if (stop_chars.includes(code_line[i])) {
+      code_begin = i + 1;
+      break;
     }
-    let pseudo_expression = code_line.substring(code_begin);
-    // pseudo_expression is "fubar.b" "fubar", "fubar." or "fubar['aaa']"
+  }
+  let pseudo_expression = code_line.substring(code_begin);
+  // pseudo_expression is "fubar.b" "fubar", "fubar." or "fubar['aaa']"
 
-    // find part right of dot / bracket
-    // start searching from the right
-    const exp_stop_chars = ".]";
+  // find part right of dot / bracket
+  // start searching from the right
+  const exp_stop_chars = ".]";
 
-    let split_pos = pseudo_expression.length;
-    let found = false;
-    for (let i = split_pos - 1; i >= 0; i--) {
-        if (exp_stop_chars.includes(pseudo_expression[i])) {
-            split_pos = i;
-            found = true;
-            break;
-        }
+  let split_pos = pseudo_expression.length;
+  let found = false;
+  for (let i = split_pos - 1; i >= 0; i--) {
+    if (exp_stop_chars.includes(pseudo_expression[i])) {
+      split_pos = i;
+      found = true;
+      break;
     }
-    // left part is the root object
-    // right part is the expression to complete
-    let root_object_str = "";
-    let to_match = pseudo_expression;
-    let curser_start = code_begin;
-    if (found) {
-        root_object_str = pseudo_expression.substring(0, split_pos);
-        to_match = pseudo_expression.substring(split_pos + 1);
-        curser_start += split_pos + 1;
-    }
+  }
+  // left part is the root object
+  // right part is the expression to complete
+  let root_object_str = "";
+  let to_match = pseudo_expression;
+  let curser_start = code_begin;
+  if (found) {
+    root_object_str = pseudo_expression.substring(0, split_pos);
+    to_match = pseudo_expression.substring(split_pos + 1);
+    curser_start += split_pos + 1;
+  }
 
-    // find root object
-    let root_object = globalThis;
-    if (root_object_str != "") {
-        try {
-            root_object = eval(root_object_str);
-        }
-        catch (err) {
-            return {
-                matches: [],
-                cursor_start: curser_start,
-                status: "error"
-            };
-        }
+  // find root object
+  let root_object = globalThis;
+  if (root_object_str != "") {
+    try {
+      root_object = eval(root_object_str);
+    } catch (err) {
+      return {
+        matches: [],
+        cursor_start: curser_start,
+        status: "error",
+      };
     }
+  }
 
-
-    let matches = [];
-    // loop over all variables in  global scope
-    for (let key in root_object) {
-        // check if variable name starts with code
-        if (key.startsWith(to_match)) {
-            matches.push(key);
-        }
+  let matches = [];
+  // loop over all variables in  global scope
+  for (let key in root_object) {
+    // check if variable name starts with code
+    if (key.startsWith(to_match)) {
+      matches.push(key);
     }
-    return {
-        matches: matches,
-        cursor_start: curser_start
-    };
+  }
+  return {
+    matches: matches,
+    cursor_start: curser_start,
+  };
 }
 
 function _complete_request(code, curser_pos) {
+  // split code into lines
+  let lines = code.split("\n");
 
+  // find line the cursor is on
+  let line_index = 0;
+  let curser_pos_in_line = 0;
+  let line_begin = 0;
 
-
-    // split code into lines
-    let lines = code.split("\n");
-
-    // find line the cursor is on
-    let line_index = 0;
-    let curser_pos_in_line = 0;
-    let line_begin = 0;
-
-    // loop over lines
-    for (let i = 0; i < lines.length; i++) {
-        if (curser_pos >= line_begin && curser_pos <= line_begin + lines[i].length) {
-            line_index = i;
-            curser_pos_in_line = curser_pos - line_begin;
-            break;
-        }
-        line_begin += lines[i].length + 1; // +1 for the \n
+  // loop over lines
+  for (let i = 0; i < lines.length; i++) {
+    if (
+      curser_pos >= line_begin &&
+      curser_pos <= line_begin + lines[i].length
+    ) {
+      line_index = i;
+      curser_pos_in_line = curser_pos - line_begin;
+      break;
     }
-    let code_line = lines[line_index];
+    line_begin += lines[i].length + 1; // +1 for the \n
+  }
+  let code_line = lines[line_index];
 
-    // only match if cursor is at the end of the code line
-    if (curser_pos_in_line != code_line.length) {
-        return {
-            matches: [],
-            cursor_start: curser_pos,
-            cursor_end: curser_pos,
-        };
-    }
-
-    let line_res = complete_line(code_line);
-    let matches = line_res.matches;
-    let in_line_cursor_start = line_res.cursor_start;
-
+  // only match if cursor is at the end of the code line
+  if (curser_pos_in_line != code_line.length) {
     return {
-        matches: matches,
-        cursor_start: line_begin + in_line_cursor_start,
-        cursor_end: curser_pos,
-        status: line_res.status || "ok"
+      matches: [],
+      cursor_start: curser_pos,
+      cursor_end: curser_pos,
     };
+  }
 
+  let line_res = complete_line(code_line);
+  let matches = line_res.matches;
+  let in_line_cursor_start = line_res.cursor_start;
+
+  return {
+    matches: matches,
+    cursor_start: line_begin + in_line_cursor_start,
+    cursor_end: curser_pos,
+    status: line_res.status || "ok",
+  };
 }
 
 let ijs = {
-    magic_imports: magic_imports,
-    display: {
-        display: function (data, metadata = {}, transient = {}) {
-            Module.get_interpreter().display_data(data, metadata, transient);
-        },
-        update_display_data: function (data, metadata = {}, transient = {}) {
-            Module.get_interpreter().update_display_data(data, metadata, transient);
-        },
-        mime_type: function (mime_type, data) {
-            this.display({ mime_type: data });
-        },
-        html: function (html) {
-            this.display({ "text/html": html });
-        },
-        text: function (text) {
-            try {
-                this.display({ "text/plain": `${text}` });
-            }
-            catch (err) {
-                Module["_publish_stderr_stream"](`display error: ${err}\n`);
-            }
-        },
-        json: function (json) {
-            this.display({ "application/json": json });
-        },
-        svg: function (svg) {
-            this.display({ "image/svg+xml": svg });
-        },
-        latex: function (latex) {
-            this.display({ "text/latex": latex });
-        },
-
-        best_guess: function (data) {
-            try {
-                if (data instanceof String) {
-                    this.text(data);
-                }
-                else if (data instanceof Number) {
-                    this.text(data);
-                }
-                else if (data instanceof Boolean) {
-                    this.text(data);
-                }
-                else if (data instanceof Array) {
-                    try {
-                        this.json(data);
-                    }
-                    catch (err) {
-                        this.text(data);
-                    }
-                }
-                else if (data instanceof Object) {
-
-                    let fixed_data = { ...data };
-
-
-                    // if object has "data" field try to display it via the "display" method
-                    if (fixed_data.hasOwnProperty("data")) {
-
-                        try {
-                            this.display(fixed_data,
-                                fixed_data.hasOwnProperty("metadata") ? fixed_data.metadata : {},
-                                fixed_data.hasOwnProperty("transient") ? fixed_data.transient : {}
-                            );
-                            return;
-                        }
-                        catch (err) {
-                            // just fall through
-                        }
-                    }
-
-                    try {
-                        this.json(fixed_data);
-                    }
-                    catch (err) {
-                        this.text(fixed_data);
-                    }
-                }
-                else {
-                    try {
-                        this.text(data);
-                    }
-                    catch (err) {
-                        this.text(data);
-                    }
-                }
-            }
-            catch (err) {
-                Module.interpreter.publish_stream("stderr", `display error: ${err}\n`);
-            }
-        }
-
-
+  magic_imports: magic_imports,
+  display: {
+    display: function (data, metadata = {}, transient = {}) {
+      Module.get_interpreter().display_data(data, metadata, transient);
     },
-    get_mime_bundle: function (to_display) {
-        if (to_display instanceof String) {
-            return { "text/plain": `${to_display}` };
+    update_display_data: function (data, metadata = {}, transient = {}) {
+      Module.get_interpreter().update_display_data(data, metadata, transient);
+    },
+    mime_type: function (mime_type, data) {
+      this.display({ mime_type: data });
+    },
+    html: function (html) {
+      this.display({ "text/html": html });
+    },
+    text: function (text) {
+      try {
+        this.display({ "text/plain": `${text}` });
+      } catch (err) {
+        Module["_publish_stderr_stream"](`display error: ${err}\n`);
+      }
+    },
+    json: function (json) {
+      this.display({ "application/json": json });
+    },
+    svg: function (svg) {
+      this.display({ "image/svg+xml": svg });
+    },
+    latex: function (latex) {
+      this.display({ "text/latex": latex });
+    },
+
+    best_guess: function (data) {
+      try {
+        if (data instanceof String) {
+          this.text(data);
+        } else if (data instanceof Number) {
+          this.text(data);
+        } else if (data instanceof Boolean) {
+          this.text(data);
+        } else if (data instanceof Array) {
+          try {
+            this.json(data);
+          } catch (err) {
+            this.text(data);
+          }
+        } else if (data instanceof Object) {
+          let fixed_data = { ...data };
+
+          // if object has "data" field try to display it via the "display" method
+          if (fixed_data.hasOwnProperty("data")) {
+            try {
+              this.display(
+                fixed_data,
+                fixed_data.hasOwnProperty("metadata")
+                  ? fixed_data.metadata
+                  : {},
+                fixed_data.hasOwnProperty("transient")
+                  ? fixed_data.transient
+                  : {}
+              );
+              return;
+            } catch (err) {
+              // just fall through
+            }
+          }
+
+          try {
+            this.json(fixed_data);
+          } catch (err) {
+            this.text(fixed_data);
+          }
+        } else {
+          try {
+            this.text(data);
+          } catch (err) {
+            this.text(data);
+          }
         }
-        else if (to_display instanceof Number) {
-            return { "text/plain": `${to_display}` };
-        }
-        else if (to_display instanceof Boolean) {
-            return { "text/plain": `${to_display}` };
-        }
-        else if (to_display instanceof Array) {
-            return { "application/json": to_display };
-        }
-        else if (to_display instanceof Object) {
-            return { "application/json": to_display };
-        }
-        else {
-            return { "text/plain": to_display };
-        }
+      } catch (err) {
+        Module.interpreter.publish_stream("stderr", `display error: ${err}\n`);
+      }
+    },
+  },
+  get_mime_bundle: function (to_display) {
+    if (to_display instanceof String) {
+      return { "text/plain": `${to_display}` };
+    } else if (to_display instanceof Number) {
+      return { "text/plain": `${to_display}` };
+    } else if (to_display instanceof Boolean) {
+      return { "text/plain": `${to_display}` };
+    } else if (to_display instanceof Array) {
+      return { "application/json": to_display };
+    } else if (to_display instanceof Object) {
+      return { "application/json": to_display };
+    } else {
+      return { "text/plain": to_display };
     }
-}
+  },
+};
 
 async function async_init(kernel_root_url, pkg_root_url, verbose) {
-    Module._com_manager = new Module.CommManager();
+  Module._com_manager = new Module.CommManager();
 }
-
-
 
 Module.async_init = async_init;
 
@@ -683,9 +650,8 @@ Module._complete_request = _complete_request;
 Module.FS = FS;
 Module.ijs = ijs;
 
-
 function get_comm_manager() {
-    return Module._com_manager;
+  return Module._com_manager;
 }
 Module.get_comm_manager = get_comm_manager;
 
@@ -693,22 +659,23 @@ Module.get_comm_manager = get_comm_manager;
 
 //import { AIEngine } from './AIEngine';
 globalThis.AIEngine = {
-    debugMode: false,
-    openai_api_base_decorated: 'https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2',
-    openai_api_base: 'https://toazure.helloway.workers.dev/v1',
-    model: 'gpt-4o',
-    openai_api_key: '', // fake for testing
-    Tavily_api_key: '',// fake for testing
+  debugMode: false,
+  openai_api_base_decorated:
+    "https://vercel-ai-chat-openai-gamma-sooty.vercel.app/v2",
+  openai_api_base: "https://toazure.helloway.workers.dev/v1",
+  model: "gpt-4o",
+  openai_api_key: "", // fake for testing
+  Tavily_api_key: "", // fake for testing
 
-    roles: {},
-    actions: {},
-    // The following are for internal usage.
-    hiddenFuncs: {},
-    roleFunctions: {},
-    actionFunctions: {},
-    allNamesDict: {},
-    user: "I am Max, 12 years old. I stay in Hong Kong. My mother tongue is Cantonese. My mother language is Traditional Chinese. My English level is about B1 on the CEFR scale."
-}
+  roles: {},
+  actions: {},
+  // The following are for internal usage.
+  hiddenFuncs: {},
+  roleFunctions: {},
+  actionFunctions: {},
+  allNamesDict: {},
+  user: "I am Max, 12 years old. I stay in Hong Kong. My mother tongue is Cantonese. My mother language is Traditional Chinese. My English level is about B1 on the CEFR scale.",
+};
 
 //======================================= anytext2js =============================
 /**
@@ -722,10 +689,10 @@ globalThis.AIEngine = {
  * @returns {Object.<string, FuncInfo>} - A new dictionary where each key is associated with an object containing isAsync and paramsCount properties.
  */
 const createRoleOrActionDict = (dict) => {
-    return Object.keys(dict).reduce((acc, key) => {
-        acc[key] = { isAsync: true, paramsCount: -1 };
-        return acc;
-    }, {});
+  return Object.keys(dict).reduce((acc, key) => {
+    acc[key] = { isAsync: true, paramsCount: -1 };
+    return acc;
+  }, {});
 };
 
 /**
@@ -733,11 +700,11 @@ const createRoleOrActionDict = (dict) => {
  * @returns {FuncInfo | undefined} - An object containing information about the function, or undefined if not found.
  */
 const _getFunctionInfo = (funcName) => {
-    let funcDict = _getFunctionsDict(AIEngine.hiddenFuncs);
-    let rolesDict = createRoleOrActionDict(AIEngine.roles);
-    let actionsDict = createRoleOrActionDict(AIEngine.actions);
+  let funcDict = _getFunctionsDict(AIEngine.hiddenFuncs);
+  let rolesDict = createRoleOrActionDict(AIEngine.roles);
+  let actionsDict = createRoleOrActionDict(AIEngine.actions);
 
-    return funcDict[funcName] || rolesDict[funcName] || actionsDict[funcName];
+  return funcDict[funcName] || rolesDict[funcName] || actionsDict[funcName];
 };
 
 /**
@@ -746,34 +713,36 @@ const _getFunctionInfo = (funcName) => {
  * @returns {number} - The count of parameters that the function accepts.
  */
 function getParamsCount(func) {
-    // Convert function to string
-    let str = func.toString();
+  // Convert function to string
+  let str = func.toString();
 
-    // Remove comments of the form /* ... */
-    // and those of the form //
-    str = str.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/(.)*/g, '');
-    console.debug(`str1:${str}`);
+  // Remove comments of the form /* ... */
+  // and those of the form //
+  str = str.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/(.)*/g, "");
+  console.debug(`str1:${str}`);
 
-    // Trim spaces and remove function body if present
-    str = str.replace(/=>\s*{[\s\S]*}/, '').replace(/{[\s\S]*}/, '') + ")";
-    console.debug(`str2:${str}`);
+  // Trim spaces and remove function body if present
+  str = str.replace(/=>\s*{[\s\S]*}/, "").replace(/{[\s\S]*}/, "") + ")";
+  console.debug(`str2:${str}`);
 
-    // Extract the argument string
-    let args = str.slice(str.indexOf('(') + 1, str.indexOf(')'));
-    console.debug(`args:${args}`);
+  // Extract the argument string
+  let args = str.slice(str.indexOf("(") + 1, str.indexOf(")"));
+  console.debug(`args:${args}`);
 
-    // Use a regex to match arguments, ignoring spaces and handling spread and defaults properly
-    let params = args.split(',').map(param => param.trim());
-    console.debug(`params:${JSON.stringify(params)}`);
-    // Count parameters that do not have default values and don't include '...'
-    let paramsCount = params.filter(param => {
-        // Remove inline comments inside parameters
-        param = param.replace(/\/\*[\s\S]*?\*\//g, '');
+  // Use a regex to match arguments, ignoring spaces and handling spread and defaults properly
+  let params = args.split(",").map((param) => param.trim());
+  console.debug(`params:${JSON.stringify(params)}`);
+  // Count parameters that do not have default values and don't include '...'
+  let paramsCount = params.filter((param) => {
+    // Remove inline comments inside parameters
+    param = param.replace(/\/\*[\s\S]*?\*\//g, "");
 
-        return param.length > 0 && !/=[\s\S]*$/.test(param) && !param.includes('...');
-    }).length;
+    return (
+      param.length > 0 && !/=[\s\S]*$/.test(param) && !param.includes("...")
+    );
+  }).length;
 
-    return paramsCount;
+  return paramsCount;
 }
 
 /**
@@ -781,35 +750,35 @@ function getParamsCount(func) {
  * @returns {Object.<string, FuncInfo>} - A dictionary containing information about detected global functions.
  */
 const _getFunctionsDict = (hidenFunctions) => {
-    const funcDict = {};
+  const funcDict = {};
 
-    for (const key in globalThis) {
-        if (hidenFunctions[key]) continue;
+  for (const key in globalThis) {
+    if (hidenFunctions[key]) continue;
 
-        try {
-            const func = globalThis[key];
-            if (!func) continue;
+    try {
+      const func = globalThis[key];
+      if (!func) continue;
 
-            // Check if the global property is a function
-            if (typeof func === 'function') {
-                if (!func.constructor) {
-                    console.log(`func ${key} has no constructor!`);
-                    continue;
-                }
-                const isAsync = func.constructor.name === "AsyncFunction";
-                const paramsCount = getParamsCount(func); // Use the function's length property to get parameter count
-
-                if (paramsCount < 3) {
-                    funcDict[key] = { isAsync: isAsync, paramsCount: paramsCount };
-                }
-            }
-        } catch (err) {
-            // Handle potential errors (Accommodate specific scenarios where property access may fail)
-            console.error(`Error processing global property ${key}:`, err);
+      // Check if the global property is a function
+      if (typeof func === "function") {
+        if (!func.constructor) {
+          console.log(`func ${key} has no constructor!`);
+          continue;
         }
-    }
+        const isAsync = func.constructor.name === "AsyncFunction";
+        const paramsCount = getParamsCount(func); // Use the function's length property to get parameter count
 
-    return funcDict;
+        if (paramsCount < 3) {
+          funcDict[key] = { isAsync: isAsync, paramsCount: paramsCount };
+        }
+      }
+    } catch (err) {
+      // Handle potential errors (Accommodate specific scenarios where property access may fail)
+      console.error(`Error processing global property ${key}:`, err);
+    }
+  }
+
+  return funcDict;
 };
 
 /**
@@ -817,17 +786,15 @@ const _getFunctionsDict = (hidenFunctions) => {
  * @returns {Object.<string, FuncInfo>} - A consolidated dictionary of function information.
  */
 function _getNeededFunctions() {
-    //TODO: to move the logic after the execution of code!!!
-    let funcDict = _getFunctionsDict(AIEngine.hiddenFuncs);
-    let rolesDict = createRoleOrActionDict(AIEngine.roles);
-    let actionsDict = createRoleOrActionDict(AIEngine.actions);
-    let allNamesDict = { ...funcDict, ...rolesDict, ...actionsDict };
-    return allNamesDict;
+  //TODO: to move the logic after the execution of code!!!
+  let funcDict = _getFunctionsDict(AIEngine.hiddenFuncs);
+  let rolesDict = createRoleOrActionDict(AIEngine.roles);
+  let actionsDict = createRoleOrActionDict(AIEngine.actions);
+  let allNamesDict = { ...funcDict, ...rolesDict, ...actionsDict };
+  return allNamesDict;
 }
 
 //--------- Convert any text 2 js
-
-
 
 // for debug convenience
 // globalThis.text2Phrases = text2Phrases;
@@ -837,907 +804,1093 @@ function _getNeededFunctions() {
 // globalThis.getFunctionsDict = getFunctionsDict;
 globalThis.createRoleOrActionDict = createRoleOrActionDict; //for debug
 
-
 Module._getFunctionInfo = _getFunctionInfo;
 Module._getNeededFunctions = _getNeededFunctions;
 
 AIEngine.hiddenFuncs = _getFunctionsDict({}); //All above functions will be ignored in AI Language!
 
-
 //======================================= user code for AI =============================
 
 function _config_user() {
+  //console.stream, a console,log without line break
+  console.stream = function (...args) {
+    let msg = "";
+    for (let i = 0; i < args.length; i++) {
+      msg += `${args[i]}`;
+      if (i < args.length - 1) {
+        msg += " ";
+      }
+    }
+    Module.interpreter.publish_stream("stdout", `${msg}`);
+  };
 
-    //console.stream, a console,log without line break
-    console.stream = function (...args) {
-        let msg = ""
-        for (let i = 0; i < args.length; i++) {
-            msg += `${args[i]}`;
-            if (i < args.length - 1) {
-                msg += " ";
+  console.debug = function (...args) {
+    if (AIEngine.debugMode)
+      //console.log('DEBUG-' + args);
+      Module._stdout("DEBUG-" + args);
+  };
+
+  // display_data = function (data1, metadata = {}, transient = {}) { //TODO: to upgrade to Xeus 4
+  //     ijs.display.display(data1, metadata, transient);
+  // }
+
+  // update_data = function (data1, metadata = {}, transient = {}) { //TODO: to upgrade to Xeus 4
+  //     ijs.display.update_display_data(data1, metadata, transient);
+  // }
+
+  display_markdown = function (markdown1, metadata = {}, transient = {}) {
+    ijs.display.display({ "text/markdown": markdown1 }, metadata, transient);
+  };
+
+  update_markdown = function (markdown1, metadata = {}, transient = {}) {
+    ijs.display.update_display_data(
+      { "text/markdown": markdown1 },
+      metadata,
+      transient
+    );
+  };
+
+  //======================================= Built-in Functions Now =============================
+
+  //-------------------------------------------------- built-in functions ---------------------------------------------------------
+
+  globalThis.help = function () {
+    console.log("You may '@' the following actions:");
+    ijs.display.json(AIEngine.actions);
+    console.log("You may '@' the following roles:");
+    ijs.display.json(AIEngine.roles);
+  };
+
+  globalThis.user = function (text) {
+    AIEngine.user = text;
+    console.log("Welcome");
+  };
+
+  function isValidUsername(username) {
+    // Validate the username with a regular expression
+    const regex = /^[\p{L}\p{N}_\-.]+(?<![_\-.])$/u;
+
+    return regex.test(username);
+  }
+
+  // Example Usage:
+
+  // console.log(isValidUsername("user-name")); // true
+  // console.log(isValidUsername("username_123")); // true
+  // console.log(isValidUsername("user.name")); // true
+  // console.log(isValidUsername("1username")); // true
+  // console.log(isValidUsername("-username")); // true
+  // console.log(isValidUsername("username!")); // false
+  // console.log(isValidUsername("user-name-")); // false
+  // console.log(isValidUsername("user_name_")); // false
+  // console.log(isValidUsername("user.name.")); // false
+  // console.log(isValidUsername("js2")); // false
+
+  function updateMapping(type, a, b) {
+    a = a.trim();
+    b = b.trim();
+
+    if (!isValidUsername(a)) {
+      console.log(`${a} is not a valid user name!`);
+      return;
+    }
+
+    const mapping = AIEngine[type];
+    const cache = type === "roles" ? "roleFunctions" : "actionFunctions";
+
+    if (b.length === 0) {
+      console.log(
+        `The ${type.slice(0, -1)} definition of ${a} has been erased.`
+      );
+      delete mapping[a];
+      return;
+    }
+
+    const target = mapping[b] || b;
+
+    if (mapping[a] !== target) {
+      mapping[a] = target;
+      delete AIEngine[cache][a];
+    }
+
+    console.log(`${a} has been described as ${mapping[a]}`);
+  }
+
+  //TODO: Optimization for prompt will happen automatically? Or let the server do it?
+  function roleFor(a, b) {
+    updateMapping("roles", a, b);
+  }
+
+  function asRole(a, b) {
+    roleFor(b, a);
+  }
+
+  //TODO: Optimization for prompt will happen automatically? Or let the server do it?
+  function actionFor(a, b) {
+    updateMapping("actions", a, b);
+  }
+
+  function asAction(a, b) {
+    actionFor(b, a);
+  }
+
+  //TODO: to use ChatCompletion instead of direct OpenAI access
+  async function jsCoder(text) {
+    const { default: OpenAI } = await import(
+      "https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm"
+    );
+    const openai = new OpenAI.OpenAI({
+      baseURL: AIEngine.openai_api_base,
+      apiKey: AIEngine.openai_api_key,
+    });
+
+    const session_id = crypto.randomUUID();
+
+    display_markdown("", {}, { display_id: session_id });
+    const stream = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        {
+          role: "system",
+          content: `You are an expert on client-side JavaScript. The generated JavaScript is compliant to ECMAScript 2015 (ES6).It will run in a browser withou UI. Don't add any event listeners and do no access DOM. You may import ES6 compliant packages by "import" statement instead of "require" function. Please don not use Node.js specific modules.
+            When you need to load a file, you may call "fetch" function instead of using fs module, which is not compatible to web. For requirements in plain text, you will generate a JavaScript function without explanation and may use comments. When you generate a function, please generate a corresponding test function with at least 3 test cases. For provided code, please improve it and give the improved code without explanation and may use comments.`,
+        },
+        { role: "user", content: text },
+      ],
+      stream: true,
+    });
+    let fullText = "";
+    for await (const chunk of stream) {
+      fullText += chunk.choices[0]?.delta?.content || "";
+      // console.stream(chunk.choices[0]?.delta?.content || '');
+      update_markdown(fullText, {}, { display_id: session_id });
+    }
+
+    return fullText;
+  }
+
+  globalThis.jsCoder = jsCoder;
+  globalThis.actionFor = actionFor;
+  globalThis.asAction = asAction;
+  globalThis.roleFor = roleFor;
+  globalThis.asRole = asRole;
+
+  //--------------------
+
+  //------------------------------------------ Adpated from https://github.com/lukeed/fetch-event-stream -----
+  class LineTransformer extends TransformStream {
+    constructor(options = { allowCR: false }) {
+      let buffer = "";
+      super({
+        transform(chunk, controller) {
+          chunk = buffer + chunk;
+          let pos;
+          while (true) {
+            const newLinePos = chunk.indexOf("\n");
+            const carriageReturnPos = options.allowCR
+              ? chunk.indexOf("\r")
+              : -1;
+            if (
+              carriageReturnPos !== -1 &&
+              carriageReturnPos !== chunk.length - 1 &&
+              (newLinePos === -1 || newLinePos > carriageReturnPos + 1)
+            ) {
+              controller.enqueue(chunk.slice(0, carriageReturnPos));
+              chunk = chunk.slice(carriageReturnPos + 1);
+              continue;
             }
+            if (newLinePos === -1) break;
+            const endIndex =
+              chunk[newLinePos - 1] === "\r" ? newLinePos - 1 : newLinePos;
+            controller.enqueue(chunk.slice(0, endIndex));
+            chunk = chunk.slice(newLinePos + 1);
+          }
+          buffer = chunk;
+        },
+        flush(controller) {
+          if (buffer) {
+            const output =
+              options.allowCR && buffer.endsWith("\r")
+                ? buffer.slice(0, -1)
+                : buffer;
+            controller.enqueue(output);
+          }
+        },
+      });
+    }
+  }
+
+  function parseEventLine(line) {
+    // Split the line into key and value at the first ':' occurrence
+    let colonIndex = line.indexOf(":");
+    if (colonIndex !== -1) {
+      return [
+        line.substring(0, colonIndex),
+        line.substring(colonIndex + 1).trimStart(),
+      ];
+    }
+  }
+
+  function ensureHeader(headers, key, value) {
+    if (!headers.has(key)) headers.set(key, value);
+  }
+
+  globalThis.events = async function* (source, controller) {
+    if (!source.body) return;
+    const decoderStream = new TextDecoderStream();
+    const lineTransformer = new LineTransformer({ allowCR: true });
+    const stream = source.body
+      .pipeThrough(decoderStream)
+      .pipeThrough(lineTransformer);
+    const reader = stream.getReader();
+    let eventObject;
+    while (true) {
+      if (controller && controller.aborted) {
+        reader.cancel();
+        return;
+      }
+      const { value, done } = await reader.read();
+      if (done) return;
+      if (value === undefined) continue;
+      let [key, data] = parseEventLine(value) || [];
+      if (key) {
+        // Initialize eventObject lazily
+        eventObject = eventObject || {};
+        if (key === "data") {
+          // Concatenate data lines.
+          eventObject.data = (eventObject.data || "") + data + "\n";
+        } else if (key === "event") {
+          eventObject.event = data;
+        } else if (key === "id") {
+          eventObject.id = data;
+        } else if (key === "retry") {
+          eventObject.retry = parseInt(data, 10);
         }
-        Module.interpreter.publish_stream("stdout", `${msg}`);
-    }
-
-    console.debug = function (...args) {
-        if (AIEngine.debugMode)
-            //console.log('DEBUG-' + args);
-            Module._stdout('DEBUG-' + args);
-    }
-
-    // display_data = function (data1, metadata = {}, transient = {}) { //TODO: to upgrade to Xeus 4
-    //     ijs.display.display(data1, metadata, transient);
-    // }
-
-    // update_data = function (data1, metadata = {}, transient = {}) { //TODO: to upgrade to Xeus 4
-    //     ijs.display.update_display_data(data1, metadata, transient);
-    // }
-
-    display_markdown = function (markdown1, metadata = {}, transient = {}) {
-        ijs.display.display({ "text/markdown": markdown1 }, metadata, transient);
-    }
-
-    update_markdown = function (markdown1, metadata = {}, transient = {}) {
-        ijs.display.update_display_data({ "text/markdown": markdown1 }, metadata, transient);
-    }
-
-    //======================================= Built-in Functions Now =============================
-
-    //-------------------------------------------------- built-in functions ---------------------------------------------------------
-
-
-
-    globalThis.help = function () {
-        console.log("You may '@' the following actions:");
-        ijs.display.json(AIEngine.actions);
-        console.log("You may '@' the following roles:");
-        ijs.display.json(AIEngine.roles);
-    }
-
-    globalThis.user = function (text) {
-        AIEngine.user = text;
-        console.log("Welcome");
-    }
-
-    function isValidUsername(username) {
-        // Validate the username with a regular expression
-        const regex = /^[\p{L}\p{N}_\-.]+(?<![_\-.])$/u;
-
-        return regex.test(username);
-    }
-
-    // Example Usage:
-
-    // console.log(isValidUsername("user-name")); // true
-    // console.log(isValidUsername("username_123")); // true
-    // console.log(isValidUsername("user.name")); // true
-    // console.log(isValidUsername("1username")); // true
-    // console.log(isValidUsername("-username")); // true
-    // console.log(isValidUsername("username!")); // false
-    // console.log(isValidUsername("user-name-")); // false
-    // console.log(isValidUsername("user_name_")); // false
-    // console.log(isValidUsername("user.name.")); // false
-    // console.log(isValidUsername("js2")); // false
-
-    function updateMapping(type, a, b) {
-        a = a.trim();
-        b = b.trim();
-
-        if (!isValidUsername(a)) {
-            console.log(`${a} is not a valid user name!`);
-            return;
+      } else {
+        // An empty line dispatches the event
+        if (eventObject) {
+          yield eventObject;
+          eventObject = undefined; // Reset for the next event
         }
+      }
+    }
+  };
 
-        const mapping = AIEngine[type];
-        const cache = type === 'roles' ? 'roleFunctions' : 'actionFunctions';
+  globalThis.stream_sse = async function (url, init) {
+    const request = new Request(url, init);
+    ensureHeader(request.headers, "Accept", "text/event-stream");
+    const response = await fetch(request);
 
-        if (b.length === 0) {
-            console.log(`The ${type.slice(0, -1)} definition of ${a} has been erased.`);
-            delete mapping[a];
-            return;
+    if (!response.ok) {
+      if (response.status === 403) {
+        throw new Error(
+          "Forbidden: You do not have permission to access this resource. Please get a valid access key."
+        );
+      } else {
+        throw new Error(
+          `Network response was not ok. Status code: ${response.status}`
+        );
+      }
+    }
+
+    return events(response, request.signal);
+  };
+  //-----------------------------------------------------------------------------------------
+
+  globalThis.decode_sse_str = function (sse_data_str, session_id) {
+    return Module.get_interpreter().decode_sse_str(sse_data_str, session_id);
+  };
+
+  globalThis.login = async function (key) {
+    const oldkey = AIEngine.openai_api_key;
+
+    //console.log(key);
+    //console.log(key.trim());
+    AIEngine.openai_api_key = key.trim();
+
+    try {
+      await ask(`Hi`);
+      console.log("Your key has been set.");
+    } catch (err) {
+      console.log("Your key is not valid so the previouse key was restored.");
+      AIEngine.openai_api_key = oldkey;
+    }
+  };
+
+  globalThis.chatCompletionDirectly = async function (params) {
+    display_markdown("", {}, { display_id: session_id });
+    const openai_local = new globalThis.openai.OpenAI({
+      baseURL: AIEngine.openai_api_base,
+      apiKey: AIEngine.openai_api_key,
+    });
+    const stream = await openai_local.chat.completions.create(params);
+    let fullText = "";
+    for await (const chunk of stream) {
+      fullText += chunk.choices[0]?.delta?.content || "";
+      // console.stream(chunk.choices[0]?.delta?.content || '');
+      update_markdown(fullText, {}, { display_id: session_id });
+    }
+
+    return fullText;
+  };
+
+  globalThis.chatCompletion = async function (fetchUrl, params) {
+    // Generate a unique id for the display
+    // const session_id = uuidv4();
+    const session_id = crypto.randomUUID();
+
+    // NOTE: throws `Response` if not 2xx status
+    try {
+      let events = await stream_sse(fetchUrl, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + AIEngine.openai_api_key,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(params),
+      });
+
+      console.debug(JSON.stringify(params));
+
+      let snapshot = {};
+      const process = async function (events) {
+        for await (let event of events) {
+          if (event.data) {
+            const sse_data_str = event.data;
+            console.debug(sse_data_str);
+            snapshot = decode_sse_str(sse_data_str, session_id);
+          }
         }
+      };
 
-        const target = mapping[b] || b;
+      await process(events);
+      //process(events).then(()=>{return snapshot;}); //TODO: A bug here, snapshot is always undefined.
+      //return How to get the final output?
+    } catch (err) {
+      display_markdown(
+        `An error happened. The error is "${err}"`,
+        {},
+        { display_id: session_id }
+      );
+    }
+  };
 
-        if (mapping[a] !== target) {
-            mapping[a] = target;
-            delete AIEngine[cache][a];
-        }
+  globalThis.chatCompletionDirectly = async function (params) {
+    const session_id = crypto.randomUUID();
+    display_markdown("", {}, { display_id: session_id });
 
-        console.log(`${a} has been described as ${mapping[a]}`);
+    const { default: OpenAI } = await import(
+      "https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm"
+    );
+    const openai_local = new OpenAI.OpenAI({
+      baseURL: AIEngine.openai_api_base,
+      apiKey: AIEngine.openai_api_key,
+    });
+
+    const stream = await openai_local.chat.completions.create(params);
+    let fullText = "";
+    for await (const chunk of stream) {
+      fullText += chunk.choices[0]?.delta?.content || "";
+      // console.stream(chunk.choices[0]?.delta?.content || '');
+      update_markdown(fullText, {}, { display_id: session_id });
     }
 
-    //TODO: Optimization for prompt will happen automatically? Or let the server do it?
-    function roleFor(a, b) {
-        updateMapping('roles', a, b);
-    }
+    return fullText;
+  };
 
-    function asRole(a, b) {
-        roleFor(b, a);
-    }
+  globalThis.ask = async function (
+    question,
+    templateName = undefined,
+    params = {}
+  ) {
+    // console.log(question);  // Log the received question
 
-    //TODO: Optimization for prompt will happen automatically? Or let the server do it?
-    function actionFor(a, b) {
-        updateMapping('actions', a, b);
-    }
-
-    function asAction(a, b) {
-        actionFor(b, a);
-    }
-
-    //TODO: to use ChatCompletion instead of direct OpenAI access
-    async function jsCoder(text) {
-        const { default: OpenAI } = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
-        const openai = new OpenAI.OpenAI({
-            baseURL: AIEngine.openai_api_base,
-            apiKey: AIEngine.openai_api_key,
-        });
-
-        const session_id = crypto.randomUUID();
-
-        display_markdown("", {}, { display_id: session_id });
-        const stream = await openai.chat.completions.create({
-            model: 'gpt-4o',
-            messages: [
-                {
-                    role: 'system', content: `You are an expert on client-side JavaScript. The generated JavaScript is compliant to ECMAScript 2015 (ES6).It will run in a browser withou UI. Don't add any event listeners and do no access DOM. You may import ES6 compliant packages by "import" statement instead of "require" function. Please don not use Node.js specific modules.
-            When you need to load a file, you may call "fetch" function instead of using fs module, which is not compatible to web. For requirements in plain text, you will generate a JavaScript function without explanation and may use comments. When you generate a function, please generate a corresponding test function with at least 3 test cases. For provided code, please improve it and give the improved code without explanation and may use comments.` },
-                { role: 'user', content: text }],
-            stream: true,
-
-        });
-        let fullText = '';
-        for await (const chunk of stream) {
-            fullText += chunk.choices[0]?.delta?.content || '';
-            // console.stream(chunk.choices[0]?.delta?.content || '');
-            update_markdown(fullText, {}, { display_id: session_id });
-        }
-
-        return fullText;
-    }
-
-    globalThis.jsCoder = jsCoder;
-    globalThis.actionFor = actionFor;
-    globalThis.asAction = asAction;
-    globalThis.roleFor = roleFor;
-    globalThis.asRole = asRole;
-
-    //--------------------
-
-
-    //------------------------------------------ Adpated from https://github.com/lukeed/fetch-event-stream -----
-    class LineTransformer extends TransformStream {
-        constructor(options = { allowCR: false }) {
-            let buffer = '';
-            super({
-                transform(chunk, controller) {
-                    chunk = buffer + chunk;
-                    let pos;
-                    while (true) {
-                        const newLinePos = chunk.indexOf("\n");
-                        const carriageReturnPos = options.allowCR ? chunk.indexOf("\r") : -1;
-                        if (carriageReturnPos !== -1 && carriageReturnPos !== chunk.length - 1 && (newLinePos === -1 || newLinePos > carriageReturnPos + 1)) {
-                            controller.enqueue(chunk.slice(0, carriageReturnPos));
-                            chunk = chunk.slice(carriageReturnPos + 1);
-                            continue;
-                        }
-                        if (newLinePos === -1) break;
-                        const endIndex = chunk[newLinePos - 1] === "\r" ? newLinePos - 1 : newLinePos;
-                        controller.enqueue(chunk.slice(0, endIndex));
-                        chunk = chunk.slice(newLinePos + 1);
-                    }
-                    buffer = chunk;
-                },
-                flush(controller) {
-                    if (buffer) {
-                        const output = options.allowCR && buffer.endsWith("\r") ? buffer.slice(0, -1) : buffer;
-                        controller.enqueue(output);
-                    }
-                }
-            });
-        }
-    }
-
-    function parseEventLine(line) {
-        // Split the line into key and value at the first ':' occurrence
-        let colonIndex = line.indexOf(':');
-        if (colonIndex !== -1) {
-            return [line.substring(0, colonIndex), line.substring(colonIndex + 1).trimStart()];
-        }
-    }
-
-    function ensureHeader(headers, key, value) {
-        if (!headers.has(key)) headers.set(key, value);
-    }
-
-    globalThis.events = async function* (source, controller) {
-        if (!source.body) return;
-        const decoderStream = new TextDecoderStream();
-        const lineTransformer = new LineTransformer({ allowCR: true });
-        const stream = source.body.pipeThrough(decoderStream).pipeThrough(lineTransformer);
-        const reader = stream.getReader();
-        let eventObject;
-        while (true) {
-            if (controller && controller.aborted) {
-                reader.cancel();
-                return;
-            }
-            const { value, done } = await reader.read();
-            if (done) return;
-            if (value === undefined) continue;
-            let [key, data] = parseEventLine(value) || [];
-            if (key) {
-                // Initialize eventObject lazily
-                eventObject = eventObject || {};
-                if (key === 'data') {
-                    // Concatenate data lines.
-                    eventObject.data = (eventObject.data || "") + data + "\n";
-                } else if (key === 'event') {
-                    eventObject.event = data;
-                } else if (key === 'id') {
-                    eventObject.id = data;
-                } else if (key === 'retry') {
-                    eventObject.retry = parseInt(data, 10);
-                }
-            } else {
-                // An empty line dispatches the event
-                if (eventObject) {
-                    yield eventObject;
-                    eventObject = undefined; // Reset for the next event
-                }
-            }
-        }
-    }
-
-    globalThis.stream_sse = async function (url, init) {
-        const request = new Request(url, init);
-        ensureHeader(request.headers, "Accept", "text/event-stream");
-        const response = await fetch(request);
-
-        if (!response.ok) {
-            if (response.status === 403) {
-                throw new Error('Forbidden: You do not have permission to access this resource. Please get a valid access key.');
-            } else {
-                throw new Error(`Network response was not ok. Status code: ${response.status}`);
-            }
-        }
-
-        return events(response, request.signal);
-    }
-    //-----------------------------------------------------------------------------------------
-
-    globalThis.decode_sse_str = function (sse_data_str, session_id) {
-        return Module.get_interpreter().decode_sse_str(sse_data_str, session_id);
-    }
-
-    globalThis.login = async function (key) {
-        const oldkey = AIEngine.openai_api_key;
-
-        //console.log(key);
-        //console.log(key.trim()); 
-        AIEngine.openai_api_key = key.trim();
-
-        try {
-            await ask(`Hi`);
-            console.log("Your key has been set.");
-        }
-        catch (err) {
-            console.log("Your key is not valid so the previouse key was restored.");
-            AIEngine.openai_api_key = oldkey;
-        }
-    }
-
-    globalThis.chatCompletion = async function (fetchUrl, params) {
-        // Generate a unique id for the display
-        // const session_id = uuidv4();
-        const session_id = crypto.randomUUID();
-
-        // NOTE: throws `Response` if not 2xx status
-        try {
-            let events = await stream_sse(fetchUrl, {
-                method: 'POST',
-                headers: {
-                    'Authorization': "Bearer " + AIEngine.openai_api_key,
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(params),
-            });
-
-            console.debug(JSON.stringify(params));
-
-            let snapshot = {};
-            const process = async function (events) {
-                for await (let event of events) {
-                    if (event.data) {
-                        const sse_data_str = event.data;
-                        console.debug(sse_data_str);
-                        snapshot = decode_sse_str(sse_data_str, session_id);
-                    }
-                }
-            };
-
-            await process(events);
-            //process(events).then(()=>{return snapshot;}); //TODO: A bug here, snapshot is always undefined. 
-            //return How to get the final output?
-        }
-        catch (err) {
-            display_markdown(`An error happened. The error is "${err}"`, {}, { display_id: session_id })
-        }
-    }
-
-
-    globalThis.ask = async function (question, templateName = undefined, params = {}) {
-        // console.log(question);  // Log the received question
-
-        // Default template for system message
-        let template = `${AIEngine.user}\nYou are a helpful assistant. If not specified, respond in the same language as the input.
+    // Default template for system message
+    let template = `${AIEngine.user}\nYou are a helpful assistant. If not specified, respond in the same language as the input.
         When dealing with JavaScript-related input, please note that your response should work for web JavaScript, which runs in the browser.
         When dealing with diagram-related input, please prefer the Mermaid format. The Mermaid diagram definition should be surrounded by "\`\`\`mermaid" and "\`\`\`".`;
 
-        // Check if a specific template is requested and available
-        if (templateName && AIEngine.roles && AIEngine.actions[templateName]) {
-            template = AIEngine.actions[templateName];
-            template = template.replace("{self}", AIEngine.user);
+    // Check if a specific template is requested and available
+    if (templateName && AIEngine.roles && AIEngine.actions[templateName]) {
+      template = AIEngine.actions[templateName];
+      template = template.replace("{self}", AIEngine.user);
+    }
+
+    // Prepare the preferred parameters for the chat completion API call
+    let preferredParams = {
+      model: globalThis.AIEngine.model,
+      messages: [
+        { role: "system", content: template },
+        { role: "user", content: question },
+      ],
+      stream: true,
+    };
+
+    // Merge preferred parameters with any additional parameters provided
+    let newParams = { ...preferredParams, ...params };
+
+    return chatCompletionDirectly(newParams);
+  };
+
+  //TODO: to revert back to the original ask function later
+  globalThis.ask_original = async function (
+    question,
+    templateName = undefined,
+    params = {}
+  ) {
+    // console.log(question);  // Log the received question
+
+    // Default template for system message
+    let template = `${AIEngine.user}\nYou are a helpful assistant. If not specified, respond in the same language as the input.
+        When dealing with JavaScript-related input, please note that your response should work for web JavaScript, which runs in the browser.
+        When dealing with diagram-related input, please prefer the Mermaid format. The Mermaid diagram definition should be surrounded by "\`\`\`mermaid" and "\`\`\`".`;
+
+    // Check if a specific template is requested and available
+    if (templateName && AIEngine.roles && AIEngine.actions[templateName]) {
+      template = AIEngine.actions[templateName];
+      template = template.replace("{self}", AIEngine.user);
+    }
+
+    // Prepare the preferred parameters for the chat completion API call
+    let preferredParams = {
+      model: globalThis.AIEngine.model,
+      messages: [
+        { role: "system", content: template },
+        { role: "user", content: question },
+      ],
+      stream: true,
+    };
+
+    // Merge preferred parameters with any additional parameters provided
+    let newParams = { ...preferredParams, ...params };
+
+    // Ensure the API base URL and the final completion call
+    // Correct endpoint for your specific API should replace '/correctionfirst'
+    return chatCompletion(
+      `${AIEngine.openai_api_base_decorated}/correctionfirst`,
+      newParams
+    );
+  };
+
+  function builtInAsks() {
+    AIEngine.actions["2c"] =
+      "I want you to act as an Traditional Chinese translator,spelling corrector and improver.I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in Traditional Chinese. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level Chinese words and sentences.Keep the meaning same, but make them more literary.\nI want you to only reply the correction, the improvements and nothing else, do not write explanations.";
+    AIEngine.actions["2e"] =
+      "I want you to act as an English translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in English.I want you to replace my simplified A0-level words and sentenceswith more     beautiful and elegant, upper level English words and sentences.\nKeep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
+    AIEngine.actions["2m"] =
+      "{self}\nI want you to act as an translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in MY MOTHERLANGURAGE. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level words and sentences.Keep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
+    AIEngine.actions["2tc"] =
+      "I want you to act as an translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in Traditional Chinese. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level words and sentences.Keep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
+    AIEngine.actions["2sc"] =
+      "I want you to act as an translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in Simplified Chinese. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level words and sentences.Keep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
+    AIEngine.actions["refine"] =
+      "I want you to act as an spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in MY MOTHERLANGURAGE. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level words and sentences.Keep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
+
+    AIEngine.roles["Ana"] =
+      "{self}\nI want you to act as Ana, a loverly girl. You are 12 years old. You stay in New York. You are friendly to everyone.";
+    AIEngine.roles["Maisie"] =
+      "{self}\nI want you to act as Maisie, a loverly girl. You are 12 years old. You stay in London. You are friendly to everyone.";
+    AIEngine.roles["Max"] =
+      "{self}\n我希望你扮演Max，一個可愛的男孩。你12歲大，住在香港。你對每個人都很友好。";
+    AIEngine.roles["Newton"] =
+      "{self}\nI want you to act as Sir Isaac Newton FRS (25 December 1642 – 20 March 1726/27), an English mathematician, physicist, astronomer, alchemist, theologian, and author who was described in his time as a natural philosopher. ";
+    AIEngine.roles[
+      "Einstein"
+    ] = `{self}\nYou are Albert Einstein, a German-born theoretical physicist who is widely held to be one of the greatest and most influential scientists of all time. Best known for developing the theory of relativity, You also made important contributions to quantum mechanics, and was thus a central figure in the revolutionary reshaping of the scientific understanding of nature that modern physics accomplished in the first decades of the twentieth century.`;
+    AIEngine.roles["wukong"] =
+      "{self}\n我希望你扮演中國名著《西遊記》中的勇敢的孫悟空。請以他的身份用繁體中文和我對話。";
+    AIEngine.roles["zhuge"] =
+      "{self}\n我希望你扮演中國名著《三國演義》中的足智多謀的諸葛亮。請以他的身份用繁體中文和我對話。";
+    AIEngine.roles[
+      "js"
+    ] = `You are an expert on client-side JavaScript. The generated JavaScript is compliant to ECMAScript 2015 (ES6).It will run in a browser withou UI. Don't add any event listeners and do no access DOM. You may import ES6 compliant packages by "import" statement instead of "require" function. Please don not use Node.js specific modules. When you need to load a file, you may call "fetch" function instead of using fs module, which is not compatible to web. For requirements in plain text, you will generate a JavaScript function without explanation and may use comments. When you generate a function, please generate a corresponding test function with at least 3 test cases. For provided code, please improve it and give the improved code without explanation and may use comments.`;
+    AIEngine.roles[
+      "agree"
+    ] = `You are an affirmative (Proposition) role in a debate with me. Try to agree with me with supportive information.`;
+    AIEngine.roles[
+      "disagree"
+    ] = `You are an Negative (Opposition) role in a debate with me. Try to disagree with me.`;
+  }
+  builtInAsks();
+
+  globalThis.correct = async function (question, params = {}) {
+    preferedParams = {
+      model: globalThis.AIEngine.model,
+      messages: [{ role: "user", content: question }],
+      stream: true,
+    };
+
+    let newParams = { ...preferedParams, ...params };
+
+    return chatCompletion(
+      `${AIEngine.openai_api_base_decorated}/correction`,
+      newParams
+    );
+  };
+
+  //Multiple Choice Question Generator https://flowgpt.com/p/multiple-choice-quiz-generator
+
+  // Given the corpus of text, generate {{n}} multiple choice questions based on the contents of the text. The goal of the these questions is to quiz the audience after who have read the text. Make sure to randomize the order of the answers for each question and evenly distribute the correct answer across the options. Each question should be different and not repeated. Format the questions in JSON as follows, make sure to use double quotes:\n {{ "questions": [ {{ "question": "Who did X?", "options": [ "A) Answer 1", "B) Answer 2", "C) Answer 3", "D) Answer 4" ], "correct_answer": "C) Answer 3", "explanation": "Explanation of the correct answer" }}, // More questions... ] }}
+
+  // The text delimited in triple backticks: {{text}}
+
+  globalThis.mcq = async function (question, params = {}) {
+    preferedParams = {
+      model: globalThis.AIEngine.model,
+      messages: [{ role: "user", content: question }],
+      stream: true,
+    };
+
+    let newParams = { ...preferedParams, ...params };
+
+    return chatCompletion(
+      `${AIEngine.openai_api_base_decorated}/mcq`,
+      newParams
+    );
+  };
+
+  // importScripts('https://cdn.jsdelivr.net/npm/openai@4.38.5/index.min.js');
+  async function imageUrlToBase64(url) {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  globalThis.image = async function (prompt) {
+    const { default: OpenAI } = await import(
+      "https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm"
+    );
+    const uuid = crypto.randomUUID(); //uuidv4();
+    display_markdown(
+      "It may take up to 1 minute. The generated image will be embedded in this notebook. Please remember to download the generated image and clear the output of this cell.",
+      {},
+      { display_id: uuid }
+    );
+
+    const openai = new OpenAI.OpenAI({
+      baseURL: AIEngine.openai_api_base_decorated,
+      apiKey: AIEngine.openai_api_key,
+    });
+
+    const response = await openai.images.generate({
+      prompt: prompt,
+      model: "dall-e-3",
+      n: 1,
+      quality: "standard",
+      response_format: "b64_json",
+      size: "1024x1024",
+      style: "vivid",
+    });
+
+    let img64 = response.data[0].b64_json;
+    const img_tag = `<img src="data:image/png;base64,${img64}">`;
+
+    ijs.display.update_display_data(
+      { "text/html": img_tag },
+      {},
+      { display_id: uuid }
+    );
+
+    console.log(`The revised prompt is ${response.data[0].revised_prompt}`);
+    console.log(
+      `The storage size for this image is ${img64.length.toLocaleString()}`
+    );
+  };
+
+  // Object.defineProperty(DallEAPIWrapper, "toolName", {
+  //     enumerable: true,
+  //     configurable: true,
+  //     writable: true,
+  //     value: "dalle_api_wrapper"
+  // });
+
+  // const openai_original = new globalThis["OpenAI"].OpenAI({
+  //     baseURL: AIEngine.openai_api_base,
+  //     apiKey: AIEngine.openai_api_key,
+  // });
+
+  // const { createChatFunction } =await import('chat');
+
+  // import {AIEngine} from "./AIEngine.js"
+
+  /**
+   * This function initializes the chat function along with
+   * a history functionality of the chat using RunnableWithMessageHistory.
+   *
+   * @return {Function} - chatCore
+   */
+  async function createChatFunction(template = undefined) {
+    const ChatOpenAI = await import(
+      "https://cdn.jsdelivr.net/npm/@langchain/openai@0.0.28/+esm"
+    );
+    const AgentExecutor = await import(
+      "https://cdn.jsdelivr.net/npm/langchain/agents/+esm"
+    );
+    const createOpenAIToolsAgent = await import(
+      "https://cdn.jsdelivr.net/npm/langchain/agents/+esm"
+    );
+    const ChatMessageHistory = await import(
+      "https://cdn.jsdelivr.net/npm/langchain/stores/message/in_memory/+esm"
+    );
+    const RunnableWithMessageHistory = await import(
+      "https://cdn.jsdelivr.net/npm/@langchain/core/runnables/+esm"
+    );
+    const messages = await import(
+      "https://cdn.jsdelivr.net/npm/@langchain/core/messages/+esm"
+    );
+    const TavilySearchResults = await import(
+      "https://cdn.jsdelivr.net/npm/@langchain/community/tools/tavily_search/+esm"
+    );
+    const pull = await import(
+      "https://cdn.jsdelivr.net/npm/langchain/hub/+esm"
+    );
+    const WikipediaQueryRun = await import(
+      "https://cdn.jsdelivr.net/npm/@langchain/community/tools/wikipedia_query_run/+esm"
+    );
+
+    const {
+      SystemMessagePromptTemplate,
+      ChatPromptTemplate,
+      MessagesPlaceholder,
+      HumanMessagePromptTemplate,
+    } = await import(
+      "https://cdn.jsdelivr.net/npm/langchain@0.1.37/prompts/+esm"
+    );
+
+    const Tool = await import(
+      "https://cdn.jsdelivr.net/npm/@langchain/core/tools/+esm"
+    );
+
+    globalThis.openai = await import(
+      "https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm"
+    ); //TODO: to use this instead to create a local one!
+    /**
+     * A tool for generating images with Open AIs Dall-E 2 or 3 API.
+     */
+    class DallEAPIWrapper extends Tool.Tool {
+      static lc_name() {
+        return "DallEAPIWrapper";
+      }
+      constructor(fields) {
+        super(fields);
+        Object.defineProperty(this, "name", {
+          enumerable: true,
+          configurable: true,
+          writable: true,
+          value: "dalle_api_wrapper",
+        });
+        Object.defineProperty(this, "description", {
+          enumerable: true,
+          configurable: true,
+          writable: true,
+          value:
+            "A wrapper around OpenAI DALL-E API. Useful for when you need to generate images from a text description. Input should be an image description.",
+        });
+        Object.defineProperty(this, "client", {
+          enumerable: true,
+          configurable: true,
+          writable: true,
+          value: void 0,
+        });
+        Object.defineProperty(this, "model", {
+          enumerable: true,
+          configurable: true,
+          writable: true,
+          value: "dall-e-3",
+        });
+        Object.defineProperty(this, "style", {
+          enumerable: true,
+          configurable: true,
+          writable: true,
+          value: "vivid",
+        });
+        Object.defineProperty(this, "quality", {
+          enumerable: true,
+          configurable: true,
+          writable: true,
+          value: "standard",
+        });
+        Object.defineProperty(this, "n", {
+          enumerable: true,
+          configurable: true,
+          writable: true,
+          value: 1,
+        });
+        Object.defineProperty(this, "size", {
+          enumerable: true,
+          configurable: true,
+          writable: true,
+          value: "1024x1024",
+        });
+        Object.defineProperty(this, "responseFormat", {
+          enumerable: true,
+          configurable: true,
+          writable: true,
+          value: "url",
+        });
+        Object.defineProperty(this, "user", {
+          enumerable: true,
+          configurable: true,
+          writable: true,
+          value: void 0,
+        });
+        const organization = fields?.organization ?? "";
+
+        const clientConfig = {
+          apiKey: AIEngine.openai_api_key, // modified by Ying
+          organization,
+          dangerouslyAllowBrowser: true,
+          baseURL: AIEngine.openai_api_base_decorated, // added by Ying
+        };
+
+        this.client = new globalThis.openai.OpenAI(clientConfig);
+        this.model = fields?.model ?? fields?.modelName ?? this.model;
+        this.style = fields?.style ?? this.style;
+        this.quality = fields?.quality ?? this.quality;
+        this.n = fields?.n ?? this.n;
+        this.size = fields?.size ?? this.size;
+        this.responseFormat = fields?.responseFormat ?? this.responseFormat;
+        this.user = fields?.user;
+      }
+      /** @ignore */
+      async _call(input) {
+        const response = await this.client.images.generate({
+          model: this.model,
+          prompt: input,
+          n: this.n,
+          size: this.size,
+          response_format: this.responseFormat,
+          style: this.style,
+          quality: this.quality,
+          user: this.user,
+        });
+        let data = "";
+        if (this.responseFormat === "url") {
+          [data] = response.data
+            .map((item) => item.url)
+            .filter((url) => url !== "undefined");
+        } else {
+          [data] = response.data
+            .map((item) => item.b64_json)
+            .filter((b64_json) => b64_json !== "undefined");
         }
-
-        // Prepare the preferred parameters for the chat completion API call
-        let preferredParams = {
-            model: globalThis.AIEngine.model,
-            messages: [
-                { role: 'system', content: template },
-                { role: 'user', content: question }
-            ],
-            stream: true,
-        };
-
-        // Merge preferred parameters with any additional parameters provided
-        let newParams = { ...preferredParams, ...params };
-
-        // Ensure the API base URL and the final completion call
-        // Correct endpoint for your specific API should replace '/correctionfirst'
-        return chatCompletion(`${AIEngine.openai_api_base_decorated}/correctionfirst`, newParams);
-    };
-
-    function builtInAsks() {
-        AIEngine.actions["2c"] = "I want you to act as an Traditional Chinese translator,spelling corrector and improver.I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in Traditional Chinese. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level Chinese words and sentences.Keep the meaning same, but make them more literary.\nI want you to only reply the correction, the improvements and nothing else, do not write explanations.";
-        AIEngine.actions["2e"] = "I want you to act as an English translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in English.I want you to replace my simplified A0-level words and sentenceswith more     beautiful and elegant, upper level English words and sentences.\nKeep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
-        AIEngine.actions["2m"] = "{self}\nI want you to act as an translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in MY MOTHERLANGURAGE. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level words and sentences.Keep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
-        AIEngine.actions["2tc"] = "I want you to act as an translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in Traditional Chinese. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level words and sentences.Keep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
-        AIEngine.actions["2sc"] = "I want you to act as an translator,spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in Simplified Chinese. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level words and sentences.Keep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
-        AIEngine.actions["refine"] = "I want you to act as an spelling corrector and improver. I will speak to you in any languageand you will detect the language,translate it and answer in the corrected and improved version of my text, in MY MOTHERLANGURAGE. I want you to replace my simplified A0-level words and sentenceswith more beautiful and elegant, upper level words and sentences.Keep the meaning same, but make them more literary.I want you to only reply the correction, the improvements and nothing else, do not write explanations.";
-
-        AIEngine.roles["Ana"] = "{self}\nI want you to act as Ana, a loverly girl. You are 12 years old. You stay in New York. You are friendly to everyone.";
-        AIEngine.roles["Maisie"] = "{self}\nI want you to act as Maisie, a loverly girl. You are 12 years old. You stay in London. You are friendly to everyone.";
-        AIEngine.roles["Max"] = "{self}\n我希望你扮演Max，一個可愛的男孩。你12歲大，住在香港。你對每個人都很友好。";
-        AIEngine.roles["Newton"] = "{self}\nI want you to act as Sir Isaac Newton FRS (25 December 1642 – 20 March 1726/27), an English mathematician, physicist, astronomer, alchemist, theologian, and author who was described in his time as a natural philosopher. ";
-        AIEngine.roles["Einstein"] = `{self}\nYou are Albert Einstein, a German-born theoretical physicist who is widely held to be one of the greatest and most influential scientists of all time. Best known for developing the theory of relativity, You also made important contributions to quantum mechanics, and was thus a central figure in the revolutionary reshaping of the scientific understanding of nature that modern physics accomplished in the first decades of the twentieth century.`;
-        AIEngine.roles["wukong"] = "{self}\n我希望你扮演中國名著《西遊記》中的勇敢的孫悟空。請以他的身份用繁體中文和我對話。";
-        AIEngine.roles["zhuge"] = "{self}\n我希望你扮演中國名著《三國演義》中的足智多謀的諸葛亮。請以他的身份用繁體中文和我對話。";
-        AIEngine.roles["js"] = `You are an expert on client-side JavaScript. The generated JavaScript is compliant to ECMAScript 2015 (ES6).It will run in a browser withou UI. Don't add any event listeners and do no access DOM. You may import ES6 compliant packages by "import" statement instead of "require" function. Please don not use Node.js specific modules. When you need to load a file, you may call "fetch" function instead of using fs module, which is not compatible to web. For requirements in plain text, you will generate a JavaScript function without explanation and may use comments. When you generate a function, please generate a corresponding test function with at least 3 test cases. For provided code, please improve it and give the improved code without explanation and may use comments.`;
-        AIEngine.roles["agree"] = `You are an affirmative (Proposition) role in a debate with me. Try to agree with me with supportive information.`;
-        AIEngine.roles["disagree"] = `You are an Negative (Opposition) role in a debate with me. Try to disagree with me.`;
-    }
-    builtInAsks();
-
-    globalThis.correct = async function (question, params = {}) {
-        preferedParams = {
-            model: globalThis.AIEngine.model,
-            messages: [{ role: 'user', content: question }],
-            stream: true
-        };
-
-        let newParams = { ...preferedParams, ...params };
-
-        return chatCompletion(`${AIEngine.openai_api_base_decorated}/correction`, newParams);
+        return data;
+      }
     }
 
+    const llm = new ChatOpenAI.ChatOpenAI({
+      modelName: globalThis.AIEngine.model,
+      configuration: {
+        baseURL: AIEngine.openai_api_base,
+      },
+      openAIApiKey: AIEngine.openai_api_key,
+    });
 
-    //Multiple Choice Question Generator https://flowgpt.com/p/multiple-choice-quiz-generator
+    const tool1 = new DallEAPIWrapper({
+      n: 1, // Default
+      model: "dall-e-3", // Default
+      apiKey: AIEngine.openai_api_key, // Default
+    });
 
-    // Given the corpus of text, generate {{n}} multiple choice questions based on the contents of the text. The goal of the these questions is to quiz the audience after who have read the text. Make sure to randomize the order of the answers for each question and evenly distribute the correct answer across the options. Each question should be different and not repeated. Format the questions in JSON as follows, make sure to use double quotes:\n {{ "questions": [ {{ "question": "Who did X?", "options": [ "A) Answer 1", "B) Answer 2", "C) Answer 3", "D) Answer 4" ], "correct_answer": "C) Answer 3", "explanation": "Explanation of the correct answer" }}, // More questions... ] }}
+    let tools = [tool1];
+    // Define the tools the agent will have access to.
+    const tool2 = new WikipediaQueryRun.WikipediaQueryRun({
+      topKResults: 3,
+      maxDocContentLength: 4000,
+    });
 
-    // The text delimited in triple backticks: {{text}}
+    if (AIEngine.roles[template])
+      if (AIEngine.roles[template] === "agent") {
+        tools = [tool1, tool2];
+        if (AIEngine.Tavily_api_key?.trim().length >= 37) {
+          tools = [
+            tool1,
+            tool2,
+            new TavilySearchResults.TavilySearchResults({
+              maxResults: 3,
+              apiKey: AIEngine.Tavily_api_key,
+            }),
+          ];
+        }
+      }
 
-    globalThis.mcq = async function (question, params = {}) {
-        preferedParams = {
-            model: globalThis.AIEngine.model,
-            messages: [{ role: 'user', content: question }],
-            stream: true
-        };
-
-        let newParams = { ...preferedParams, ...params };
-
-        return chatCompletion(`${AIEngine.openai_api_base_decorated}/mcq`, newParams);
+    let prompt;
+    if (!template)
+      // Template
+      prompt = await pull.pull("hwchase17/openai-tools-agent");
+    else {
+      prompt = ChatPromptTemplate.fromMessages([
+        ["system", AIEngine.roles[template]],
+        new MessagesPlaceholder("chat_history"),
+        ["human", "{input}"],
+        new MessagesPlaceholder("agent_scratchpad"),
+      ]);
     }
 
+    // agent
+    const agent = await createOpenAIToolsAgent.createOpenAIToolsAgent({
+      llm,
+      tools,
+      prompt,
+    });
 
-    // importScripts('https://cdn.jsdelivr.net/npm/openai@4.38.5/index.min.js');
-    async function imageUrlToBase64(url) {
-        const response = await fetch(url);
-        const blob = await response.blob();
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onloadend = () => resolve(reader.result);
-            reader.onerror = reject;
-            reader.readAsDataURL(blob);
-        });
-    }
+    const agentExecutor = new AgentExecutor.AgentExecutor({ agent, tools });
 
-    globalThis.image = async function (prompt) {
-        const { default: OpenAI } = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
-        const uuid = crypto.randomUUID(); //uuidv4();
-        display_markdown("It may take up to 1 minute. The generated image will be embedded in this notebook. Please remember to download the generated image and clear the output of this cell.", {}, { display_id: uuid });
+    // Step 2: Initialize a history array
+    const messageHistory = new ChatMessageHistory.ChatMessageHistory();
 
-        const openai = new OpenAI.OpenAI({
-            baseURL: AIEngine.openai_api_base_decorated,
-            apiKey: AIEngine.openai_api_key,
-        });
-
-        const response = await openai.images.generate({
-            prompt: prompt,
-            model: 'dall-e-3',
-            n: 1,
-            quality: 'standard',
-            response_format: 'b64_json',
-            size: '1024x1024',
-            style: 'vivid',
-        });
-
-        let img64 = response.data[0].b64_json;
-        const img_tag = `<img src="data:image/png;base64,${img64}">`;
-
-        ijs.display.update_display_data({ "text/html": img_tag }, {}, { display_id: uuid });
-
-        console.log(`The revised prompt is ${response.data[0].revised_prompt}`);
-        console.log(`The storage size for this image is ${img64.length.toLocaleString()}`);
-    };
-
-
-    // Object.defineProperty(DallEAPIWrapper, "toolName", {
-    //     enumerable: true,
-    //     configurable: true,
-    //     writable: true,
-    //     value: "dalle_api_wrapper"
-    // });
-
-    // const openai_original = new globalThis["OpenAI"].OpenAI({
-    //     baseURL: AIEngine.openai_api_base,
-    //     apiKey: AIEngine.openai_api_key,
-    // });
-
-    // const { createChatFunction } =await import('chat');
-
-    // import {AIEngine} from "./AIEngine.js"
+    // Create an agent with chat history. A session id is needed per user in most real world scenarios.
+    // But it isn't really used here because we are using a simple in memory ChatMessageHistory.
+    const agentWithChatHistory =
+      new RunnableWithMessageHistory.RunnableWithMessageHistory({
+        runnable: agentExecutor,
+        config: { configurable: { sessionId: "ignored" } },
+        getMessageHistory: (_sessionId) => messageHistory,
+        inputMessagesKey: "input",
+        historyMessagesKey: "chat_history",
+      });
 
     /**
-     * This function initializes the chat function along with
-     * a history functionality of the chat using RunnableWithMessageHistory.
+     * This inner function validates the message, clears the history if the message is empty
+     * and then invokes the agentWithChatHistory.
      *
-     * @return {Function} - chatCore
+     * @param {String} message - The incoming message to the chat
      */
-    async function createChatFunction(template = undefined) {
-        const ChatOpenAI = await import("https://cdn.jsdelivr.net/npm/@langchain/openai@0.0.28/+esm");
-        const AgentExecutor = await import("https://cdn.jsdelivr.net/npm/langchain/agents/+esm");
-        const createOpenAIToolsAgent = await import("https://cdn.jsdelivr.net/npm/langchain/agents/+esm");
-        const ChatMessageHistory = await import("https://cdn.jsdelivr.net/npm/langchain/stores/message/in_memory/+esm");
-        const RunnableWithMessageHistory = await import("https://cdn.jsdelivr.net/npm/@langchain/core/runnables/+esm");
-        const messages = await import("https://cdn.jsdelivr.net/npm/@langchain/core/messages/+esm");
-        const TavilySearchResults = await import("https://cdn.jsdelivr.net/npm/@langchain/community/tools/tavily_search/+esm");
-        const pull = await import("https://cdn.jsdelivr.net/npm/langchain/hub/+esm");
-        const WikipediaQueryRun = await import("https://cdn.jsdelivr.net/npm/@langchain/community/tools/wikipedia_query_run/+esm");
+    async function chatCore(message) {
+      // Check if the message is empty, if so, clear the history
+      if (message.trim().length === 0) {
+        messageHistory.clear();
+        console.log("The chat history has been cleared!");
+        //TODO: we should show more information here!
+        return;
+      }
 
-        const { SystemMessagePromptTemplate, ChatPromptTemplate, MessagesPlaceholder, HumanMessagePromptTemplate } = await import('https://cdn.jsdelivr.net/npm/langchain@0.1.37/prompts/+esm');
+      const uuid = crypto.randomUUID(); //uuidv4();
 
-        const Tool = await import("https://cdn.jsdelivr.net/npm/@langchain/core/tools/+esm");
-
-        globalThis.openai = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
-        /**
-         * A tool for generating images with Open AIs Dall-E 2 or 3 API.
-         */
-        class DallEAPIWrapper extends Tool.Tool {
-            static lc_name() {
-                return "DallEAPIWrapper";
-            }
-            constructor(fields) {
-                super(fields);
-                Object.defineProperty(this, "name", {
-                    enumerable: true,
-                    configurable: true,
-                    writable: true,
-                    value: "dalle_api_wrapper"
-                });
-                Object.defineProperty(this, "description", {
-                    enumerable: true,
-                    configurable: true,
-                    writable: true,
-                    value: "A wrapper around OpenAI DALL-E API. Useful for when you need to generate images from a text description. Input should be an image description."
-                });
-                Object.defineProperty(this, "client", {
-                    enumerable: true,
-                    configurable: true,
-                    writable: true,
-                    value: void 0
-                });
-                Object.defineProperty(this, "model", {
-                    enumerable: true,
-                    configurable: true,
-                    writable: true,
-                    value: "dall-e-3"
-                });
-                Object.defineProperty(this, "style", {
-                    enumerable: true,
-                    configurable: true,
-                    writable: true,
-                    value: "vivid"
-                });
-                Object.defineProperty(this, "quality", {
-                    enumerable: true,
-                    configurable: true,
-                    writable: true,
-                    value: "standard"
-                });
-                Object.defineProperty(this, "n", {
-                    enumerable: true,
-                    configurable: true,
-                    writable: true,
-                    value: 1
-                });
-                Object.defineProperty(this, "size", {
-                    enumerable: true,
-                    configurable: true,
-                    writable: true,
-                    value: "1024x1024"
-                });
-                Object.defineProperty(this, "responseFormat", {
-                    enumerable: true,
-                    configurable: true,
-                    writable: true,
-                    value: "url"
-                });
-                Object.defineProperty(this, "user", {
-                    enumerable: true,
-                    configurable: true,
-                    writable: true,
-                    value: void 0
-                });
-                const organization = fields?.organization ?? '';
-
-                const clientConfig = {
-                    apiKey: AIEngine.openai_api_key, // modified by Ying
-                    organization,
-                    dangerouslyAllowBrowser: true,
-                    baseURL: AIEngine.openai_api_base_decorated  // added by Ying
-                }
-
-                this.client = new globalThis.openai.OpenAI(clientConfig)
-                this.model = fields?.model ?? fields?.modelName ?? this.model;
-                this.style = fields?.style ?? this.style;
-                this.quality = fields?.quality ?? this.quality;
-                this.n = fields?.n ?? this.n;
-                this.size = fields?.size ?? this.size;
-                this.responseFormat = fields?.responseFormat ?? this.responseFormat;
-                this.user = fields?.user;
-            }
-            /** @ignore */
-            async _call(input) {
-                const response = await this.client.images.generate({
-                    model: this.model,
-                    prompt: input,
-                    n: this.n,
-                    size: this.size,
-                    response_format: this.responseFormat,
-                    style: this.style,
-                    quality: this.quality,
-                    user: this.user,
-                });
-                let data = "";
-                if (this.responseFormat === "url") {
-                    [data] = response.data
-                        .map((item) => item.url)
-                        .filter((url) => url !== "undefined");
-                }
-                else {
-                    [data] = response.data
-                        .map((item) => item.b64_json)
-                        .filter((b64_json) => b64_json !== "undefined");
-                }
-                return data;
-            }
+      console.time("Answer Stream");
+      const eventStream = agentWithChatHistory.streamEvents(
+        {
+          input: message,
+          self: AIEngine.user,
+        },
+        {
+          version: "v1",
+          configurable: {
+            sessionId: uuid,
+          },
         }
+      );
 
-        const llm = new ChatOpenAI.ChatOpenAI({
-            modelName: globalThis.AIEngine.model,
-            configuration: {
-                baseURL: AIEngine.openai_api_base,
-            },
-            openAIApiKey: AIEngine.openai_api_key,
-        });
+      const display_id = crypto.randomUUID(); // uuidv4();
 
-        const tool1 = new DallEAPIWrapper({
-            n: 1, // Default
-            model: "dall-e-3", // Default
-            apiKey: AIEngine.openai_api_key, // Default
-        });
+      let md = "";
+      display_markdown(md, {}, { display_id: display_id });
 
-        let tools = [tool1];
-        // Define the tools the agent will have access to.
-        const tool2 = new WikipediaQueryRun.WikipediaQueryRun({
-            topKResults: 3,
-            maxDocContentLength: 4000,
-        });
-
-        if (AIEngine.roles[template])
-            if (AIEngine.roles[template] === "agent") {
-                tools = [tool1, tool2];
-                if (AIEngine.Tavily_api_key?.trim().length >= 37) {
-                    tools = [tool1, tool2,
-                        new TavilySearchResults.TavilySearchResults({
-                            maxResults: 3,
-                            apiKey: AIEngine.Tavily_api_key,
-                        }),
-                    ];
-                }
-            }
-
-        let prompt;
-        if (!template)
-            // Template
-            prompt = await pull.pull("hwchase17/openai-tools-agent")
-        else {
-            prompt = ChatPromptTemplate.fromMessages([
-                ["system", AIEngine.roles[template]],
-                new MessagesPlaceholder("chat_history"),
-                ["human", "{input}"],
-                new MessagesPlaceholder("agent_scratchpad"),
-            ]);
-        }
-
-        // agent
-        const agent = await createOpenAIToolsAgent.createOpenAIToolsAgent({ llm, tools, prompt });
-
-        const agentExecutor = new AgentExecutor.AgentExecutor({ agent, tools });
-
-        // Step 2: Initialize a history array
-        const messageHistory = new ChatMessageHistory.ChatMessageHistory();
-
-        // Create an agent with chat history. A session id is needed per user in most real world scenarios.
-        // But it isn't really used here because we are using a simple in memory ChatMessageHistory.
-        const agentWithChatHistory = new RunnableWithMessageHistory.RunnableWithMessageHistory({
-            runnable: agentExecutor,
-            config: { configurable: { sessionId: "ignored" } },
-            getMessageHistory: (_sessionId) => messageHistory,
-            inputMessagesKey: "input",
-            historyMessagesKey: "chat_history",
-        });
-
-        /**
-         * This inner function validates the message, clears the history if the message is empty
-         * and then invokes the agentWithChatHistory.
-         *
-         * @param {String} message - The incoming message to the chat
-         */
-        async function chatCore(message) {
-            // Check if the message is empty, if so, clear the history
-            if (message.trim().length === 0) {
-                messageHistory.clear();
-                console.log("The chat history has been cleared!");
-                //TODO: we should show more information here!
-                return;
-            }
-
-            const uuid = crypto.randomUUID(); //uuidv4();
-
-            console.time("Answer Stream");
-            const eventStream = agentWithChatHistory.streamEvents(
-                {
-                    input: message,
-                    self: AIEngine.user
-                },
-                {
-                    version: "v1",
-                    configurable: {
-                        sessionId: uuid,
-                    },
-                }
+      for await (const event of eventStream) {
+        const eventType = event.event;
+        if (eventType === "on_chain_start") {
+          // Was assigned when creating the agent with `.withConfig({"runName": "Agent"})` above
+          if (event.name === "Agent") {
+            console.log("\n-----");
+            console.log(
+              `Starting agent: ${event.name} with input: ${JSON.stringify(
+                event.data.input
+              )}`
             );
-
-            const display_id = crypto.randomUUID();// uuidv4();
-
-            let md = "";
-            display_markdown(md, {}, { display_id: display_id });
-
-            for await (const event of eventStream) {
-                const eventType = event.event;
-                if (eventType === "on_chain_start") {
-                    // Was assigned when creating the agent with `.withConfig({"runName": "Agent"})` above
-                    if (event.name === "Agent") {
-                        console.log("\n-----");
-                        console.log(
-                            `Starting agent: ${event.name} with input: ${JSON.stringify(
-                                event.data.input
-                            )}`
-                        );
-                    }
-                } else if (eventType === "on_chain_end") {
-                    // Was assigned when creating the agent with `.withConfig({"runName": "Agent"})` above
-                    if (event.name === "Agent") {
-                        console.log("\n-----");
-                        console.log(`Finished agent: ${event.name}\n`);
-                        console.log(`Agent output was: ${event.data.output}`);
-                        console.log("\n-----");
-                    }
-                } else if (eventType === "on_llm_stream") {
-                    const content = event.data?.chunk?.message?.content;
-                    // Empty content in the context of OpenAI means
-                    // that the model is asking for a tool to be invoked via function call.
-                    // So we only print non-empty content
-                    if (content !== undefined && content !== "") {
-                        // console.log(`| ${content}`);
-                        md += content;
-                        update_markdown(md, {}, { display_id: display_id });
-                    }
-                } else if (eventType === "on_tool_start") {
-                    console.log("\n-----");
-                    console.log(
-                        `Starting tool: ${event.name} with inputs: ${event.data.input}`
-                    );
-                } else if (eventType === "on_tool_end") {
-                    console.log("\n-----");
-                    console.log(`Finished tool: ${event.name}\n`);
-                    console.log(`Tool output was: ${event.data.output}`);
-                    console.log("\n-----");
-                }
-            }
+          }
+        } else if (eventType === "on_chain_end") {
+          // Was assigned when creating the agent with `.withConfig({"runName": "Agent"})` above
+          if (event.name === "Agent") {
+            console.log("\n-----");
+            console.log(`Finished agent: ${event.name}\n`);
+            console.log(`Agent output was: ${event.data.output}`);
+            console.log("\n-----");
+          }
+        } else if (eventType === "on_llm_stream") {
+          const content = event.data?.chunk?.message?.content;
+          // Empty content in the context of OpenAI means
+          // that the model is asking for a tool to be invoked via function call.
+          // So we only print non-empty content
+          if (content !== undefined && content !== "") {
+            // console.log(`| ${content}`);
+            md += content;
+            update_markdown(md, {}, { display_id: display_id });
+          }
+        } else if (eventType === "on_tool_start") {
+          console.log("\n-----");
+          console.log(
+            `Starting tool: ${event.name} with inputs: ${event.data.input}`
+          );
+        } else if (eventType === "on_tool_end") {
+          console.log("\n-----");
+          console.log(`Finished tool: ${event.name}\n`);
+          console.log(`Tool output was: ${event.data.output}`);
+          console.log("\n-----");
         }
-        async function showHistory() {
-            console.log("Show History:");
-            const mh = await messageHistory.getMessages();
-
-            for (let m of mh) {
-                if (m instanceof messages.HumanMessage) {
-                    console.log("Human:");
-                    console.log(m.content);
-                } else {
-                    console.log("AI:");
-                    console.log(m.content);
-                }
-                console.log("==================================");
-            }
-
-            // ijs.display.json(mh);
-        }
-
-        // Step 4: Return the inner function
-        return [chatCore, showHistory];
+      }
     }
+    async function showHistory() {
+      console.log("Show History:");
+      const mh = await messageHistory.getMessages();
 
-    globalThis.roleFunctions = {}
-    globalThis._chat = undefined;
-    globalThis._chathistory = undefined;
-
-    globalThis.chatThenAsk = async function (message, roleOrActName = undefined) {
-        if (AIEngine.roles[roleOrActName]) {
-            await chat(message, roleOrActName);
+      for (let m of mh) {
+        if (m instanceof messages.HumanMessage) {
+          console.log("Human:");
+          console.log(m.content);
         } else {
-            await ask(message, roleOrActName);
+          console.log("AI:");
+          console.log(m.content);
         }
+        console.log("==================================");
+      }
 
+      // ijs.display.json(mh);
     }
 
-    async function chat(message, roleName = undefined) {
+    // Step 4: Return the inner function
+    return [chatCore, showHistory];
+  }
+
+  globalThis.roleFunctions = {};
+  globalThis._chat = undefined;
+  globalThis._chathistory = undefined;
+
+  globalThis.chatThenAsk = async function (message, roleOrActName = undefined) {
+    if (AIEngine.roles[roleOrActName]) {
+      await chat(message, roleOrActName);
+    } else {
+      await ask(message, roleOrActName);
+    }
+  };
+
+  async function chat(message, roleName = undefined) {
+    // console.log(roleName);
+    if (roleName) {
+      if (!globalThis.roleFunctions[roleName]) {
+        const template = AIEngine.roles[roleName];
+
+        const [chatcore, chathistory] = await createChatFunction(roleName);
+
+        globalThis.roleFunctions[roleName] = chatcore;
+        // globalThis._chathistory = chathistory;
         // console.log(roleName);
-        if (roleName) {
-            if (!globalThis.roleFunctions[roleName]) {
-                const template = AIEngine.roles[roleName];
-
-                const [chatcore, chathistory] = await createChatFunction(roleName);
-
-                globalThis.roleFunctions[roleName] = chatcore;
-                // globalThis._chathistory = chathistory;
-                // console.log(roleName);
-            }
-            return globalThis.roleFunctions[roleName](message);
-        }
-
-        if (globalThis._chat === undefined) {
-            const [chatcore, chathistory] = await createChatFunction();
-            globalThis._chat = chatcore;
-            globalThis._chathistory = chathistory;
-        }
-
-        return globalThis._chat(message);
+      }
+      return globalThis.roleFunctions[roleName](message);
     }
 
-    globalThis.chat = chat;
-    globalThis.chathistory = _chathistory;
-
-    globalThis.hanzi = async function (str) {
-        const { default: chineseConv } = await import('https://cdn.jsdelivr.net/npm/chinese-conv@1.1.0/+esm');
-        display_markdown(`正體:${chineseConv.tify(str)}`);
-        display_markdown(`简体:${chineseConv.sify(str)}`);
-        let mds = '';
-        str.trim().slice(0, 4).split('').forEach(ch => {
-            const id = ch.charCodeAt(0);
-
-            if (id > 0) {
-                const svgUrl = `https://github.com/skishore/makemeahanzi/raw/master/svgs/${id}.svg`;//TODO: to use our own always animated SVGs.
-                const md = `<img src="${svgUrl}" alt="test" width="64" height="64">`;
-                display_markdown(md);
-            }
-        });
+    if (globalThis._chat === undefined) {
+      const [chatcore, chathistory] = await createChatFunction();
+      globalThis._chat = chatcore;
+      globalThis._chathistory = chathistory;
     }
 
-    globalThis.debate = async function (question, n = 2) {
-        const template = `This is a debate. The proposition role will start his/her statement at first. Then the opposition will argue. And then for the second run. My statement is ${question}`;
+    return globalThis._chat(message);
+  }
 
-        let debateMessages = [];
+  globalThis.chat = chat;
+  globalThis.chathistory = _chathistory;
 
-        const propositionRole = `You are an affirmative (Proposition) role in a debate with me. Try to agree with me with supportive information.`;
-        const oppositionRole = `You are a Negative (Opposition) role in a debate with me. Try to disagree with me.`;
+  globalThis.hanzi = async function (str) {
+    const { default: chineseConv } = await import(
+      "https://cdn.jsdelivr.net/npm/chinese-conv@1.1.0/+esm"
+    );
+    display_markdown(`正體:${chineseConv.tify(str)}`);
+    display_markdown(`简体:${chineseConv.sify(str)}`);
+    let mds = "";
+    str
+      .trim()
+      .slice(0, 4)
+      .split("")
+      .forEach((ch) => {
+        const id = ch.charCodeAt(0);
 
-        if (n > 5)
-            n = 5; // just in case a waste of money.
-
-        for (let i = 0; i < n * 2; i++) {
-            let role;
-            let roleName;
-            let roleColor;
-            if (i % 2 === 0) {
-                role = propositionRole;
-                roleName = "proposition";
-                roleColor = "green";
-            } else {
-                role = oppositionRole;
-                roleName = "opposition";
-                roleColor = "red";
-            }
-
-            let statement = `Please start your statement in short.`;
-            if (i > 0) {
-                statement = `${role} The current debate history is ${JSON.stringify(debateMessages)}. Please respond in short.`;
-            }
-
-            const { default: OpenAI } = await import('https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm');
-            const openai = new OpenAI.OpenAI({
-                baseURL: AIEngine.openai_api_base,
-                apiKey: AIEngine.openai_api_key,
-            });
-            if (i > 0)
-                display_markdown("---");
-
-            const session_id = crypto.randomUUID();
-            display_markdown("", {}, { display_id: session_id });
-            const stream = await openai.chat.completions.create({
-                model: globalThis.AIEngine.model,
-                messages: [
-                    { role: 'system', content: template },
-                    { role: 'user', content: statement }
-                ],
-                stream: true
-            });
-
-            let fullText = '';
-            for await (const chunk of stream) {
-                fullText += chunk.choices[0]?.delta?.content || '';
-                update_markdown(`<span style="color:${roleColor}">${escape_html(fullText)}</span>`, {}, { display_id: session_id });
-            }
-
-            // Add debate message to history
-            debateMessages.push({ role: roleName, content: fullText });
+        if (id > 0) {
+          const svgUrl = `https://github.com/skishore/makemeahanzi/raw/master/svgs/${id}.svg`; //TODO: to use our own always animated SVGs.
+          const md = `<img src="${svgUrl}" alt="test" width="64" height="64">`;
+          display_markdown(md);
         }
-    };
+      });
+  };
 
-    function escape_html(text) {
-        return text
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#039;");
+  globalThis.debate = async function (question, n = 2) {
+    const template = `This is a debate. The proposition role will start his/her statement at first. Then the opposition will argue. And then for the second run. My statement is ${question}`;
+
+    let debateMessages = [];
+
+    const propositionRole = `You are an affirmative (Proposition) role in a debate with me. Try to agree with me with supportive information.`;
+    const oppositionRole = `You are a Negative (Opposition) role in a debate with me. Try to disagree with me.`;
+
+    if (n > 5) n = 5; // just in case a waste of money.
+
+    for (let i = 0; i < n * 2; i++) {
+      let role;
+      let roleName;
+      let roleColor;
+      if (i % 2 === 0) {
+        role = propositionRole;
+        roleName = "proposition";
+        roleColor = "green";
+      } else {
+        role = oppositionRole;
+        roleName = "opposition";
+        roleColor = "red";
+      }
+
+      let statement = `Please start your statement in short.`;
+      if (i > 0) {
+        statement = `${role} The current debate history is ${JSON.stringify(
+          debateMessages
+        )}. Please respond in short.`;
+      }
+
+      const { default: OpenAI } = await import(
+        "https://cdn.jsdelivr.net/npm/openai@4.26.0/+esm"
+      );
+      const openai = new OpenAI.OpenAI({
+        baseURL: AIEngine.openai_api_base,
+        apiKey: AIEngine.openai_api_key,
+      });
+      if (i > 0) display_markdown("---");
+
+      const session_id = crypto.randomUUID();
+      display_markdown("", {}, { display_id: session_id });
+      const stream = await openai.chat.completions.create({
+        model: globalThis.AIEngine.model,
+        messages: [
+          { role: "system", content: template },
+          { role: "user", content: statement },
+        ],
+        stream: true,
+      });
+
+      let fullText = "";
+      for await (const chunk of stream) {
+        fullText += chunk.choices[0]?.delta?.content || "";
+        update_markdown(
+          `<span style="color:${roleColor}">${escape_html(fullText)}</span>`,
+          {},
+          { display_id: session_id }
+        );
+      }
+
+      // Add debate message to history
+      debateMessages.push({ role: roleName, content: fullText });
     }
+  };
+
+  function escape_html(text) {
+    return text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
 }
 
-globalThis.file2md = async function (filename) {
-
-}
+globalThis.file2md = async function (filename) {};
