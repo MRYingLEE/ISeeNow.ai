@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        emsdk_ver: ["3.1.73"] # Consistent to https://github.com/jupyter-xeus/xeus/blob/a752d1432fcd5e5d2e8b45180be4cd528d864862/environment-wasm-build.yml#L7
+        emsdk_ver: ["3.1.46"] # Consistent to https://github.com/jupyter-xeus/xeus/blob/a752d1432fcd5e5d2e8b45180be4cd528d864862/environment-wasm-build.yml#L7
 
     steps:
       - uses: actions/checkout@v4
