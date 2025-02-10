@@ -104,6 +104,7 @@ namespace xeus_javascript
             xeus::register_interpreter(this);
             // std::cout << "The duration is: " << duration << std::endl;
             // std::cout << "The current date is within 15 days of the compile date." << std::endl;
+            std::cout << "The kernel was just launched " << duration << std::endl;
         }
         else
         {
