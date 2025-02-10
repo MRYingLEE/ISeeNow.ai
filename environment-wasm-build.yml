@@ -8,5 +8,5 @@ dependencies:
   - empack >=3.2.0
   - jupyter_server  # to enable contents
   - jupyterlite-core
-  - jupyterlite-xeus
+  - jupyterlite-xeus >=3.1.4, <4.0
   - notebook >=7,<8  # to include the extension to switch between JupyterLab and Notebook
