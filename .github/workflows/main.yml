@@ -81,10 +81,6 @@ jobs:
 
           make -j${{ steps.cpu-cores.outputs.count }} install
       
-      - name: Install inhouse dependencies
-        run: |
-          for f in ./built-in-wheels/*.whl; do pip install "$f"; done
-      
       ################################################################
       # jupyterlite page
       ################################################################
@@ -92,7 +88,8 @@ jobs:
         shell: bash -l {0}
         run: |
           export PREFIX=$MAMBA_ROOT_PREFIX/envs/xeus-javascript-wasm-host
-          for f in ./built-in-wheels/*.whl; do pip install "$f"; done
+          for f in ./built-in-wheels/*.whl; do pip install "$f"; done      
+          pip install ./built-in-wheels/jupyterlite_xeus-3.1.99-py3-none-any.whl --force-reinstall
           # build jupyterlite
           jupyter lite build  \
             --contents=notebooks \
