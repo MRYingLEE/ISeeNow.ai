@@ -1,0 +1,33 @@
+{
+    "prefix": "/",
+    "packages": [
+        {
+            "name": "xeus",
+            "version": "5.1.1",
+            "build": "h18da88b_0",
+            "filename_stem": "xeus-5.1.1-h18da88b_0",
+            "filename": "xeus-5.1.1-h18da88b_0.tar.gz"
+        },
+        {
+            "name": "emscripten-abi",
+            "version": "3.1.45",
+            "build": "h267e887_33",
+            "filename_stem": "emscripten-abi-3.1.45-h267e887_33",
+            "filename": "emscripten-abi-3.1.45-h267e887_33.tar.gz"
+        },
+        {
+            "name": "xeus-lite",
+            "version": "3.0.1",
+            "build": "h06bd026_0",
+            "filename_stem": "xeus-lite-3.0.1-h06bd026_0",
+            "filename": "xeus-lite-3.0.1-h06bd026_0.tar.gz"
+        },
+        {
+            "name": "nlohmann_json",
+            "version": "3.11.3",
+            "build": "he2bab0f_1",
+            "filename_stem": "nlohmann_json-3.11.3-he2bab0f_1",
+            "filename": "nlohmann_json-3.11.3-he2bab0f_1.tar.gz"
+        }
+    ]
+}

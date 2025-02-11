@@ -1,0 +1,43 @@
+{
+  "content": [
+    {
+      "content": null,
+      "created": "2025-02-11T13:07:02.531385Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2025-02-11T13:02:27.248570Z",
+      "mimetype": null,
+      "name": "Writing Grader.ipynb",
+      "path": "Writing Grader.ipynb",
+      "size": 13596,
+      "type": "notebook",
+      "writable": true
+    },
+    {
+      "content": null,
+      "created": "2025-02-11T13:07:02.533386Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2025-02-11T13:02:27.264570Z",
+      "mimetype": null,
+      "name": "tutorial.ipynb",
+      "path": "tutorial.ipynb",
+      "size": 2718483,
+      "type": "notebook",
+      "writable": true
+    }
+  ],
+  "created": "2025-02-11T13:07:02.531385Z",
+  "format": "json",
+  "hash": null,
+  "hash_algorithm": null,
+  "last_modified": "2025-02-11T13:07:02.531385Z",
+  "mimetype": null,
+  "name": "",
+  "path": "",
+  "size": null,
+  "type": "directory",
+  "writable": true
+}

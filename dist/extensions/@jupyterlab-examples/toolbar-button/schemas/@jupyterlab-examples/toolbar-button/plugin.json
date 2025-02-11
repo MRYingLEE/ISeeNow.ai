@@ -1,0 +1,158 @@
+{
+  "jupyter.lab.toolbars": {
+    "Notebook": [
+      {
+        "command": "jlab-examples:tss-input",
+        "disabled": false,
+        "icon": "ui-components:bell",
+        "rank": 10,
+        "name": "input",
+        "label": "input"
+      },
+      {
+        "command": "jlab-examples:tss-output",
+        "disabled": false,
+        "icon": "ui-components:bell",
+        "rank": 11,
+        "name": "output",
+        "label": "output"
+      },
+      {
+        "name": "insert-correct",
+        "disabled": false,
+        "icon": "ui-components:edit",
+        "command": "aikernal:insert-correct",
+        "label": "@correct",
+        "rank": 1
+      },
+      {
+        "name": "insert-refine",
+        "disabled": false,
+        "icon": "ui-components:edit",
+        "command": "aikernal:insert-refine",
+        "label": "@refine",
+        "rank": 2
+      },
+      {
+        "name": "insert-mcq",
+        "disabled": false,
+        "icon": "ui-components:edit",
+        "command": "aikernal:insert-mcq",
+        "label": "@mcq",
+        "rank": 3
+      },
+      {
+        "name": "insert-Ana",
+        "disabled": false,
+        "icon": "ui-components:edit",
+        "command": "aikernal:insert-Ana",
+        "label": "@Ana",
+        "rank": 4
+      },
+      {
+        "name": "insert-javascript",
+        "disabled": false,
+        "icon": "ui-components:edit",
+        "command": "aikernal:insert-javascript",
+        "label": "js",
+        "rank": 5
+      }      
+    ],
+    "Cell": [
+      {
+        "name": "duplicate-cell",
+        "command": "notebook:duplicate-below",
+        "disabled": true,
+        "rank": 50
+      },
+      {
+        "name": "move-cell-up",
+        "command": "notebook:move-cell-up",
+        "disabled": true,
+        "rank": 50
+      },
+      {
+        "name": "move-cell-down",
+        "command": "notebook:move-cell-down",
+        "disabled": true,
+        "rank": 50
+      },
+      {
+        "name": "insert-cell-above",
+        "command": "notebook:insert-cell-above",
+        "disabled": true,
+        "rank": 50
+      },
+      {
+        "name": "insert-cell-below",
+        "command": "notebook:insert-cell-below",
+        "disabled": true,
+        "rank": 50
+      },
+      {
+        "name": "delete-cell",
+        "command": "notebook:delete-cell",
+        "disabled": true,
+        "icon": "ui-components:delete",
+        "rank": 50
+      },
+      {
+        "command": "jlab-examples:tss-input",
+        "disabled": true,
+        "icon": "ui-components:bell",
+        "rank": 5,
+        "name": "input",
+        "label": "input"
+      },
+      {
+        "command": "jlab-examples:tss-output",
+        "disabled": true,
+        "icon": "ui-components:bell",
+        "rank": 6,
+        "name": "output",
+        "label": "output"
+      },
+      {
+        "name": "run-code-cell",
+        "command": "toolbar-button:run-code-cell"
+      },
+      {
+        "name": "render-markdows-cell",
+        "command": "toolbar-button:render-markdown-cell"
+      },
+      {
+        "name": "insert-correct",
+        "disabled": false,
+        "command": "aikernal:insert-correct",
+        "label": "@correct",
+        "rank": 1
+      },
+      {
+        "name": "insert-refine",
+        "disabled": false,
+        "command": "aikernal:insert-refine",
+        "label": "@refine",
+        "rank": 2
+      },
+      {
+        "name": "insert-mcq",
+        "disabled": false,
+        "command": "aikernal:insert-mcq",
+        "label": "@mcq",
+        "rank": 3
+      },
+      {
+        "name": "insert-Ana",
+        "disabled": false,
+        "command": "aikernal:insert-Ana",
+        "label": "@Ana",
+        "rank": 4
+      }
+    ]
+  },
+  "title": "@jupyterlab-examples/toolbar-button",
+  "description": "@jupyterlab-examples/toolbar-button settings.",
+  "type": "object",
+  "properties": {},
+  "additionalProperties": false
+}
