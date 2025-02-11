@@ -28,7 +28,7 @@ for f in ./built-in-wheels/*.whl; do python -m pip install "$f"; done
 
 # build the JupyterLite site
 jupyter lite --version
-jupyter lite build --contents content --output-dir dist
+jupyter lite build --contents notebooks --output-dir dist
 # find . -name "*.js.map" -type f -exec rm {} \;
 # cp pypi/* dist/pypi/
 # cp ./modified/service-worker.js ./dist
