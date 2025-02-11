@@ -9,7 +9,7 @@ export PATH="$PWD/bin:$PATH"
 export MAMBA_ROOT_PREFIX="$PWD/micromamba"
 ./bin/micromamba config set use_lockfiles False
 # Initialize Micromamba shell
-./bin/micromamba shell init -s bash --no-modify-profile -p $MAMBA_ROOT_PREFIX
+./bin/micromamba shell init -s bash # --no-modify-profile -p $MAMBA_ROOT_PREFIX
 
 # Source Micromamba environment directly
 eval "$(./bin/micromamba shell hook -s bash)"
