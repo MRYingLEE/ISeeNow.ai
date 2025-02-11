@@ -21,7 +21,7 @@ micromamba create -n jupyterenv python=3.11 -c conda-forge -y
 micromamba activate jupyterenv
 
 # install the dependencies
-# python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
 for f in ./built-in-wheels/*.whl; do python -m pip install "$f"; done
 # pip install ./built-in-wheels/jupyterlite_core-0.6.0a0-py3-none-any.whl --force-reinstall
