@@ -1,3 +1,5 @@
+localectl set-locale LANG=en_US.UTF-8
+
 # https://github.com/jupyterlite/jupyterlite/blob/main/docs/howto/deployment/vercel-netlify.md
 #!/bin/bash
 
