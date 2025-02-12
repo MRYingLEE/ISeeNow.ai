@@ -94,6 +94,7 @@ jobs:
           jupyter lite build  \
             --contents=notebooks \
             --XeusAddon.prefix=$PREFIX
+          cp ./deploy/*.* ./dist
             
       ################################################################
       # uglify js files
