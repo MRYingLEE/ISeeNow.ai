@@ -11,7 +11,7 @@ BuildDirectory: /home/runner/work/xeus-private/xeus-private/build
 CostDataFile: 
 
 # Site is something like machine.domain, i.e. pragmatic.crd
-Site: fv-az1350-787
+Site: fv-az1916-732
 
 # Build name is osname-revision-compiler, i.e. Linux-2.4.2-2smp-c++
 BuildName: Emscripten-em++
