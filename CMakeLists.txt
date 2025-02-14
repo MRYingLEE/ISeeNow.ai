@@ -68,13 +68,20 @@ endif()
 
 set(xeus_REQUIRED_VERSION 5.0.0)
 
-find_package(xeus-lite REQUIRED)
-# find_package(xeus ${xeus_REQUIRED_VERSION} REQUIRED)
-
-# Add the local path for xeus library
+# Set local xeus as the only search path
 set(XEUS_LOCAL_PATH "${CMAKE_CURRENT_SOURCE_DIR}/xeus")
-find_package(xeus ${xeus_REQUIRED_VERSION} REQUIRED PATHS ${XEUS_LOCAL_PATH} NO_DEFAULT_PATH)
+set(CMAKE_PREFIX_PATH "${XEUS_LOCAL_PATH}" ${CMAKE_PREFIX_PATH})
 
+find_package(xeus-lite REQUIRED)
+
+# Force use of local xeus by specifying NO_DEFAULT_PATH
+find_package(xeus ${xeus_REQUIRED_VERSION} REQUIRED 
+    PATHS ${XEUS_LOCAL_PATH}
+    NO_DEFAULT_PATH
+)
+
+# Add message to verify which version is found
+message(STATUS "Found xeus version: ${xeus_VERSION}")
 
 # Flags
 # =====
