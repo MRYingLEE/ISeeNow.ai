@@ -27,7 +27,7 @@
 // Project version
 #define XEUS_VERSION_MAJOR 5
 #define XEUS_VERSION_MINOR 1
-#define XEUS_VERSION_PATCH 1
+#define XEUS_VERSION_PATCH 901
 
 // Binary version
 // See the following URL for explanations about the binary versionning
