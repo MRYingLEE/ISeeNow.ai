@@ -103,9 +103,9 @@ jobs:
           # build jupyterlite
           jupyter lite build  \
             --contents=notebooks \
-            --XeusAddon.prefix=$PREFIX \
-            --pyodide \
-            --pyodide-cdn "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/"
+            --XeusAddon.prefix=$PREFIX # \
+            # --pyodide \
+            # --pyodide-cdn "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/"
 
           # Copy additional Pyodide files
           mkdir -p _output/pyodide
