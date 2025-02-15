@@ -1123,6 +1123,7 @@ function _config_user() {
     const openai_local = new globalThis.openai.OpenAI({
       baseURL: AIEngine.openai_api_base,
       apiKey: AIEngine.openai_api_key,
+      dangerouslyAllowBrowser: true
     });
     const stream = await openai_local.chat.completions.create(params);
     let fullText = "";
@@ -1186,6 +1187,7 @@ function _config_user() {
     const openai_local = new OpenAI.OpenAI({
       baseURL: AIEngine.openai_api_base,
       apiKey: AIEngine.openai_api_key,
+      dangerouslyAllowBrowser: true
     });
 
     const stream = await openai_local.chat.completions.create(params);
@@ -1376,6 +1378,7 @@ function _config_user() {
     const openai = new OpenAI.OpenAI({
       baseURL: AIEngine.openai_api_base_decorated,
       apiKey: AIEngine.openai_api_key,
+      dangerouslyAllowBrowser: true
     });
 
     const response = await openai.images.generate({
@@ -1855,6 +1858,7 @@ function _config_user() {
       const openai = new OpenAI.OpenAI({
         baseURL: AIEngine.openai_api_base,
         apiKey: AIEngine.openai_api_key,
+        dangerouslyAllowBrowser: true
       });
       if (i > 0) display_markdown("---");
 
