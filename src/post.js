@@ -248,7 +248,7 @@ function rewrite_import_statements(code, ast) {
 function make_async_from_code(code) {
   if (code.length == 0) {
     return {
-      async_function: async function () {},
+      async_function: async function () { },
       with_return: false,
     };
   }
@@ -350,6 +350,18 @@ Module.get_interpreter = function () {
 };
 
 async function _call_user_code(
+  execution_counter,
+  config,
+  reply_callback,
+  content,
+  metadata,
+  user_expressions
+){
+  const code=content.code;
+  return _call_js_code(execution_counter, config, reply_callback, code);
+};
+
+async function _call_js_code(
   execution_counter,
   config,
   reply_callback,
@@ -942,6 +954,7 @@ function _config_user() {
     const openai = new OpenAI.OpenAI({
       baseURL: AIEngine.openai_api_base,
       apiKey: AIEngine.openai_api_key,
+      dangerouslyAllowBrowser: true
     });
 
     const session_id = crypto.randomUUID();
@@ -1122,6 +1135,7 @@ function _config_user() {
     const openai_local = new globalThis.openai.OpenAI({
       baseURL: AIEngine.openai_api_base,
       apiKey: AIEngine.openai_api_key,
+      dangerouslyAllowBrowser: true
     });
     const stream = await openai_local.chat.completions.create(params);
     let fullText = "";
@@ -1185,6 +1199,7 @@ function _config_user() {
     const openai_local = new OpenAI.OpenAI({
       baseURL: AIEngine.openai_api_base,
       apiKey: AIEngine.openai_api_key,
+      dangerouslyAllowBrowser: true
     });
 
     const stream = await openai_local.chat.completions.create(params);
@@ -1375,6 +1390,7 @@ function _config_user() {
     const openai = new OpenAI.OpenAI({
       baseURL: AIEngine.openai_api_base_decorated,
       apiKey: AIEngine.openai_api_key,
+      dangerouslyAllowBrowser: true
     });
 
     const response = await openai.images.generate({
@@ -1854,6 +1870,7 @@ function _config_user() {
       const openai = new OpenAI.OpenAI({
         baseURL: AIEngine.openai_api_base,
         apiKey: AIEngine.openai_api_key,
+        dangerouslyAllowBrowser: true
       });
       if (i > 0) display_markdown("---");
 
@@ -1893,4 +1910,4 @@ function _config_user() {
   }
 }
 
-globalThis.file2md = async function (filename) {};
+globalThis.file2md = async function (filename) { };

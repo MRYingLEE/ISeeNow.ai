@@ -5,7 +5,8 @@ on:
   pull_request:
   push:
     branches:
-     - main
+    #  - main
+    - Datai.now
 
   # schedule:
   #   - cron: '0 2 * * *' # run at 2 AM UTC
@@ -64,6 +65,9 @@ jobs:
           
           micromamba create -f environment-wasm-host.yml --platform=emscripten-wasm32
 
+          # Clean previous build
+          rm -rf build/
+          
           mkdir build
           pushd build
 

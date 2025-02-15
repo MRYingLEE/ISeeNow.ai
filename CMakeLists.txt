@@ -68,9 +68,34 @@ endif()
 
 set(xeus_REQUIRED_VERSION 5.0.0)
 
-find_package(xeus-lite REQUIRED)
-find_package(xeus ${xeus_REQUIRED_VERSION} REQUIRED)
+# Check if local xeus exists and has CMakeLists.txt
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/xeus/CMakeLists.txt")
+    # Build local xeus first
+    add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/xeus)
+    
+    # Set local xeus as the only search path
+    set(XEUS_LOCAL_PATH "${CMAKE_CURRENT_BINARY_DIR}/xeus")
+    set(CMAKE_PREFIX_PATH "${XEUS_LOCAL_PATH}" ${CMAKE_PREFIX_PATH})
 
+    message(STATUS "Using local xeus from ${CMAKE_CURRENT_SOURCE_DIR}/xeus")
+else()
+    message(WARNING "Local xeus directory not found or missing CMakeLists.txt, will use system xeus")
+endif()
+
+find_package(xeus-lite REQUIRED)
+
+# Try to use local xeus first, fall back to system if not available
+if(EXISTS "${XEUS_LOCAL_PATH}")
+    find_package(xeus ${xeus_REQUIRED_VERSION} REQUIRED 
+        PATHS ${XEUS_LOCAL_PATH}
+        NO_DEFAULT_PATH
+    )
+else()
+    find_package(xeus ${xeus_REQUIRED_VERSION} REQUIRED)
+endif()
+
+# Add message to verify which version is found
+message(STATUS "Found xeus version: ${xeus_VERSION}")
 
 # Flags
 # =====
