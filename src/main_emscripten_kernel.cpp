@@ -12,7 +12,7 @@
 
 #include <emscripten/bind.h>
 #include "xeus-javascript/convert.hpp"
-#include "xeus-javascript/xinterpreter2.hpp"
+#include "xeus-javascript/xinterpreter.hpp"
 #include "xeus/xembind.hpp"
 
 #include "xcomm.hpp"
