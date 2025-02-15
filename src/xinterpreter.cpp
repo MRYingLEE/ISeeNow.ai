@@ -13,7 +13,7 @@
 #include "nlohmann/json.hpp"
 
 #include "xeus/xinput.hpp"
-#include "xeus/xinterpreter.hpp"
+#include "xeus/xinterpreter2.hpp"
 #include "xeus/xhelper.hpp"
 #include "xeus-javascript/xinterpreter.hpp"
 
@@ -271,7 +271,7 @@ namespace xeus_javascript
             .property("store_history", &xeus::execute_request_config::store_history)
             .property("allow_stdin", &xeus::execute_request_config::allow_stdin);
 
-        // em::class_<xeus::xinterpreter>("xinterpreter")
+        // em::class_<xeus::xinterpreter2>("xinterpreter")
         //     .function("publish_stream", &interpreter::publish_stream_ext)
         //     .function("display_data", &interpreter::display_data_ext)
         //     .function("update_display_data", &interpreter::update_display_data_ext)
@@ -282,7 +282,7 @@ namespace xeus_javascript
 
         // .function("publish_execution_result", &interpreter::publish_execution_result_ext);
 
-        em::class_<xeus::xinterpreter>("xinterpreter")
+        em::class_<xeus::xinterpreter2>("xinterpreter")
             .function("publish_stream", &interpreter::publish_stream)
             .function("display_data", &interpreter::display_data)
             .function("update_display_data", &interpreter::update_display_data)
@@ -295,7 +295,7 @@ namespace xeus_javascript
             .function("reply_success", &send_reply_callback_wrapper::reply_success)
             .function("reply_error", &send_reply_callback_wrapper::reply_error);
 
-        em::class_<interpreter, em::base<xeus::xinterpreter>>("Iterpreter")
+        em::class_<interpreter, em::base<xeus::xinterpreter2>>("Iterpreter")
             .function("publish_execution_error", &interpreter::js_publish_execution_error);
 
         // get the interpreter
