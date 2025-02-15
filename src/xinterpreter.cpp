@@ -311,9 +311,9 @@ namespace xeus_javascript
             .function("publish_execution_error", &interpreter::js_publish_execution_error);
 
         // get the interpreter
-        em::function("_get_interpreter", em::select_overload<interpreter2 *()>([]() -> interpreter2 *
+        em::function("_get_interpreter", em::select_overload<interpreter2 *()>([]() -> xeus::interpreter2 *
                                                                               {
-                auto i =  static_cast<interpreter2*>(&xeus::get_interpreter());
+                auto i =  static_cast<xeus::interpreter2 *>(&xeus::get_interpreter());
                 return i; }),
                      em::allow_raw_pointers());
     }
