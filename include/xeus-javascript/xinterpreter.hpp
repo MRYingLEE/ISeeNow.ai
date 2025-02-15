@@ -20,7 +20,7 @@
 #include "nlohmann/json.hpp"
 
 #include "xeus_javascript_config.hpp"
-#include "xeus/xinterpreter2.hpp"
+#include "xeus/xinterpreter.hpp"
 #include <vector>
 #include <unordered_map>
 
@@ -144,14 +144,14 @@ namespace xeus_javascript
     // std::string artifactTypeToString(ArtifactType type);
     struct XEUS_JAVASCRIPT_API send_reply_callback_wrapper
     {
-        xeus::xinterpreter2::send_reply_callback callback;
+        xeus::xinterpreter::send_reply_callback callback;
         void call(const nl::json &reply) const;
 
         void reply_success() const;
         void reply_error(const std::string &error_type, const std::string &error_message, const std::string &error_stack) const;
     };
 
-    class XEUS_JAVASCRIPT_API interpreter : public xeus::xinterpreter2
+    class XEUS_JAVASCRIPT_API interpreter : public xeus::xinterpreter
     {
     private:
         EnvExecution exec_result;
