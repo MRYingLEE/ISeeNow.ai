@@ -127,11 +127,11 @@ namespace xeus_javascript
         int execution_counter,
         nl::json content,
         nl::json metadata,
-        execute_request_config config,
+        xeus::execute_request_config config,
         nl::json user_expressions)
         {
             std::string code = content.value("code", "");
-            std::cout <<"The code in xinterpreter2 is:" << content.code << std::endl;
+            std::cout <<"The code in xinterpreter2 is:" << code << std::endl;
 
             execute_request_impl(cb, execution_counter, code, config, user_expressions);
         }

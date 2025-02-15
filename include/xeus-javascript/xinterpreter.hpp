@@ -28,7 +28,6 @@ using json = nlohmann::json;
 
 namespace nl = nlohmann;
 
-
 namespace xeus_javascript
 {
 
@@ -206,8 +205,15 @@ namespace xeus_javascript
                                   const std::string &code,
                                   xeus::execute_request_config config,
                                   nl::json user_expressions) override;
+                                  
+        void execute_request_impl2(send_reply_callback cb,
+                                   int execution_counter,
+                                   nl::json content,
+                                   nl::json metadata,
+                                   xeus::execute_request_config config,
+                                   nl::json user_expressions) override;
 
-        nl::json complete_request_impl(const std::string &code, int cursor_pos) override;
+            nl::json complete_request_impl(const std::string &code, int cursor_pos) override;
 
         nl::json inspect_request_impl(const std::string &code,
                                       int cursor_pos,
@@ -266,7 +272,7 @@ namespace xeus_javascript
     FuncInfo getFunctionInfo(const std::string &funcName);
 
     // Global variables (consider making these part of a class in a real-world application)
-    //TODO: To manage it in cpp instead of js?
+    // TODO: To manage it in cpp instead of js?
     // extern std::unordered_map<std::string, bool> AIEngine_roles;
     // extern std::unordered_map<std::string, bool> AIEngine_actions;
 
