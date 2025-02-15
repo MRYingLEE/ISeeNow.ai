@@ -248,7 +248,7 @@ function rewrite_import_statements(code, ast) {
 function make_async_from_code(code) {
   if (code.length == 0) {
     return {
-      async_function: async function () {},
+      async_function: async function () { },
       with_return: false,
     };
   }
@@ -942,6 +942,7 @@ function _config_user() {
     const openai = new OpenAI.OpenAI({
       baseURL: AIEngine.openai_api_base,
       apiKey: AIEngine.openai_api_key,
+      dangerouslyAllowBrowser: true
     });
 
     const session_id = crypto.randomUUID();
@@ -1893,4 +1894,4 @@ function _config_user() {
   }
 }
 
-globalThis.file2md = async function (filename) {};
+globalThis.file2md = async function (filename) { };
