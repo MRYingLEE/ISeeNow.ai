@@ -203,7 +203,6 @@ namespace xeus_javascript
 
     nl::json interpreter::kernel_info_request_impl()
     {
-
         const std::string protocol_version = "5.3";
         const std::string implementation = "AI"; //"xjavascript";
         const std::string implementation_version = XEUS_JAVASCRIPT_VERSION;
