@@ -1,4 +1,4 @@
-const { default: ChatOpenAI } = await import("https://cdn.jsdelivr.net/npm/@langchain/openai@0.0.28/+esm");
+const { default: ChatOpenAI } = await import("https://cdn.jsdelivr.net/npm/@langchain/openai/+esm");
 const { default: AgentExecutor } = await import("langchain/agents");
 const { default: createOpenAIToolsAgent } = await import("langchain/agents");
 const { default: ChatMessageHistory } = await import("langchain/stores/message/in_memory");
