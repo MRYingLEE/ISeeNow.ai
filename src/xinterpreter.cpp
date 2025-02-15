@@ -124,17 +124,17 @@ namespace xeus_javascript
         }
     }
     void interpreter::execute_request_impl2(send_reply_callback cb,
-        int execution_counter,
-        nl::json content,
-        nl::json metadata,
-        xeus::execute_request_config config,
-        nl::json user_expressions)
-        {
-            std::string code = content.value("code", "");
-            std::cout <<"The code in xinterpreter2 is:" << code << std::endl;
+                                            int execution_counter,
+                                            nl::json content,
+                                            nl::json metadata,
+                                            xeus::execute_request_config config,
+                                            nl::json user_expressions)
+    {
+        std::string code = content.value("code", "");
+        std::cout << "The code in xinterpreter2 is:" << code << std::endl;
 
-            execute_request_impl(cb, execution_counter, code, config, user_expressions);
-        }
+        execute_request_impl(cb, execution_counter, code, config, user_expressions);
+    }
 
     void interpreter::execute_request_impl(send_reply_callback cb,
                                            int execution_counter,
@@ -311,9 +311,9 @@ namespace xeus_javascript
             .function("publish_execution_error", &interpreter::js_publish_execution_error);
 
         // get the interpreter
-        em::function("_get_interpreter", em::select_overload<interpreter2 *()>([]() -> xeus::interpreter2 *
-                                                                              {
-                auto i =  static_cast<xeus::interpreter2 *>(&xeus::get_interpreter());
+        em::function("_get_interpreter", em::select_overload<xeus::xinterpreter2 *()>([]() -> xeus::xinterpreter2 *
+                                                                                      {
+                auto i =  static_cast<xeus::xinterpreter2 *>(&xeus::get_interpreter());
                 return i; }),
                      em::allow_raw_pointers());
     }
