@@ -13,7 +13,7 @@
 #include "nlohmann/json.hpp"
 
 #include "xeus/xinput.hpp"
-#include "xeus/xinterpreter.hpp"
+#include "xeus/xinterpreter2.hpp"
 #include "xeus/xhelper.hpp"
 #include "xeus-javascript/xinterpreter.hpp"
 #include "xeus-javascript/convert.hpp"
