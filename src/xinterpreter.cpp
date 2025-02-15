@@ -133,15 +133,6 @@ namespace xeus_javascript
         std::string code = content.value("code", "");
         // std::cout << "The code in xinterpreter2 is:" << code << std::endl;
 
-        execute_request_impl(cb, execution_counter, code, config, user_expressions);
-    }
-
-    void interpreter::execute_request_impl(send_reply_callback cb,
-                                           int execution_counter,
-                                           const std::string &code,
-                                           xeus::execute_request_config config,
-                                           nl::json /*user_expressions*/)
-    {
         nl::json kernel_res;
 
         auto cb_wrapper = send_reply_callback_wrapper{cb};
@@ -151,44 +142,19 @@ namespace xeus_javascript
         const auto newCode = anytext2code(code);
 
         // std::cerr << "The new code is:" << newCode << std::endl;
+        nl::json content2 = content;
+        content2["code"] = newCode;
 
-        emscripten::val::module_property("_call_user_code")(execution_counter, config, cb_wrapper, newCode);
+        emscripten::val::module_property("_call_user_code")(execution_counter, config, cb_wrapper, content2, metadata, user_expressions);
+    }
 
-        // TODO: To clean up the following
-
-        // auto result_promise = emscripten::val::module_property("_call_user_code")(request_context_copy, code);
-        // const nl::json result_json = result_promise.await().as<nl::json>();
-
-        // const bool has_error = result_json["has_error"].get<bool>();
-
-        // if (has_error)
-        // {
-
-        //     const auto error_type = result_json["error_type"].get<std::string>();
-        //     const auto error_message = result_json["error_message"].get<std::string>();
-        //     const auto error_stack = result_json["error_stack"].get<std::string>();
-
-        //     kernel_res["status"] = "error";
-        //     kernel_res["ename"] = error_type;
-        //     kernel_res["evalue"] = error_message;
-        //     kernel_res["traceback"] = {error_stack};
-        //     if (!config.silent)
-        //     {
-        //         publish_execution_error_ext(request_context, error_type, error_message, {error_stack}); // Modified by Ying. We have do it!
-        //     }
-        //     cb(kernel_res);
-        //     return;
-        // }
-
-        // if (!config.silent)
-        // {
-        //     const bool with_result = result_json["with_result"].get<bool>();
-        //     nl::json pub_data = result_json["pub_data"];
-        //     publish_execution_result_ext(request_context, execution_counter, std::move(pub_data), nl::json::object()); // Modified by Ying. We have do it!
-        // }
-
-        // auto reply = xeus::create_successful_reply(nl::json::array(), nl::json::object());
-        // cb(reply);
+    void interpreter::execute_request_impl(send_reply_callback cb,
+                                           int execution_counter,
+                                           const std::string &code,
+                                           xeus::execute_request_config config,
+                                           nl::json /*user_expressions*/)
+    {
+        std::cerr << "execute_request_impl is depreciated." << std::endl;
     }
 
     void interpreter::configure_impl()

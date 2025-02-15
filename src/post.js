@@ -353,6 +353,18 @@ async function _call_user_code(
   execution_counter,
   config,
   reply_callback,
+  content,
+  metadata,
+  user_expressions
+){
+  const code=content.code;
+  return _call_js_code(execution_counter, config, reply_callback, code);
+};
+
+async function _call_js_code(
+  execution_counter,
+  config,
+  reply_callback,
   code
 ) {
   try {
