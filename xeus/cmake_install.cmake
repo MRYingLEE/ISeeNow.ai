@@ -1,4 +1,4 @@
-# Install script for directory: /home/runner/work/xeus-private/xeus-private
+# Install script for directory: /home/runner/work/xeus/xeus
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -38,44 +38,43 @@ if(NOT DEFINED CMAKE_OBJDUMP)
 endif()
 
 if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib" TYPE STATIC_LIBRARY FILES "/home/runner/work/xeus-private/xeus-private/build/libxeus.a")
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib" TYPE STATIC_LIBRARY FILES "/home/runner/work/xeus/xeus/build/libxeus.a")
 endif()
 
 if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/include/xeus" TYPE FILE FILES
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xbase64.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xbasic_fixed_string.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xcomm.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xcontrol_messenger.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xdebugger.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xeus.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xeus_context.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xguid.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xhash.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xhistory_manager.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xinput.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xinterpreter.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xinterpreter2.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xjson.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xkernel.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xkernel_configuration.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xlogger.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xmessage.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xhelper.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xserver.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xstring_utils.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xsystem.hpp"
-    "/home/runner/work/xeus-private/xeus-private/include/xeus/xrequest_context.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xbase64.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xbasic_fixed_string.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xcomm.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xcontrol_messenger.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xdebugger.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xeus.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xeus_context.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xguid.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xhash.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xhistory_manager.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xinput.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xinterpreter.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xjson.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xkernel.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xkernel_configuration.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xlogger.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xmessage.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xhelper.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xserver.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xstring_utils.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xsystem.hpp"
+    "/home/runner/work/xeus/xeus/include/xeus/xrequest_context.hpp"
     )
 endif()
 
 if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/cmake/xeus" TYPE FILE FILES
-    "/home/runner/work/xeus-private/xeus-private/build/CMakeFiles/xeusConfig.cmake"
-    "/home/runner/work/xeus-private/xeus-private/build/xeusConfigVersion.cmake"
-    "/home/runner/work/xeus-private/xeus-private/cmake/FindLibUUID.cmake"
-    "/home/runner/work/xeus-private/xeus-private/cmake/WasmBuildOptions.cmake"
-    "/home/runner/work/xeus-private/xeus-private/cmake/CompilerWarnings.cmake"
+    "/home/runner/work/xeus/xeus/build/CMakeFiles/xeusConfig.cmake"
+    "/home/runner/work/xeus/xeus/build/xeusConfigVersion.cmake"
+    "/home/runner/work/xeus/xeus/cmake/FindLibUUID.cmake"
+    "/home/runner/work/xeus/xeus/cmake/WasmBuildOptions.cmake"
+    "/home/runner/work/xeus/xeus/cmake/CompilerWarnings.cmake"
     )
 endif()
 
@@ -83,7 +82,7 @@ if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT
   if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/cmake/xeus/xeusTargets.cmake")
     file(DIFFERENT _cmake_export_file_changed FILES
          "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/cmake/xeus/xeusTargets.cmake"
-         "/home/runner/work/xeus-private/xeus-private/build/CMakeFiles/Export/9b080057564ade8f0cef2ea1f2d3686f/xeusTargets.cmake")
+         "/home/runner/work/xeus/xeus/build/CMakeFiles/Export/9b080057564ade8f0cef2ea1f2d3686f/xeusTargets.cmake")
     if(_cmake_export_file_changed)
       file(GLOB _cmake_old_config_files "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/cmake/xeus/xeusTargets-*.cmake")
       if(_cmake_old_config_files)
@@ -96,16 +95,16 @@ if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT
     endif()
     unset(_cmake_export_file_changed)
   endif()
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/cmake/xeus" TYPE FILE FILES "/home/runner/work/xeus-private/xeus-private/build/CMakeFiles/Export/9b080057564ade8f0cef2ea1f2d3686f/xeusTargets.cmake")
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/cmake/xeus" TYPE FILE FILES "/home/runner/work/xeus/xeus/build/CMakeFiles/Export/9b080057564ade8f0cef2ea1f2d3686f/xeusTargets.cmake")
   if(CMAKE_INSTALL_CONFIG_NAME MATCHES "^([Rr][Ee][Ll][Ee][Aa][Ss][Ee])$")
-    file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/cmake/xeus" TYPE FILE FILES "/home/runner/work/xeus-private/xeus-private/build/CMakeFiles/Export/9b080057564ade8f0cef2ea1f2d3686f/xeusTargets-release.cmake")
+    file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/cmake/xeus" TYPE FILE FILES "/home/runner/work/xeus/xeus/build/CMakeFiles/Export/9b080057564ade8f0cef2ea1f2d3686f/xeusTargets-release.cmake")
   endif()
 endif()
 
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
 if(CMAKE_INSTALL_LOCAL_ONLY)
-  file(WRITE "/home/runner/work/xeus-private/xeus-private/build/install_local_manifest.txt"
+  file(WRITE "/home/runner/work/xeus/xeus/build/install_local_manifest.txt"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")
 endif()
 if(CMAKE_INSTALL_COMPONENT)
@@ -121,6 +120,6 @@ else()
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
-  file(WRITE "/home/runner/work/xeus-private/xeus-private/build/${CMAKE_INSTALL_MANIFEST}"
+  file(WRITE "/home/runner/work/xeus/xeus/build/${CMAKE_INSTALL_MANIFEST}"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")
 endif()

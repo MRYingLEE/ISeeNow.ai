@@ -18,7 +18,6 @@
 #include "xeus/xcomm.hpp"
 #include "xeus/xserver.hpp"
 #include "xeus/xinterpreter.hpp"
-#include "xeus/xinterpreter2.hpp"
 #include "xeus/xhistory_manager.hpp"
 #include "xeus/xdebugger.hpp"
 #include "xeus/xmessage.hpp"

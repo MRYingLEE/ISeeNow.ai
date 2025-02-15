@@ -57,10 +57,10 @@ RM = /home/runner/micromamba/envs/xeus-wasm-build/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/runner/work/xeus-private/xeus-private
+CMAKE_SOURCE_DIR = /home/runner/work/xeus/xeus
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/runner/work/xeus-private/xeus-private/build
+CMAKE_BINARY_DIR = /home/runner/work/xeus/xeus/build
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -142,9 +142,9 @@ install/strip/fast: preinstall/fast
 
 # The main all target
 all: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/runner/work/xeus-private/xeus-private/build/CMakeFiles /home/runner/work/xeus-private/xeus-private/build//CMakeFiles/progress.marks
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/runner/work/xeus/xeus/build/CMakeFiles /home/runner/work/xeus/xeus/build//CMakeFiles/progress.marks
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/runner/work/xeus-private/xeus-private/build/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/runner/work/xeus/xeus/build/CMakeFiles 0
 .PHONY : all
 
 # The main clean target
@@ -764,30 +764,6 @@ src/xinterpreter.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/xeus-static.dir/build.make CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.s
 .PHONY : src/xinterpreter.cpp.s
 
-src/xinterpreter2.o: src/xinterpreter2.cpp.o
-.PHONY : src/xinterpreter2.o
-
-# target to build an object file
-src/xinterpreter2.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/xeus-static.dir/build.make CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.o
-.PHONY : src/xinterpreter2.cpp.o
-
-src/xinterpreter2.i: src/xinterpreter2.cpp.i
-.PHONY : src/xinterpreter2.i
-
-# target to preprocess a source file
-src/xinterpreter2.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/xeus-static.dir/build.make CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.i
-.PHONY : src/xinterpreter2.cpp.i
-
-src/xinterpreter2.s: src/xinterpreter2.cpp.s
-.PHONY : src/xinterpreter2.s
-
-# target to generate assembly for a file
-src/xinterpreter2.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/xeus-static.dir/build.make CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.s
-.PHONY : src/xinterpreter2.cpp.s
-
 src/xkernel.o: src/xkernel.cpp.o
 .PHONY : src/xkernel.o
 
@@ -1097,9 +1073,6 @@ help:
 	@echo "... src/xinterpreter.o"
 	@echo "... src/xinterpreter.i"
 	@echo "... src/xinterpreter.s"
-	@echo "... src/xinterpreter2.o"
-	@echo "... src/xinterpreter2.i"
-	@echo "... src/xinterpreter2.s"
 	@echo "... src/xkernel.o"
 	@echo "... src/xkernel.i"
 	@echo "... src/xkernel.s"

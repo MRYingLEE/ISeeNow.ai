@@ -53,10 +53,10 @@ RM = /home/runner/micromamba/envs/xeus-wasm-build/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/runner/work/xeus-private/xeus-private
+CMAKE_SOURCE_DIR = /home/runner/work/xeus/xeus
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/runner/work/xeus-private/xeus-private/build
+CMAKE_BINARY_DIR = /home/runner/work/xeus/xeus/build
 
 # Utility rule file for ContinuousBuild.
 
@@ -85,6 +85,6 @@ CMakeFiles/ContinuousBuild.dir/clean:
 .PHONY : CMakeFiles/ContinuousBuild.dir/clean
 
 CMakeFiles/ContinuousBuild.dir/depend:
-	cd /home/runner/work/xeus-private/xeus-private/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/runner/work/xeus-private/xeus-private /home/runner/work/xeus-private/xeus-private /home/runner/work/xeus-private/xeus-private/build /home/runner/work/xeus-private/xeus-private/build /home/runner/work/xeus-private/xeus-private/build/CMakeFiles/ContinuousBuild.dir/DependInfo.cmake "--color=$(COLOR)"
+	cd /home/runner/work/xeus/xeus/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/runner/work/xeus/xeus /home/runner/work/xeus/xeus /home/runner/work/xeus/xeus/build /home/runner/work/xeus/xeus/build /home/runner/work/xeus/xeus/build/CMakeFiles/ContinuousBuild.dir/DependInfo.cmake "--color=$(COLOR)"
 .PHONY : CMakeFiles/ContinuousBuild.dir/depend
 

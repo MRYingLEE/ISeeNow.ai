@@ -53,10 +53,10 @@ RM = /home/runner/micromamba/envs/xeus-wasm-build/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/runner/work/xeus-private/xeus-private
+CMAKE_SOURCE_DIR = /home/runner/work/xeus/xeus
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/runner/work/xeus-private/xeus-private/build
+CMAKE_BINARY_DIR = /home/runner/work/xeus/xeus/build
 
 # Include any dependencies generated for this target.
 include CMakeFiles/xeus-static.dir/depend.make
@@ -74,303 +74,288 @@ CMakeFiles/xeus-static.dir/codegen:
 
 CMakeFiles/xeus-static.dir/src/xcomm.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xcomm.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xcomm.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xcomm.cpp
+CMakeFiles/xeus-static.dir/src/xcomm.cpp.o: /home/runner/work/xeus/xeus/src/xcomm.cpp
 CMakeFiles/xeus-static.dir/src/xcomm.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/xeus-static.dir/src/xcomm.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xcomm.cpp.o -MF CMakeFiles/xeus-static.dir/src/xcomm.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xcomm.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xcomm.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/xeus-static.dir/src/xcomm.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xcomm.cpp.o -MF CMakeFiles/xeus-static.dir/src/xcomm.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xcomm.cpp.o -c /home/runner/work/xeus/xeus/src/xcomm.cpp
 
 CMakeFiles/xeus-static.dir/src/xcomm.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xcomm.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xcomm.cpp > CMakeFiles/xeus-static.dir/src/xcomm.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xcomm.cpp > CMakeFiles/xeus-static.dir/src/xcomm.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xcomm.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xcomm.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xcomm.cpp -o CMakeFiles/xeus-static.dir/src/xcomm.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xcomm.cpp -o CMakeFiles/xeus-static.dir/src/xcomm.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xcontrol_messenger.cpp
+CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.o: /home/runner/work/xeus/xeus/src/xcontrol_messenger.cpp
 CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.o -MF CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xcontrol_messenger.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.o -MF CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.o -c /home/runner/work/xeus/xeus/src/xcontrol_messenger.cpp
 
 CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xcontrol_messenger.cpp > CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xcontrol_messenger.cpp > CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xcontrol_messenger.cpp -o CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xcontrol_messenger.cpp -o CMakeFiles/xeus-static.dir/src/xcontrol_messenger.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xdebugger.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xdebugger.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xdebugger.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xdebugger.cpp
+CMakeFiles/xeus-static.dir/src/xdebugger.cpp.o: /home/runner/work/xeus/xeus/src/xdebugger.cpp
 CMakeFiles/xeus-static.dir/src/xdebugger.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/xeus-static.dir/src/xdebugger.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xdebugger.cpp.o -MF CMakeFiles/xeus-static.dir/src/xdebugger.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xdebugger.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xdebugger.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/xeus-static.dir/src/xdebugger.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xdebugger.cpp.o -MF CMakeFiles/xeus-static.dir/src/xdebugger.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xdebugger.cpp.o -c /home/runner/work/xeus/xeus/src/xdebugger.cpp
 
 CMakeFiles/xeus-static.dir/src/xdebugger.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xdebugger.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xdebugger.cpp > CMakeFiles/xeus-static.dir/src/xdebugger.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xdebugger.cpp > CMakeFiles/xeus-static.dir/src/xdebugger.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xdebugger.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xdebugger.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xdebugger.cpp -o CMakeFiles/xeus-static.dir/src/xdebugger.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xdebugger.cpp -o CMakeFiles/xeus-static.dir/src/xdebugger.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xguid.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xguid.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xguid.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xguid.cpp
+CMakeFiles/xeus-static.dir/src/xguid.cpp.o: /home/runner/work/xeus/xeus/src/xguid.cpp
 CMakeFiles/xeus-static.dir/src/xguid.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/xeus-static.dir/src/xguid.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xguid.cpp.o -MF CMakeFiles/xeus-static.dir/src/xguid.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xguid.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xguid.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/xeus-static.dir/src/xguid.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xguid.cpp.o -MF CMakeFiles/xeus-static.dir/src/xguid.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xguid.cpp.o -c /home/runner/work/xeus/xeus/src/xguid.cpp
 
 CMakeFiles/xeus-static.dir/src/xguid.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xguid.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xguid.cpp > CMakeFiles/xeus-static.dir/src/xguid.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xguid.cpp > CMakeFiles/xeus-static.dir/src/xguid.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xguid.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xguid.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xguid.cpp -o CMakeFiles/xeus-static.dir/src/xguid.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xguid.cpp -o CMakeFiles/xeus-static.dir/src/xguid.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xhistory_manager.cpp
+CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.o: /home/runner/work/xeus/xeus/src/xhistory_manager.cpp
 CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.o -MF CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xhistory_manager.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.o -MF CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.o -c /home/runner/work/xeus/xeus/src/xhistory_manager.cpp
 
 CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xhistory_manager.cpp > CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xhistory_manager.cpp > CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xhistory_manager.cpp -o CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xhistory_manager.cpp -o CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xinput.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xinput.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xinput.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xinput.cpp
+CMakeFiles/xeus-static.dir/src/xinput.cpp.o: /home/runner/work/xeus/xeus/src/xinput.cpp
 CMakeFiles/xeus-static.dir/src/xinput.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/xeus-static.dir/src/xinput.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xinput.cpp.o -MF CMakeFiles/xeus-static.dir/src/xinput.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xinput.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xinput.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/xeus-static.dir/src/xinput.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xinput.cpp.o -MF CMakeFiles/xeus-static.dir/src/xinput.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xinput.cpp.o -c /home/runner/work/xeus/xeus/src/xinput.cpp
 
 CMakeFiles/xeus-static.dir/src/xinput.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xinput.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xinput.cpp > CMakeFiles/xeus-static.dir/src/xinput.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xinput.cpp > CMakeFiles/xeus-static.dir/src/xinput.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xinput.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xinput.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xinput.cpp -o CMakeFiles/xeus-static.dir/src/xinput.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xinput.cpp -o CMakeFiles/xeus-static.dir/src/xinput.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xin_memory_history_manager.cpp
+CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.o: /home/runner/work/xeus/xeus/src/xin_memory_history_manager.cpp
 CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.o -MF CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xin_memory_history_manager.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.o -MF CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.o -c /home/runner/work/xeus/xeus/src/xin_memory_history_manager.cpp
 
 CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xin_memory_history_manager.cpp > CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xin_memory_history_manager.cpp > CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xin_memory_history_manager.cpp -o CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xin_memory_history_manager.cpp -o CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xinterpreter.cpp
+CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.o: /home/runner/work/xeus/xeus/src/xinterpreter.cpp
 CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.o -MF CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xinterpreter.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.o -MF CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.o -c /home/runner/work/xeus/xeus/src/xinterpreter.cpp
 
 CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xinterpreter.cpp > CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xinterpreter.cpp > CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xinterpreter.cpp -o CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.s
-
-CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.o: CMakeFiles/xeus-static.dir/flags.make
-CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xinterpreter2.cpp
-CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.o -MF CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xinterpreter2.cpp
-
-CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xinterpreter2.cpp > CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.i
-
-CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xinterpreter2.cpp -o CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xinterpreter.cpp -o CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xkernel.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xkernel.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xkernel.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xkernel.cpp
+CMakeFiles/xeus-static.dir/src/xkernel.cpp.o: /home/runner/work/xeus/xeus/src/xkernel.cpp
 CMakeFiles/xeus-static.dir/src/xkernel.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/xeus-static.dir/src/xkernel.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xkernel.cpp.o -MF CMakeFiles/xeus-static.dir/src/xkernel.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xkernel.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xkernel.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/xeus-static.dir/src/xkernel.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xkernel.cpp.o -MF CMakeFiles/xeus-static.dir/src/xkernel.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xkernel.cpp.o -c /home/runner/work/xeus/xeus/src/xkernel.cpp
 
 CMakeFiles/xeus-static.dir/src/xkernel.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xkernel.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xkernel.cpp > CMakeFiles/xeus-static.dir/src/xkernel.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xkernel.cpp > CMakeFiles/xeus-static.dir/src/xkernel.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xkernel.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xkernel.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xkernel.cpp -o CMakeFiles/xeus-static.dir/src/xkernel.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xkernel.cpp -o CMakeFiles/xeus-static.dir/src/xkernel.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xkernel_configuration.cpp
+CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.o: /home/runner/work/xeus/xeus/src/xkernel_configuration.cpp
 CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.o -MF CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xkernel_configuration.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.o -MF CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.o -c /home/runner/work/xeus/xeus/src/xkernel_configuration.cpp
 
 CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xkernel_configuration.cpp > CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xkernel_configuration.cpp > CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xkernel_configuration.cpp -o CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xkernel_configuration.cpp -o CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xkernel_core.cpp
+CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.o: /home/runner/work/xeus/xeus/src/xkernel_core.cpp
 CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.o -MF CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xkernel_core.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.o -MF CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.o -c /home/runner/work/xeus/xeus/src/xkernel_core.cpp
 
 CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xkernel_core.cpp > CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xkernel_core.cpp > CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xkernel_core.cpp -o CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xkernel_core.cpp -o CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xlogger.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xlogger.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xlogger.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xlogger.cpp
+CMakeFiles/xeus-static.dir/src/xlogger.cpp.o: /home/runner/work/xeus/xeus/src/xlogger.cpp
 CMakeFiles/xeus-static.dir/src/xlogger.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/xeus-static.dir/src/xlogger.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xlogger.cpp.o -MF CMakeFiles/xeus-static.dir/src/xlogger.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xlogger.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xlogger.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/xeus-static.dir/src/xlogger.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xlogger.cpp.o -MF CMakeFiles/xeus-static.dir/src/xlogger.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xlogger.cpp.o -c /home/runner/work/xeus/xeus/src/xlogger.cpp
 
 CMakeFiles/xeus-static.dir/src/xlogger.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xlogger.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xlogger.cpp > CMakeFiles/xeus-static.dir/src/xlogger.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xlogger.cpp > CMakeFiles/xeus-static.dir/src/xlogger.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xlogger.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xlogger.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xlogger.cpp -o CMakeFiles/xeus-static.dir/src/xlogger.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xlogger.cpp -o CMakeFiles/xeus-static.dir/src/xlogger.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xlogger_impl.cpp
+CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.o: /home/runner/work/xeus/xeus/src/xlogger_impl.cpp
 CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.o -MF CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xlogger_impl.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.o -MF CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.o -c /home/runner/work/xeus/xeus/src/xlogger_impl.cpp
 
 CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xlogger_impl.cpp > CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xlogger_impl.cpp > CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xlogger_impl.cpp -o CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xlogger_impl.cpp -o CMakeFiles/xeus-static.dir/src/xlogger_impl.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xmessage.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xmessage.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xmessage.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xmessage.cpp
+CMakeFiles/xeus-static.dir/src/xmessage.cpp.o: /home/runner/work/xeus/xeus/src/xmessage.cpp
 CMakeFiles/xeus-static.dir/src/xmessage.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/xeus-static.dir/src/xmessage.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xmessage.cpp.o -MF CMakeFiles/xeus-static.dir/src/xmessage.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xmessage.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xmessage.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/xeus-static.dir/src/xmessage.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xmessage.cpp.o -MF CMakeFiles/xeus-static.dir/src/xmessage.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xmessage.cpp.o -c /home/runner/work/xeus/xeus/src/xmessage.cpp
 
 CMakeFiles/xeus-static.dir/src/xmessage.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xmessage.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xmessage.cpp > CMakeFiles/xeus-static.dir/src/xmessage.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xmessage.cpp > CMakeFiles/xeus-static.dir/src/xmessage.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xmessage.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xmessage.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xmessage.cpp -o CMakeFiles/xeus-static.dir/src/xmessage.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xmessage.cpp -o CMakeFiles/xeus-static.dir/src/xmessage.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xhelper.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xhelper.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xhelper.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xhelper.cpp
+CMakeFiles/xeus-static.dir/src/xhelper.cpp.o: /home/runner/work/xeus/xeus/src/xhelper.cpp
 CMakeFiles/xeus-static.dir/src/xhelper.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building CXX object CMakeFiles/xeus-static.dir/src/xhelper.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xhelper.cpp.o -MF CMakeFiles/xeus-static.dir/src/xhelper.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xhelper.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xhelper.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/xeus-static.dir/src/xhelper.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xhelper.cpp.o -MF CMakeFiles/xeus-static.dir/src/xhelper.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xhelper.cpp.o -c /home/runner/work/xeus/xeus/src/xhelper.cpp
 
 CMakeFiles/xeus-static.dir/src/xhelper.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xhelper.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xhelper.cpp > CMakeFiles/xeus-static.dir/src/xhelper.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xhelper.cpp > CMakeFiles/xeus-static.dir/src/xhelper.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xhelper.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xhelper.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xhelper.cpp -o CMakeFiles/xeus-static.dir/src/xhelper.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xhelper.cpp -o CMakeFiles/xeus-static.dir/src/xhelper.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xmock_interpreter.cpp
+CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.o: /home/runner/work/xeus/xeus/src/xmock_interpreter.cpp
 CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building CXX object CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.o -MF CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xmock_interpreter.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building CXX object CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.o -MF CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.o -c /home/runner/work/xeus/xeus/src/xmock_interpreter.cpp
 
 CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xmock_interpreter.cpp > CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xmock_interpreter.cpp > CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xmock_interpreter.cpp -o CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xmock_interpreter.cpp -o CMakeFiles/xeus-static.dir/src/xmock_interpreter.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xserver.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xserver.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xserver.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xserver.cpp
+CMakeFiles/xeus-static.dir/src/xserver.cpp.o: /home/runner/work/xeus/xeus/src/xserver.cpp
 CMakeFiles/xeus-static.dir/src/xserver.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Building CXX object CMakeFiles/xeus-static.dir/src/xserver.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xserver.cpp.o -MF CMakeFiles/xeus-static.dir/src/xserver.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xserver.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xserver.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building CXX object CMakeFiles/xeus-static.dir/src/xserver.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xserver.cpp.o -MF CMakeFiles/xeus-static.dir/src/xserver.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xserver.cpp.o -c /home/runner/work/xeus/xeus/src/xserver.cpp
 
 CMakeFiles/xeus-static.dir/src/xserver.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xserver.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xserver.cpp > CMakeFiles/xeus-static.dir/src/xserver.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xserver.cpp > CMakeFiles/xeus-static.dir/src/xserver.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xserver.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xserver.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xserver.cpp -o CMakeFiles/xeus-static.dir/src/xserver.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xserver.cpp -o CMakeFiles/xeus-static.dir/src/xserver.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xsystem.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xsystem.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xsystem.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xsystem.cpp
+CMakeFiles/xeus-static.dir/src/xsystem.cpp.o: /home/runner/work/xeus/xeus/src/xsystem.cpp
 CMakeFiles/xeus-static.dir/src/xsystem.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Building CXX object CMakeFiles/xeus-static.dir/src/xsystem.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xsystem.cpp.o -MF CMakeFiles/xeus-static.dir/src/xsystem.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xsystem.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xsystem.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Building CXX object CMakeFiles/xeus-static.dir/src/xsystem.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xsystem.cpp.o -MF CMakeFiles/xeus-static.dir/src/xsystem.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xsystem.cpp.o -c /home/runner/work/xeus/xeus/src/xsystem.cpp
 
 CMakeFiles/xeus-static.dir/src/xsystem.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xsystem.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xsystem.cpp > CMakeFiles/xeus-static.dir/src/xsystem.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xsystem.cpp > CMakeFiles/xeus-static.dir/src/xsystem.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xsystem.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xsystem.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xsystem.cpp -o CMakeFiles/xeus-static.dir/src/xsystem.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xsystem.cpp -o CMakeFiles/xeus-static.dir/src/xsystem.cpp.s
 
 CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.o: CMakeFiles/xeus-static.dir/flags.make
 CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.o: CMakeFiles/xeus-static.dir/includes_CXX.rsp
-CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.o: /home/runner/work/xeus-private/xeus-private/src/xrequest_context.cpp
+CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.o: /home/runner/work/xeus/xeus/src/xrequest_context.cpp
 CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.o: CMakeFiles/xeus-static.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Building CXX object CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.o"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.o -MF CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.o -c /home/runner/work/xeus-private/xeus-private/src/xrequest_context.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Building CXX object CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.o"
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.o -MF CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.o.d -o CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.o -c /home/runner/work/xeus/xeus/src/xrequest_context.cpp
 
 CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.i"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus-private/xeus-private/src/xrequest_context.cpp > CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.i
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/runner/work/xeus/xeus/src/xrequest_context.cpp > CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.i
 
 CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.s"
-	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus-private/xeus-private/src/xrequest_context.cpp -o CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.s
+	/home/runner/micromamba/envs/xeus-wasm-build/opt/emsdk/upstream/emscripten/em++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/runner/work/xeus/xeus/src/xrequest_context.cpp -o CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.s
 
 # Object files for target xeus-static
 xeus__static_OBJECTS = \
@@ -382,7 +367,6 @@ xeus__static_OBJECTS = \
 "CMakeFiles/xeus-static.dir/src/xinput.cpp.o" \
 "CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.o" \
 "CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.o" \
-"CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.o" \
 "CMakeFiles/xeus-static.dir/src/xkernel.cpp.o" \
 "CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.o" \
 "CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.o" \
@@ -406,7 +390,6 @@ libxeus.a: CMakeFiles/xeus-static.dir/src/xhistory_manager.cpp.o
 libxeus.a: CMakeFiles/xeus-static.dir/src/xinput.cpp.o
 libxeus.a: CMakeFiles/xeus-static.dir/src/xin_memory_history_manager.cpp.o
 libxeus.a: CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.o
-libxeus.a: CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.o
 libxeus.a: CMakeFiles/xeus-static.dir/src/xkernel.cpp.o
 libxeus.a: CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.o
 libxeus.a: CMakeFiles/xeus-static.dir/src/xkernel_core.cpp.o
@@ -420,7 +403,7 @@ libxeus.a: CMakeFiles/xeus-static.dir/src/xsystem.cpp.o
 libxeus.a: CMakeFiles/xeus-static.dir/src/xrequest_context.cpp.o
 libxeus.a: CMakeFiles/xeus-static.dir/build.make
 libxeus.a: CMakeFiles/xeus-static.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/runner/work/xeus-private/xeus-private/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Linking CXX static library libxeus.a"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/runner/work/xeus/xeus/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Linking CXX static library libxeus.a"
 	$(CMAKE_COMMAND) -P CMakeFiles/xeus-static.dir/cmake_clean_target.cmake
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/xeus-static.dir/link.txt --verbose=$(VERBOSE)
 
@@ -433,6 +416,6 @@ CMakeFiles/xeus-static.dir/clean:
 .PHONY : CMakeFiles/xeus-static.dir/clean
 
 CMakeFiles/xeus-static.dir/depend:
-	cd /home/runner/work/xeus-private/xeus-private/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/runner/work/xeus-private/xeus-private /home/runner/work/xeus-private/xeus-private /home/runner/work/xeus-private/xeus-private/build /home/runner/work/xeus-private/xeus-private/build /home/runner/work/xeus-private/xeus-private/build/CMakeFiles/xeus-static.dir/DependInfo.cmake "--color=$(COLOR)"
+	cd /home/runner/work/xeus/xeus/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/runner/work/xeus/xeus /home/runner/work/xeus/xeus /home/runner/work/xeus/xeus/build /home/runner/work/xeus/xeus/build /home/runner/work/xeus/xeus/build/CMakeFiles/xeus-static.dir/DependInfo.cmake "--color=$(COLOR)"
 .PHONY : CMakeFiles/xeus-static.dir/depend
 

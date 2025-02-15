@@ -4,14 +4,14 @@
 
 
 # Configuration directories and files
-SourceDirectory: /home/runner/work/xeus-private/xeus-private
-BuildDirectory: /home/runner/work/xeus-private/xeus-private/build
+SourceDirectory: /home/runner/work/xeus/xeus
+BuildDirectory: /home/runner/work/xeus/xeus/build
 
 # Where to place the cost data store
 CostDataFile: 
 
 # Site is something like machine.domain, i.e. pragmatic.crd
-Site: fv-az1916-732
+Site: fv-az1293-926
 
 # Build name is osname-revision-compiler, i.e. Linux-2.4.2-2smp-c++
 BuildName: Emscripten-em++
@@ -27,7 +27,7 @@ SubmitInactivityTimeout:
 NightlyStartTime: 00:00:00 EDT
 
 # Commands for the build/test/submit cycle
-ConfigureCommand: "/home/runner/micromamba/envs/xeus-wasm-build/bin/cmake" "/home/runner/work/xeus-private/xeus-private"
+ConfigureCommand: "/home/runner/micromamba/envs/xeus-wasm-build/bin/cmake" "/home/runner/work/xeus/xeus"
 MakeCommand: /home/runner/micromamba/envs/xeus-wasm-build/bin/cmake --build . --config "${CTEST_CONFIGURATION_TYPE}"
 DefaultCTestConfigurationType: Release
 

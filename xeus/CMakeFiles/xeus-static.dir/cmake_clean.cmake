@@ -17,8 +17,6 @@ file(REMOVE_RECURSE
   "CMakeFiles/xeus-static.dir/src/xinput.cpp.o.d"
   "CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.o"
   "CMakeFiles/xeus-static.dir/src/xinterpreter.cpp.o.d"
-  "CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.o"
-  "CMakeFiles/xeus-static.dir/src/xinterpreter2.cpp.o.d"
   "CMakeFiles/xeus-static.dir/src/xkernel.cpp.o"
   "CMakeFiles/xeus-static.dir/src/xkernel.cpp.o.d"
   "CMakeFiles/xeus-static.dir/src/xkernel_configuration.cpp.o"

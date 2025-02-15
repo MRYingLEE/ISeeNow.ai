@@ -55,13 +55,13 @@ set(CMAKE_MAKEFILE_DEPENDS
   "/home/runner/micromamba/envs/xeus-wasm-host/share/cmake/nlohmann_json/nlohmann_jsonConfig.cmake"
   "/home/runner/micromamba/envs/xeus-wasm-host/share/cmake/nlohmann_json/nlohmann_jsonConfigVersion.cmake"
   "/home/runner/micromamba/envs/xeus-wasm-host/share/cmake/nlohmann_json/nlohmann_jsonTargets.cmake"
-  "/home/runner/work/xeus-private/xeus-private/CMakeLists.txt"
+  "/home/runner/work/xeus/xeus/CMakeLists.txt"
   "CMakeFiles/3.31.5/CMakeCCompiler.cmake"
   "CMakeFiles/3.31.5/CMakeCXXCompiler.cmake"
   "CMakeFiles/3.31.5/CMakeSystem.cmake"
-  "/home/runner/work/xeus-private/xeus-private/cmake/CompilerWarnings.cmake"
-  "/home/runner/work/xeus-private/xeus-private/cmake/WasmBuildOptions.cmake"
-  "/home/runner/work/xeus-private/xeus-private/xeusConfig.cmake.in"
+  "/home/runner/work/xeus/xeus/cmake/CompilerWarnings.cmake"
+  "/home/runner/work/xeus/xeus/cmake/WasmBuildOptions.cmake"
+  "/home/runner/work/xeus/xeus/xeusConfig.cmake.in"
   )
 
 # The corresponding makefile is:

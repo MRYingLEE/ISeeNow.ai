@@ -52,7 +52,7 @@ add_library(xeus-static STATIC IMPORTED)
 set_target_properties(xeus-static PROPERTIES
   INTERFACE_COMPILE_DEFINITIONS "XEUS_STATIC_LIB;GUID_LIBUUID"
   INTERFACE_COMPILE_OPTIONS "--std=c++17;-Wno-deprecated;SHELL: -fexceptions"
-  INTERFACE_INCLUDE_DIRECTORIES "/home/runner/work/xeus-private/xeus-private/include"
+  INTERFACE_INCLUDE_DIRECTORIES "/home/runner/work/xeus/xeus/include"
   INTERFACE_LINK_LIBRARIES "nlohmann_json::nlohmann_json"
 )
 
@@ -60,7 +60,7 @@ set_target_properties(xeus-static PROPERTIES
 set_property(TARGET xeus-static APPEND PROPERTY IMPORTED_CONFIGURATIONS RELEASE)
 set_target_properties(xeus-static PROPERTIES
   IMPORTED_LINK_INTERFACE_LANGUAGES_RELEASE "CXX"
-  IMPORTED_LOCATION_RELEASE "/home/runner/work/xeus-private/xeus-private/build/libxeus.a"
+  IMPORTED_LOCATION_RELEASE "/home/runner/work/xeus/xeus/build/libxeus.a"
   )
 
 # This file does not depend on other imported targets which have

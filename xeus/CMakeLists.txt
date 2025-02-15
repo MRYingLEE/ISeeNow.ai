@@ -103,7 +103,6 @@ set(XEUS_HEADERS
     ${XEUS_INCLUDE_DIR}/xeus/xhistory_manager.hpp
     ${XEUS_INCLUDE_DIR}/xeus/xinput.hpp
     ${XEUS_INCLUDE_DIR}/xeus/xinterpreter.hpp
-    ${XEUS_INCLUDE_DIR}/xeus/xinterpreter2.hpp
     ${XEUS_INCLUDE_DIR}/xeus/xjson.hpp
     ${XEUS_INCLUDE_DIR}/xeus/xkernel.hpp
     ${XEUS_INCLUDE_DIR}/xeus/xkernel_configuration.hpp
@@ -126,7 +125,6 @@ set(XEUS_SOURCES
     ${XEUS_SOURCE_DIR}/xin_memory_history_manager.hpp
     ${XEUS_SOURCE_DIR}/xin_memory_history_manager.cpp
     ${XEUS_SOURCE_DIR}/xinterpreter.cpp
-    ${XEUS_SOURCE_DIR}/xinterpreter2.cpp
     ${XEUS_SOURCE_DIR}/xkernel.cpp
     ${XEUS_SOURCE_DIR}/xkernel_configuration.cpp
     ${XEUS_SOURCE_DIR}/xkernel_core.cpp

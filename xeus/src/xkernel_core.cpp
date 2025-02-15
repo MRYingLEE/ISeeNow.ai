@@ -1,11 +1,11 @@
 /***************************************************************************
- * Copyright (c) 2016, Johan Mabille, Sylvain Corlay, Martin Renou          *
- * Copyright (c) 2016, QuantStack                                           *
- *                                                                          *
- * Distributed under the terms of the BSD 3-Clause License.                 *
- *                                                                          *
- * The full license is in the file LICENSE, distributed with this software. *
- ****************************************************************************/
+* Copyright (c) 2016, Johan Mabille, Sylvain Corlay, Martin Renou          *
+* Copyright (c) 2016, QuantStack                                           *
+*                                                                          *
+* Distributed under the terms of the BSD 3-Clause License.                 *
+*                                                                          *
+* The full license is in the file LICENSE, distributed with this software. *
+****************************************************************************/
 
 #include <cstdlib>
 #include <exception>
@@ -24,15 +24,23 @@ using namespace std::placeholders;
 
 namespace xeus
 {
-    xkernel_core::xkernel_core(const std::string &kernel_id,
-                               const std::string &user_name,
-                               const std::string &session_id,
+    xkernel_core::xkernel_core(const std::string& kernel_id,
+                               const std::string& user_name,
+                               const std::string& session_id,
                                logger_ptr logger,
                                server_ptr server,
                                interpreter_ptr interpreter,
                                history_manager_ptr history_manager,
                                debugger_ptr debugger)
-        : m_kernel_id(std::move(kernel_id)), m_user_name(std::move(user_name)), m_session_id(std::move(session_id)), m_comm_manager(this), p_logger(logger), p_server(server), p_interpreter(interpreter), p_history_manager(history_manager), p_debugger(debugger)
+        : m_kernel_id(std::move(kernel_id))
+        , m_user_name(std::move(user_name))
+        , m_session_id(std::move(session_id))
+        , m_comm_manager(this)
+        , p_logger(logger)
+        , p_server(server)
+        , p_interpreter(interpreter)
+        , p_history_manager(history_manager)
+        , p_debugger(debugger)
     {
         // Request handlers (all but execute_request are blocking)
         m_handler["execute_request"] = handler_type{&xkernel_core::execute_request, /*blocking*/ false};
@@ -57,20 +65,26 @@ namespace xeus
 
         // Interpreter bindings
         p_interpreter->register_publisher([this](xrequest_context request_context,
-                                                 const std::string &msg_type,
+                                                 const std::string& msg_type,
                                                  nl::json metadata,
                                                  nl::json content,
                                                  buffer_sequence buffers)
-                                          { this->publish_message(msg_type, request_context.header(), std::move(metadata), std::move(content), std::move(buffers),
-                                                                  channel::SHELL); });
+        {
+            this->publish_message(msg_type, request_context.header(), std::move(metadata), std::move(content), std::move(buffers),
+                                  channel::SHELL);
+        });
 
         p_interpreter->register_stdin_sender([this](xrequest_context request_context,
-                                                    const std::string &msg_type,
-                                                    nl::json metadata,
-                                                    nl::json content)
-                                             { this->send_stdin(msg_type, request_context.id(), request_context.header(), std::move(metadata), std::move(content)); });
+                                                   const std::string& msg_type,
+                                                   nl::json metadata,
+                                                   nl::json content)
+        {
+            this->send_stdin(msg_type, request_context.id(), request_context.header(), std::move(metadata), std::move(content));
+        });
+
 
         p_interpreter->register_comm_manager(&m_comm_manager);
+
     }
 
     xkernel_core::~xkernel_core()
@@ -107,11 +121,11 @@ namespace xeus
         try
         {
             p_logger->log_received_message(msg, xlogger::stdinput);
-            const nl::json &content = msg.content();
+            const nl::json& content = msg.content();
             std::string value = content.value("value", "");
             p_interpreter->input_reply(value);
         }
-        catch (std::exception &e)
+        catch (std::exception& e)
         {
             std::cerr << "ERROR: could not handle stdin message" << std::endl;
             std::cerr << e.what() << std::endl;
@@ -125,7 +139,7 @@ namespace xeus
         return rep;
     }
 
-    void xkernel_core::publish_message(const std::string &msg_type,
+    void xkernel_core::publish_message(const std::string& msg_type,
                                        nl::json parent_header,
                                        nl::json metadata,
                                        nl::json content,
@@ -142,8 +156,8 @@ namespace xeus
         p_server->publish(std::move(msg), c);
     }
 
-    void xkernel_core::send_stdin(const std::string &msg_type,
-                                  const guid_list &id_list,
+    void xkernel_core::send_stdin(const std::string& msg_type,
+                                  const guid_list& id_list,
                                   nl::json parent_header,
                                   nl::json metadata,
                                   nl::json content)
@@ -158,12 +172,12 @@ namespace xeus
         p_server->send_stdin(std::move(msg));
     }
 
-    xcomm_manager &xkernel_core::comm_manager() & noexcept
+    xcomm_manager& xkernel_core::comm_manager() & noexcept
     {
         return m_comm_manager;
     }
 
-    const xcomm_manager &xkernel_core::comm_manager() const & noexcept
+    const xcomm_manager& xkernel_core::comm_manager() const & noexcept
     {
         return m_comm_manager;
     }
@@ -173,7 +187,7 @@ namespace xeus
         return m_comm_manager;
     }
 
-    const nl::json &xkernel_core::parent_header() const noexcept
+    const nl::json& xkernel_core::parent_header() const noexcept
     {
         return p_interpreter->parent_header();
     }
@@ -199,20 +213,20 @@ namespace xeus
             {
                 (this->*(handler.fptr))(std::move(msg), c);
             }
-            catch (std::exception &e)
+            catch (std::exception& e)
             {
                 std::cerr << "ERROR: received bad message: " << e.what() << std::endl;
                 std::cerr << "Message type: " << msg_type << std::endl;
             }
         }
         // async handlers need to set the idle status themselves
-        if (handler.blocking)
+        if(handler.blocking)
         {
             publish_status(header, "idle", c);
         }
     }
 
-    auto xkernel_core::get_handler(const std::string &msg_type) -> handler_type
+    auto xkernel_core::get_handler(const std::string& msg_type) -> handler_type
     {
         auto iter = m_handler.find(msg_type);
         handler_type res = (iter == m_handler.end()) ? handler_type{nullptr} : iter->second;
@@ -224,7 +238,7 @@ namespace xeus
         // xeus assumes execute_request will be executed on SHELL only
         try
         {
-            const nl::json &content = request.content();
+            const nl::json& content = request.content();
             std::string code = content.value("code", "");
             bool silent = content.value("silent", false);
             bool store_history = content.value("store_history", true);
@@ -234,8 +248,8 @@ namespace xeus
             bool stop_on_error = content.value("stop_on_error", false);
 
             xrequest_context request_context(request.header(), request.identities());
-            execute_request_config config{silent, store_history, allow_stdin};
-
+            execute_request_config config { silent, store_history, allow_stdin };
+            
             auto reply_callback = [this, request_context, config, stop_on_error, code](nl::json reply)
             {
                 int execution_count = 1;
@@ -246,11 +260,12 @@ namespace xeus
 
                 send_reply(
                     request_context.id(),
-                    "execute_reply",
+                    "execute_reply", 
                     request_context.header(),
-                    std::move(metadata),
-                    std::move(reply),
-                    channel::SHELL);
+                    std::move(metadata), 
+                    std::move(reply), 
+                    channel::SHELL
+                );
 
                 if (!config.silent && config.store_history)
                 {
@@ -266,21 +281,17 @@ namespace xeus
                 publish_status(request_context.header(), "idle", channel::SHELL);
             };
 
-            if (dynamic_cast<xinterpreter2 *>(p_interpreter))
-            {
-                p_interpreter->execute_request(
-                    std::move(request_context),
-                    std::move(reply_callback),
-                    code,
-                    config,
-                    std::move(user_expression));
-            }
-            else
-            {
-                dynamic_cast<xinterpreter2 *>(p_interpreter)->execute_request2(std::move(request_context), std::move(reply_callback), request.content(), request.metadata(), config, std::move(user_expression));
-            }
+            p_interpreter->execute_request2(
+                std::move(request_context),
+                std::move(reply_callback),
+                // code,
+                std::move(request.content()),
+                std::move(request.metadata()),
+                config,
+                std::move(user_expression)
+            );
         }
-        catch (std::exception &e)
+        catch (std::exception& e)
         {
             std::cerr << "ERROR: during execute_request" << std::endl;
             std::cerr << e.what() << std::endl;
@@ -289,17 +300,17 @@ namespace xeus
 
     void xkernel_core::complete_request(xmessage request, channel c)
     {
-        const nl::json &content = request.content();
+        const nl::json& content = request.content();
         std::string code = content.value("code", "");
         int cursor_pos = content.value("cursor_pos", -1);
         nl::json reply = p_interpreter->complete_request(code, cursor_pos);
         send_reply(request.identities(), "complete_reply", request.header(),
-                   nl::json::object(), std::move(reply), c);
+            nl::json::object(), std::move(reply), c);
     }
 
     void xkernel_core::inspect_request(xmessage request, channel c)
     {
-        const nl::json &content = request.content();
+        const nl::json& content = request.content();
         std::string code = content.value("code", "");
         int cursor_pos = content.value("cursor_pos", -1);
         int detail_level = content.value("detail_level", 0);
@@ -309,16 +320,16 @@ namespace xeus
 
     void xkernel_core::history_request(xmessage request, channel c)
     {
-        const nl::json &content = request.content();
+        const nl::json& content = request.content();
 
         nl::json history = p_history_manager->process_request(content);
 
-        send_reply(request.identities(), "history_reply", request.header(), nl::json::object(), std::move(history), c);
+        send_reply(request.identities(), "history_reply",  request.header(), nl::json::object(), std::move(history), c);
     }
 
     void xkernel_core::is_complete_request(xmessage request, channel c)
     {
-        const nl::json &content = request.content();
+        const nl::json& content = request.content();
         std::string code = content.value("code", "");
         nl::json reply = p_interpreter->is_complete_request(code);
         send_reply(request.identities(), "is_complete_reply", request.header(), nl::json::object(), std::move(reply), c);
@@ -326,12 +337,12 @@ namespace xeus
 
     void xkernel_core::comm_info_request(xmessage request, channel c)
     {
-        const nl::json &content = request.content();
+        const nl::json& content = request.content();
         std::string target_name = content.is_null() ? "" : content.value("target_name", "");
         auto comms = nl::json::object();
         for (auto it = m_comm_manager.comms().cbegin(); it != m_comm_manager.comms().cend(); ++it)
         {
-            const std::string &name = it->second->target().name();
+            const std::string& name = it->second->target().name();
             if (target_name.empty() || name == target_name)
             {
                 nl::json info;
@@ -342,7 +353,7 @@ namespace xeus
         nl::json reply;
         reply["comms"] = comms;
         reply["status"] = "ok";
-        send_reply(request.identities(), "comm_info_reply", request.header(), nl::json::object(), std::move(reply), c);
+        send_reply(request.identities(), "comm_info_reply",request.header(), nl::json::object(), std::move(reply), c);
     }
 
     void xkernel_core::kernel_info_request(xmessage request, channel c)
@@ -354,7 +365,7 @@ namespace xeus
 
     void xkernel_core::shutdown_request(xmessage request, channel c)
     {
-        const nl::json &content = request.content();
+        const nl::json& content = request.content();
         bool restart = content.value("restart", false);
         p_interpreter->shutdown_request();
         p_server->stop();
@@ -373,7 +384,7 @@ namespace xeus
 
     void xkernel_core::debug_request(xmessage request, channel c)
     {
-        if (p_debugger)
+        if(p_debugger)
         {
             nl::json reply = p_debugger->process_request(request.header(), request.content());
             nl::json metadata = get_metadata();
@@ -381,7 +392,7 @@ namespace xeus
         }
     }
 
-    void xkernel_core::publish_status(nl::json parent_header, const std::string &status, channel c)
+    void xkernel_core::publish_status(nl::json parent_header, const std::string& status, channel c)
     {
         nl::json content;
         content["execution_state"] = status;
@@ -389,22 +400,22 @@ namespace xeus
     }
 
     void xkernel_core::publish_execute_input(nl::json parent_header,
-                                             const std::string &code,
+                                             const std::string& code,
                                              int execution_count)
     {
         nl::json content;
         content["code"] = code;
         content["execution_count"] = execution_count;
         publish_message("execute_input",
-                        std::move(parent_header),
-                        nl::json::object(),
-                        std::move(content),
-                        buffer_sequence(),
-                        channel::SHELL);
+                         std::move(parent_header),
+                         nl::json::object(),
+                         std::move(content),
+                         buffer_sequence(),
+                         channel::SHELL);
     }
 
-    void xkernel_core::send_reply(const guid_list &id_list,
-                                  const std::string &reply_type,
+    void xkernel_core::send_reply(const guid_list& id_list,
+                                  const std::string& reply_type,
                                   nl::json parent_header,
                                   nl::json metadata,
                                   nl::json reply_content,
@@ -429,7 +440,7 @@ namespace xeus
 
     void xkernel_core::abort_request(xmessage msg)
     {
-        const nl::json &header = msg.header();
+        const nl::json& header = msg.header();
         std::string msg_type = header.value("msg_type", "");
         // replace "_request" part of message type by "_reply"
         msg_type.replace(msg_type.find_last_of('_'), 8, "_reply");
@@ -443,7 +454,7 @@ namespace xeus
                    channel::SHELL);
     }
 
-    std::string xkernel_core::get_topic(const std::string &msg_type) const
+    std::string xkernel_core::get_topic(const std::string& msg_type) const
     {
         return "kernel_core." + m_kernel_id + "." + msg_type;
     }

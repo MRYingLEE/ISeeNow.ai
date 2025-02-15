@@ -44,7 +44,7 @@ endmacro()
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR};${CMAKE_MODULE_PATH}")
 
 ####### Expanded from @XEUS_CONFIG_CODE@ #######
-set(CMAKE_MODULE_PATH "/home/runner/work/xeus-private/xeus-private/cmake;${CMAKE_MODULE_PATH}")
+set(CMAKE_MODULE_PATH "/home/runner/work/xeus/xeus/cmake;${CMAKE_MODULE_PATH}")
 ##################################################
 
 include(CMakeFindDependencyMacro)

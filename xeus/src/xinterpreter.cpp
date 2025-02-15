@@ -1,11 +1,11 @@
 /***************************************************************************
-* Copyright (c) 2016, Johan Mabille, Sylvain Corlay, Martin Renou          *
-* Copyright (c) 2016, QuantStack                                           *
-*                                                                          *
-* Distributed under the terms of the BSD 3-Clause License.                 *
-*                                                                          *
-* The full license is in the file LICENSE, distributed with this software. *
-****************************************************************************/
+ * Copyright (c) 2016, Johan Mabille, Sylvain Corlay, Martin Renou          *
+ * Copyright (c) 2016, QuantStack                                           *
+ *                                                                          *
+ * Distributed under the terms of the BSD 3-Clause License.                 *
+ *                                                                          *
+ * The full license is in the file LICENSE, distributed with this software. *
+ ****************************************************************************/
 
 #include <string>
 #include <utility>
@@ -31,7 +31,7 @@ namespace xeus
 
     void xinterpreter::execute_request(xrequest_context context,
                                        send_reply_callback callback,
-                                       const std::string& code,
+                                       const std::string &code,
                                        execute_request_config config,
                                        nl::json user_expressions)
     {
@@ -55,21 +55,70 @@ namespace xeus
             m_execution_count,
             code,
             std::move(config),
-            user_expressions
-        );
+            user_expressions);
     }
 
-    nl::json xinterpreter::complete_request(const std::string& code, int cursor_pos)
+    void xinterpreter::execute_request2(xrequest_context context,
+                                        send_reply_callback callback,
+                                        nl::json content,
+                                        nl::json metadata,
+                                        execute_request_config config,
+                                        nl::json user_expressions)
+    {
+        std::string code = content.value("code", "");
+        
+        set_request_context(std::move(context));
+        if (!config.silent)
+        {
+            ++m_execution_count;
+            publish_execution_input(code, m_execution_count);
+        }
+        // copy m_execution_count in a local variable to capture it in the lambda
+        auto execution_count = m_execution_count;
+
+        auto callback_impl = [execution_count, callback = std::move(callback)](nl::json reply)
+        {
+            reply["execution_count"] = execution_count;
+            callback(std::move(reply));
+        };
+
+        execute_request_impl2(
+            std::move(callback_impl),
+            m_execution_count,
+            // code,
+            std::move(content),
+            std::move(metadata),
+            std::move(config),
+            user_expressions);
+    }
+    void xinterpreter::execute_request_impl2(send_reply_callback cb,
+                                             int execution_counter,
+                                             nl::json content,
+                                             nl::json metadata,
+                                             execute_request_config config,
+                                             nl::json user_expressions)
+    {
+        std::string code = content.value("code", "");
+
+        execute_request_impl(
+            std::move(cb),
+            execution_counter,
+            code,
+            std::move(config),
+            user_expressions);
+    }
+
+    nl::json xinterpreter::complete_request(const std::string &code, int cursor_pos)
     {
         return complete_request_impl(code, cursor_pos);
     }
 
-    nl::json xinterpreter::inspect_request(const std::string& code, int cursor_pos, int detail_level)
+    nl::json xinterpreter::inspect_request(const std::string &code, int cursor_pos, int detail_level)
     {
         return inspect_request_impl(code, cursor_pos, detail_level);
     }
 
-    nl::json xinterpreter::is_complete_request(const std::string& code)
+    nl::json xinterpreter::is_complete_request(const std::string &code)
     {
         return is_complete_request_impl(code);
     }
@@ -84,17 +133,17 @@ namespace xeus
         shutdown_request_impl();
     }
 
-    nl::json xinterpreter::internal_request(const nl::json& message)
+    nl::json xinterpreter::internal_request(const nl::json &message)
     {
         return internal_request_impl(message);
     }
 
-    void xinterpreter::register_publisher(const publisher_type& publisher)
+    void xinterpreter::register_publisher(const publisher_type &publisher)
     {
         m_publisher = publisher;
     }
 
-    void xinterpreter::publish_stream(const std::string& name, const std::string& text)
+    void xinterpreter::publish_stream(const std::string &name, const std::string &text)
     {
         if (m_publisher)
         {
@@ -106,8 +155,7 @@ namespace xeus
                 "stream",
                 nl::json::object(),
                 std::move(content),
-                buffer_sequence()
-            );
+                buffer_sequence());
         }
     }
 
@@ -120,8 +168,7 @@ namespace xeus
                 "display_data",
                 nl::json::object(),
                 build_display_content(std::move(data), std::move(metadata), std::move(transient)),
-                buffer_sequence()
-            );
+                buffer_sequence());
         }
     }
 
@@ -134,12 +181,11 @@ namespace xeus
                 "update_display_data",
                 nl::json::object(),
                 build_display_content(std::move(data), std::move(metadata), std::move(transient)),
-                buffer_sequence()
-            );
+                buffer_sequence());
         }
     }
 
-    void xinterpreter::publish_execution_input(const std::string& code, int execution_count)
+    void xinterpreter::publish_execution_input(const std::string &code, int execution_count)
     {
         if (m_publisher)
         {
@@ -151,8 +197,7 @@ namespace xeus
                 "execute_input",
                 nl::json::object(),
                 std::move(content),
-                buffer_sequence()
-            );
+                buffer_sequence());
         }
     }
 
@@ -169,14 +214,13 @@ namespace xeus
                 "execute_result",
                 nl::json::object(),
                 std::move(content),
-                buffer_sequence()
-            );
+                buffer_sequence());
         }
     }
 
-    void xinterpreter::publish_execution_error(const std::string& ename,
-                                               const std::string& evalue,
-                                               const std::vector<std::string>& trace_back)
+    void xinterpreter::publish_execution_error(const std::string &ename,
+                                               const std::string &evalue,
+                                               const std::vector<std::string> &trace_back)
     {
         if (m_publisher)
         {
@@ -189,8 +233,7 @@ namespace xeus
                 "error",
                 nl::json::object(),
                 std::move(content),
-                buffer_sequence()
-            );
+                buffer_sequence());
         }
     }
 
@@ -205,53 +248,52 @@ namespace xeus
                 "clear_output",
                 nl::json::object(),
                 std::move(content),
-                buffer_sequence()
-            );
+                buffer_sequence());
         }
     }
 
-    void xinterpreter::register_stdin_sender(const stdin_sender_type& sender)
+    void xinterpreter::register_stdin_sender(const stdin_sender_type &sender)
     {
         m_stdin = sender;
     }
 
-    void xinterpreter::register_input_handler(const input_reply_handler_type& handler)
+    void xinterpreter::register_input_handler(const input_reply_handler_type &handler)
     {
         m_input_reply_handler = handler;
     }
 
-    void xinterpreter::register_comm_manager(xcomm_manager* manager)
+    void xinterpreter::register_comm_manager(xcomm_manager *manager)
     {
         p_comm_manager = manager;
     }
 
-    const nl::json& xinterpreter::parent_header() const noexcept
+    const nl::json &xinterpreter::parent_header() const noexcept
     {
 
         return get_request_context().header();
     }
 
-    void xinterpreter::register_control_messenger(xcontrol_messenger& messenger)
+    void xinterpreter::register_control_messenger(xcontrol_messenger &messenger)
     {
         p_messenger = &messenger;
     }
 
-    void xinterpreter::register_history_manager(const xhistory_manager& history)
+    void xinterpreter::register_history_manager(const xhistory_manager &history)
     {
         p_history = &history;
     }
 
-    const xhistory_manager& xinterpreter::get_history_manager() const noexcept
+    const xhistory_manager &xinterpreter::get_history_manager() const noexcept
     {
         return *p_history;
     }
 
-    xcontrol_messenger& xinterpreter::get_control_messenger()
+    xcontrol_messenger &xinterpreter::get_control_messenger()
     {
         return *p_messenger;
     }
 
-    void xinterpreter::input_request(const std::string& prompt, bool pwd)
+    void xinterpreter::input_request(const std::string &prompt, bool pwd)
     {
         if (m_stdin)
         {
@@ -262,12 +304,11 @@ namespace xeus
                 get_request_context(),
                 "input_request",
                 nl::json::object(),
-                std::move(content)
-            );
+                std::move(content));
         }
     }
 
-    void xinterpreter::input_reply(const std::string& value)
+    void xinterpreter::input_reply(const std::string &value)
     {
         if (m_input_reply_handler)
         {
@@ -275,7 +316,7 @@ namespace xeus
         }
     }
 
-    nl::json xinterpreter::internal_request_impl( const nl::json&)
+    nl::json xinterpreter::internal_request_impl(const nl::json &)
     {
         nl::json res;
         res["status"] = "error";
@@ -297,7 +338,7 @@ namespace xeus
         m_request_context = std::move(context);
     }
 
-    const xrequest_context& xinterpreter::get_request_context() const noexcept
+    const xrequest_context &xinterpreter::get_request_context() const noexcept
     {
         return m_request_context;
     }
