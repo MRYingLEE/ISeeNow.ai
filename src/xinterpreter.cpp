@@ -123,6 +123,17 @@ namespace xeus_javascript
             // std::cout << "The current date is NOT within 15 days of the compile date." << std::endl;
         }
     }
+    void execute_request_impl2(send_reply_callback cb,
+        int execution_counter,
+        nl::json content,
+        nl::json metadata,
+        execute_request_config config,
+        nl::json user_expressions)
+        {
+            std::string code = content.value("code", "");
+            console.log("The code in xinterpreter2 is:" + content.code);
+            execute_request_impl(cb, execution_counter, code, config, user_expressions);
+        }
 
     void interpreter::execute_request_impl(send_reply_callback cb,
                                            int execution_counter,
