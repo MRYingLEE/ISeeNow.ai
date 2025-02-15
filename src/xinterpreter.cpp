@@ -123,18 +123,18 @@ namespace xeus_javascript
             // std::cout << "The current date is NOT within 15 days of the compile date." << std::endl;
         }
     }
-    // void interpreter::execute_request_impl2(send_reply_callback cb,
-    //                                         int execution_counter,
-    //                                         nl::json content,
-    //                                         nl::json metadata,
-    //                                         xeus::execute_request_config config,
-    //                                         nl::json user_expressions)
-    // {
-    //     std::string code = content.value("code", "");
-    //     // std::cout << "The code in xinterpreter2 is:" << code << std::endl;
+    void interpreter::execute_request_impl2(send_reply_callback cb,
+                                            int execution_counter,
+                                            nl::json content,
+                                            nl::json metadata,
+                                            xeus::execute_request_config config,
+                                            nl::json user_expressions)
+    {
+        std::string code = content.value("code", "");
+        // std::cout << "The code in xinterpreter2 is:" << code << std::endl;
 
-    //     execute_request_impl(cb, execution_counter, code, config, user_expressions);
-    // }
+        execute_request_impl(cb, execution_counter, code, config, user_expressions);
+    }
 
     void interpreter::execute_request_impl(send_reply_callback cb,
                                            int execution_counter,

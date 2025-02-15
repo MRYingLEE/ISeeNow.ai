@@ -206,12 +206,12 @@ namespace xeus_javascript
                                   xeus::execute_request_config config,
                                   nl::json user_expressions) override;
                                   
-        // void execute_request_impl2(send_reply_callback cb,
-        //                            int execution_counter,
-        //                            nl::json content,
-        //                            nl::json metadata,
-        //                            xeus::execute_request_config config,
-        //                            nl::json user_expressions) override;
+        void execute_request_impl2(send_reply_callback cb,
+                                   int execution_counter,
+                                   nl::json content,
+                                   nl::json metadata,
+                                   xeus::execute_request_config config,
+                                   nl::json user_expressions) override;
 
             nl::json complete_request_impl(const std::string &code, int cursor_pos) override;
 
