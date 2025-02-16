@@ -97,24 +97,15 @@ jobs:
           for f in ./built-in-wheels/*.whl; do pip install "$f"; done      
           pip install ./built-in-wheels/jupyterlite_xeus-3.1.4-py3-none-any.whl --force-reinstall
           
-          # Install pyodide dependencies
-          npm install pyodide
+          # Download Pyodide directly
+          mkdir -p _output/pyodide
+          curl -L https://github.com/pyodide/pyodide/releases/download/0.27.2/pyodide-0.27.2.tar.bz2 | tar -xj -C _output/pyodide
           
-          # Build jupyterlite
+          # Build jupyterlite with local Pyodide
           jupyter lite build  \
             --contents=notebooks \
             --XeusAddon.prefix=$PREFIX \
-            --pyodide="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/"
-
-          # Create output directory and copy files
-          mkdir -p _output/pyodide
-          
-          # Only copy if node_modules/pyodide exists
-          if [ -d "node_modules/pyodide" ]; then
-            cp -r node_modules/pyodide/* _output/pyodide/
-          else
-            echo "Warning: node_modules/pyodide directory not found"
-          fi
+            --pyodide="./_output/pyodide"
           
           # Copy deploy files
           cp ./deploy/*.* ./_output || echo "No deploy files to copy"
