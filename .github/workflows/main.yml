@@ -99,16 +99,30 @@ jobs:
           for f in ./built-in-wheels/*.whl; do pip install "$f"; done      
           pip install ./built-in-wheels/jupyterlite_xeus-3.1.4-py3-none-any.whl --force-reinstall
           
-          # Setup Pyodide
+          # Setup and download Pyodide
           PYODIDE_VERSION="0.27.2"
-          PYODIDE_URL="https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/"
+          mkdir -p _output/pyodide
           
-          # Build jupyterlite with CDN URL
+          echo "Downloading Pyodide ${PYODIDE_VERSION}..."
+          curl -L "https://github.com/pyodide/pyodide/releases/download/${PYODIDE_VERSION}/pyodide-${PYODIDE_VERSION}.tar.bz2" \
+            -o pyodide.tar.bz2 || exit 1
+            
+          echo "Extracting Pyodide..."
+          tar -xjf pyodide.tar.bz2 -C _output/pyodide --strip-components=1
+          rm pyodide.tar.bz2
+          
+          # Verify Pyodide files
+          if [ ! -f "_output/pyodide/pyodide.js" ]; then
+            echo "Error: Pyodide files missing after extraction"
+            exit 1
+          fi
+          
+          # Build jupyterlite with local Pyodide
           echo "Building JupyterLite..."
           jupyter lite build \
             --contents=notebooks \
             --XeusAddon.prefix=$PREFIX \
-            --pyodide="${PYODIDE_URL}" \
+            --pyodide="./_output/pyodide" \
             --output-dir="_output"
           
           # Copy deploy files if they exist
