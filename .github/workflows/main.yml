@@ -111,7 +111,7 @@ jobs:
 
           # Clean and setup cache directory
           rm -rf ./pyodide
-          mkdir -p ./pyodide
+          mkdir -p ./pyodide/pyodide
 
           # First verify source file
           if [ ! -f "$PYODIDE_FILE" ]; then
