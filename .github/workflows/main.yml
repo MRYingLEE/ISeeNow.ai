@@ -94,14 +94,12 @@ jobs:
           export PREFIX=$MAMBA_ROOT_PREFIX/envs/xeus-javascript-wasm-host
           for f in ./built-in-wheels/*.whl; do pip install "$f"; done      
           pip install ./built-in-wheels/jupyterlite_xeus-3.1.4-py3-none-any.whl --force-reinstall
-          # Install Pyodide kernel
-          pip install ./jupyterlite_pyodide_kernel-0.5.1.tar.gz
           # build jupyterlite
           jupyter lite build  \
             --contents=notebooks \
-            --XeusAddon.prefix=$PREFIX # \
-            # --pyodide \
-            # --pyodide-cdn "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/"
+            --XeusAddon.prefix=$PREFIX \
+            --pyodide \
+            --pyodide-cdn "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/"
 
           # Copy additional Pyodide files
           mkdir -p _output/pyodide

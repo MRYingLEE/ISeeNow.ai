@@ -357,7 +357,7 @@ let pyodideRemoteKernel = null;
 
 async function initializePyodide() {
   // Import PyodideRemoteKernel
-  const jupyterlit_pyodide = await import('@jupyterlite/pyodide-kernel');
+  const jupyterlit_pyodide = await import('./pyodide-kernel/index.js');
   pyodideRemoteKernel = new jupyterlit_pyodide.PyodideRemoteKernel();
   // Initialize with required configuration
 
