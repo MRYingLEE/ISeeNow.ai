@@ -133,6 +133,12 @@ jobs:
           echo "Directory structure:"
           tree ./pyodide/
 
+          - name: Clean JupyterLite cache
+          shell: bash -l {0}
+          run: |
+            rm -rf .cache
+            rm -rf .cache/pyodide
+
           # Build jupyterlite
           echo "Building JupyterLite..."
           PYTHONPATH="${PYTHONPATH:-}" jupyter lite build \
