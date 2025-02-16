@@ -138,7 +138,7 @@ jobs:
           PYTHONPATH="${PYTHONPATH:-}" jupyter lite build \
             --contents=notebooks \
             --XeusAddon.prefix=$PREFIX \
-            --pyodide=".cache" \
+            --pyodide="./" \
             --output-dir="_output"
           
           # Copy deploy files if they exist
