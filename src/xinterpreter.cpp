@@ -137,7 +137,7 @@ namespace xeus_javascript
 
         // nl::json kernel_res;
 
-        // auto cb_wrapper = send_reply_callback_wrapper{cb};
+        auto cb_wrapper = send_reply_callback_wrapper{cb};
 
         // // std::cerr << "The code is:" << code << std::endl;
 
