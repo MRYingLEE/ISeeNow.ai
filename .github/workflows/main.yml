@@ -102,14 +102,9 @@ jobs:
           # Setup and download Pyodide
           PYODIDE_VERSION="0.27.2"
           mkdir -p _output/pyodide
-          
-          echo "Downloading Pyodide ${PYODIDE_VERSION}..."
-          curl -L "https://github.com/pyodide/pyodide/releases/download/${PYODIDE_VERSION}/pyodide-${PYODIDE_VERSION}.tar.bz2" \
-            -o pyodide.tar.bz2 || exit 1
-            
+                      
           echo "Extracting Pyodide..."
-          tar -xjf pyodide.tar.bz2 -C _output/pyodide --strip-components=1
-          rm pyodide.tar.bz2
+          tar -xjf ./pyodide/pyodide-core-0.27.2.tar.bz2 -C _output/pyodide --strip-components=1
           
           # Verify Pyodide files
           if [ ! -f "_output/pyodide/pyodide.js" ]; then
