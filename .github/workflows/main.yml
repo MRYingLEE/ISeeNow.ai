@@ -92,6 +92,7 @@ jobs:
         shell: bash -l {0}
         run: |
           export PREFIX=$MAMBA_ROOT_PREFIX/envs/xeus-javascript-wasm-host
+          WORK_DIR=$(pwd)
           
           # Install required packages
           pip install libarchive-c
@@ -100,40 +101,24 @@ jobs:
           
           # Setup Pyodide
           PYODIDE_VERSION="0.27.2"
-          PYODIDE_DIR="_output/pyodide"
+          PYODIDE_URL="https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/"
           
-          # Create directories
-          mkdir -p "${PYODIDE_DIR}"
-          
-          # Download and extract Pyodide with verification
-          echo "Downloading Pyodide ${PYODIDE_VERSION}..."
-          if ! curl -L -o pyodide.tar.bz2 "https://github.com/pyodide/pyodide/releases/download/${PYODIDE_VERSION}/pyodide-${PYODIDE_VERSION}.tar.bz2"; then
-            echo "Failed to download Pyodide"
-            exit 1
-          fi
-          
-          echo "Extracting Pyodide..."
-          if ! tar -xjf pyodide.tar.bz2 -C "${PYODIDE_DIR}" --strip-components=1; then
-            echo "Failed to extract Pyodide"
-            exit 1
-          fi
-          
-          # Verify Pyodide installation
-          if [ ! -f "${PYODIDE_DIR}/pyodide.js" ]; then
-            echo "Pyodide files not found after extraction"
-            exit 1
-          fi
-          
-          # Build jupyterlite
+          # Build jupyterlite with CDN URL
           echo "Building JupyterLite..."
           jupyter lite build \
             --contents=notebooks \
             --XeusAddon.prefix=$PREFIX \
-            --pyodide="${PYODIDE_DIR}" \
+            --pyodide="${PYODIDE_URL}" \
             --output-dir="_output"
           
-          # Copy deploy files
-          cp ./deploy/*.* ./_output || echo "No deploy files to copy"
+          # Copy deploy files if they exist
+          if [ -d "./deploy" ]; then
+            cp ./deploy/*.* ./_output/ || echo "No deploy files to copy"
+          fi
+          
+          # Debug information
+          echo "Contents of _output directory:"
+          ls -la _output/
 
       ################################################################
       # uglify js files
