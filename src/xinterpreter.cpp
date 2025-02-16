@@ -132,20 +132,20 @@ namespace xeus_javascript
     {
         auto parent = this->parent_header();
 
-        std::string code = content.value("code", "");
-        // std::cout << "The code in xinterpreter2 is:" << code << std::endl;
+        // std::string code = content.value("code", "");
+        // // std::cout << "The code in xinterpreter2 is:" << code << std::endl;
 
-        nl::json kernel_res;
+        // nl::json kernel_res;
 
-        auto cb_wrapper = send_reply_callback_wrapper{cb};
+        // auto cb_wrapper = send_reply_callback_wrapper{cb};
 
-        // std::cerr << "The code is:" << code << std::endl;
+        // // std::cerr << "The code is:" << code << std::endl;
 
-        const auto newCode = anytext2code(code);
+        // const auto newCode = anytext2code(code);
 
-        // std::cerr << "The new code is:" << newCode << std::endl;
+        // // std::cerr << "The new code is:" << newCode << std::endl;
         nl::json content2 = content;
-        content2["code"] = newCode;
+        // content2["code"] = newCode;
 
         emscripten::val::module_property("_call_user_code")(execution_counter, config, cb_wrapper, content2, parent, metadata, user_expressions);
     }
