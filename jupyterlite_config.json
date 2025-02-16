@@ -1,0 +1,13 @@
+{
+  // ...existing configuration...
+  "jupyterlite-pyodide-kernel-pyodide": {
+    // ...existing configuration...
+    "copy": {
+      "pyodide": {
+        "src": "./pyodide",
+        "dest": "./_pyodide"
+      }
+    }
+  }
+  // ...existing configuration...
+}
