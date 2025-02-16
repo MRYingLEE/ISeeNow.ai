@@ -130,7 +130,7 @@ namespace xeus_javascript
                                             xeus::execute_request_config config,
                                             nl::json user_expressions)
     {
-        auto parent = this.parent_header();
+        auto parent = this->parent_header();
 
         std::string code = content.value("code", "");
         // std::cout << "The code in xinterpreter2 is:" << code << std::endl;
