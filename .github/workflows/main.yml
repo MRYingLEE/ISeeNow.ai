@@ -101,23 +101,44 @@ jobs:
           
           # Setup and download Pyodide
           PYODIDE_VERSION="0.27.2"
-          mkdir -p _output/pyodide
-                      
-          echo "Extracting Pyodide..."
-          tar -xjf ./pyodide/pyodide-core-0.27.2.tar.bz2 -C _output/pyodide --strip-components=1
-          
-          # Verify Pyodide files
-          if [ ! -f "_output/pyodide/pyodide.js" ]; then
-            echo "Error: Pyodide files missing after extraction"
+          PYODIDE_FILE="./others/pyodide-core-${PYODIDE_VERSION}.tar.bz2"
+
+          # Clean and setup cache directory
+          rm -rf ./pyodide
+          mkdir -p ./pyodide
+
+          # First verify source file
+          if [ ! -f "$PYODIDE_FILE" ]; then
+            echo "Error: Pyodide tarball not found at $PYODIDE_FILE"
             exit 1
           fi
-          
-          # Build jupyterlite with local Pyodide
+
+          # Extract Pyodide to ./pyodide
+          echo "Extracting Pyodide..."
+          tar -xjf "$PYODIDE_FILE" -C ./pyodide --strip-components=1
+
+          # Verify critical files
+          for file in "pyodide.js" "pyodide.asm.js" "pyodide.asm.wasm" "package.json" "pyodide-lock.json"; do
+            if [ ! -f "./pyodide/$file" ]; then
+              echo "Error: Critical file $file missing after extraction"
+              echo "Contents of ./pyodide/:"
+              ls -la ./pyodide/
+              exit 1
+            fi
+          done
+
+          echo "Pyodide files extracted successfully"
+
+          # Show directory structure for debugging
+          echo "Directory structure:"
+          tree .cache/
+
+          # Build jupyterlite
           echo "Building JupyterLite..."
-          jupyter lite build \
+          PYTHONPATH="${PYTHONPATH:-}" jupyter lite build \
             --contents=notebooks \
             --XeusAddon.prefix=$PREFIX \
-            --pyodide="./_output/pyodide" \
+            --pyodide=".cache" \
             --output-dir="_output"
           
           # Copy deploy files if they exist
