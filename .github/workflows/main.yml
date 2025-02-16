@@ -88,6 +88,12 @@ jobs:
       ################################################################
       # jupyterlite page
       ################################################################
+      - name: Clean JupyterLite cache
+        shell: bash -l {0}
+        run: |
+          rm -rf .cache
+          rm -rf .cache/pyodide
+
       - name: Build jupyterlite page
         shell: bash -l {0}
         run: |
@@ -132,12 +138,6 @@ jobs:
           # Show directory structure for debugging
           echo "Directory structure:"
           tree ./pyodide/
-
-          - name: Clean JupyterLite cache
-          shell: bash -l {0}
-          run: |
-            rm -rf .cache
-            rm -rf .cache/pyodide
 
           # Build jupyterlite
           echo "Building JupyterLite..."
