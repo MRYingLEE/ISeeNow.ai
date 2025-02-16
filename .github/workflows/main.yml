@@ -131,7 +131,7 @@ jobs:
 
           # Show directory structure for debugging
           echo "Directory structure:"
-          tree .cache/
+          tree ./pyodide/
 
           # Build jupyterlite
           echo "Building JupyterLite..."
