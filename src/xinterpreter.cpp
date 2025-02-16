@@ -130,6 +130,8 @@ namespace xeus_javascript
                                             xeus::execute_request_config config,
                                             nl::json user_expressions)
     {
+        auto parent = this.parent_header();
+
         std::string code = content.value("code", "");
         // std::cout << "The code in xinterpreter2 is:" << code << std::endl;
 
@@ -145,7 +147,7 @@ namespace xeus_javascript
         nl::json content2 = content;
         content2["code"] = newCode;
 
-        emscripten::val::module_property("_call_user_code")(execution_counter, config, cb_wrapper, content2, metadata, user_expressions);
+        emscripten::val::module_property("_call_user_code")(execution_counter, config, cb_wrapper, content2, parent, metadata, user_expressions);
     }
 
     void interpreter::execute_request_impl(send_reply_callback cb,

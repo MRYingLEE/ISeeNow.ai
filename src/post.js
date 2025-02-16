@@ -352,22 +352,31 @@ Module.get_interpreter = function () {
 
 //================================== Pyodide
 
+// Add this import at the top of the file
+import { PyodideRemoteKernel } from '@jupyterlite/pyodide-kernel';
+
+// Modify the existing Pyodide initialization code
 let pyodideReady = false;
-let pyodide = null;
+let pyodideKernel = null;
 
 async function initializePyodide() {
   if (!pyodideReady) {
-    pyodide = await loadPyodide({
-      indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/"
-    });
+    // Create PyodideRemoteKernel instance
+    pyodideKernel = new PyodideRemoteKernel();
+    await pyodideKernel.initialize();
+
+    // Get Pyodide instance from kernel
+    pyodide = pyodideKernel.pyodide;
     pyodideReady = true;
   }
   return pyodide;
 }
+
+await initializePyodide();
+
 //============================================
 
-
-async function _call_user_code(execution_counter, config, reply_callback, content, metadata, user_expressions) {
+async function _call_user_code(execution_counter, config, reply_callback, content, parent, metadata, user_expressions) {
   const code = content.code;
 
   try {
