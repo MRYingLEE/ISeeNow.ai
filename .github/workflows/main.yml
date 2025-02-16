@@ -84,11 +84,7 @@ jobs:
             ..
 
           make -j${{ steps.cpu-cores.outputs.count }} install
-      
-      - name: Install Node.js dependencies
-        run: |
-          npm install pyodide
-                
+                      
       ################################################################
       # jupyterlite page
       ################################################################

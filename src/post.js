@@ -356,10 +356,28 @@ Module.get_interpreter = function () {
 let pyodideRemoteKernel = null;
 
 async function initializePyodide() {
-    // Import PyodideRemoteKernel
-    const jupyterlit_pyodide = await import('@jupyterlite/pyodide-kernel');
-    pyodideRemoteKernel = new jupyterlit_pyodide.PyodideRemoteKernel();
-    await pyodideRemoteKernel.initialize();
+  // Import PyodideRemoteKernel
+  const jupyterlit_pyodide = await import('@jupyterlite/pyodide-kernel');
+  pyodideRemoteKernel = new jupyterlit_pyodide.PyodideRemoteKernel();
+  // Initialize with required configuration
+
+  await pyodideRemoteKernel.initialize({
+    id: crypto.randomUUID(),
+    name: 'python',
+    location: window.location.origin,
+    mountDrive: true,
+    indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/',
+    stdioCallback: (stdout) => {
+      if (stdout) {
+        console.log(stdout);
+      }
+    },
+    stderrCallback: (stderr) => {
+      if (stderr) {
+        console.error(stderr);
+      }
+    }
+  });
 }
 
 // Initialize Pyodide when the module loads
