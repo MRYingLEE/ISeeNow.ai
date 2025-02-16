@@ -352,8 +352,12 @@ Module.get_interpreter = function () {
 
 //================================== Pyodide
 
-// Add this import at the top of the file
-import { PyodideRemoteKernel } from '@jupyterlite/pyodide-kernel';
+// Replace the direct import with dynamic import
+let PyodideRemoteKernel;
+(async () => {
+  const jupyterlite = await import('@jupyterlite/pyodide-kernel');
+  PyodideRemoteKernel = jupyterlite.PyodideRemoteKernel;
+})();
 
 // Modify the existing Pyodide initialization code
 let pyodideReady = false;
