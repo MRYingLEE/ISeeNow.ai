@@ -121,7 +121,7 @@ jobs:
 
           # Extract Pyodide to ./pyodide
           echo "Extracting Pyodide..."
-          tar -xjf "$PYODIDE_FILE" -C ./pyodide --strip-components=1
+          tar -xjf "$PYODIDE_FILE" -C ./pyodide/pyodide --strip-components=1
 
           # Verify critical files
           for file in "pyodide.js" "pyodide.asm.js" "pyodide.asm.wasm" "package.json" "pyodide-lock.json"; do
@@ -138,7 +138,7 @@ jobs:
           # Show directory structure for debugging
           echo "Directory structure:"
           tree ./pyodide/
-
+          tree /home/runner/work/ISeeNow.ai/ISeeNow.ai/.cache/pyodide
           # Build jupyterlite
           echo "Building JupyterLite..."
           PYTHONPATH="${PYTHONPATH:-}" jupyter lite build \
