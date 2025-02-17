@@ -125,7 +125,7 @@ jobs:
 
           # Verify critical files
           for file in "pyodide.js" "pyodide.asm.js" "pyodide.asm.wasm" "package.json" "pyodide-lock.json"; do
-            if [ ! -f "./pyodide/$file" ]; then
+            if [ ! -f "./pyodide/pyodide/$file" ]; then
               echo "Error: Critical file $file missing after extraction"
               echo "Contents of ./pyodide/:"
               ls -la ./pyodide/
