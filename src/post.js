@@ -358,7 +358,7 @@ let PyodideRemoteKernel;
 async function loadPyodideKernel() {
   try {
     try {
-      const { PyodideRemoteKernel: PyodideRemoteKernel1 } = await import('jupyterlite/pyodide-kernel');
+      const { PyodideRemoteKernel: PyodideRemoteKernel1 } = await import('@jupyterlite/pyodide-kernel');
       PyodideRemoteKernel = PyodideRemoteKernel1;
       return true;
     } catch (error) {
@@ -366,7 +366,7 @@ async function loadPyodideKernel() {
     }
 
     // Use a direct CDN path as fallback
-    const JUPYTER_LITE_CDN = "https://cdn.jsdelivr.net/npm/@jupyterlite/pyodide-kernel@0.1.0";
+    const JUPYTER_LITE_CDN = "https://cdn.jsdelivr.net/npm/@jupyterlite/pyodide-kernel@0.5.2";
 
     let module;
     try {

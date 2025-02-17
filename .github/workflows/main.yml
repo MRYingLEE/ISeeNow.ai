@@ -156,8 +156,8 @@ jobs:
           fi
           
           # Create static module mapping
-          mkdir -p _output/static/modules
-          cp -r node_modules _output/static/modules/
+          # mkdir -p _output/static/modules
+          # cp -r node_modules _output/static/modules/
 
           # Debug information
           echo "Contents of _output directory:"
