@@ -359,21 +359,22 @@ async function loadPyodideKernel() {
   try {
     // Use a direct CDN path as fallback
     const JUPYTER_LITE_CDN = "https://cdn.jsdelivr.net/npm/@jupyterlite/pyodide-kernel@0.1.0";
-    
+
     let module;
     try {
       // Try loading as a static module
-      const kernelPath = new URL('/node_modules/@jupyterlite/pyodide-kernel/lib/kernel.js', window.location.origin);
+      window = _window;
+      const kernelPath = new URL('static/node_modules/@jupyterlite/pyodide-kernel/lib/kernel.js', window.location.origin);
       module = await import(kernelPath);
     } catch (e) {
       console.debug('Failed to load local module, trying CDN:', e);
       module = await import(`${JUPYTER_LITE_CDN}/lib/kernel.js`);
     }
-    
+
     if (!module?.PyodideRemoteKernel) {
       throw new Error('PyodideRemoteKernel not found in module');
     }
-    
+
     PyodideRemoteKernel = module.PyodideRemoteKernel;
     return true;
   } catch (error) {
@@ -412,7 +413,7 @@ async function initializePyodide() {
 }
 
 async function _call_user_code(execution_counter, config, reply_callback, content, parent, metadata, user_expressions) {
-  if (!aiKernel) 
+  if (!aiKernel)
     await initializePyodide();
 
   aiKernel.execute(content.code, parent, metadata);
