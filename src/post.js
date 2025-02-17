@@ -352,44 +352,45 @@ Module.get_interpreter = function () {
 
 //================================== Pyodide
 
-// Replace the direct import with dynamic import
-let PyodideRemoteKernel;
+import { PyodideRemoteKernel } from '@jupyterlite/pyodide-kernel';
+// // Replace the direct import with dynamic import
+// let PyodideRemoteKernel;
 
-async function loadPyodideKernel() {
-  try {
-    try {
-      const { PyodideRemoteKernel: PyodideRemoteKernel1 } = await import('@jupyterlite/pyodide-kernel');
-      PyodideRemoteKernel = PyodideRemoteKernel1;
-      return true;
-    } catch (error) {
-      console.error('Failed to load Pyodide kernel:', error);
-    }
+// async function loadPyodideKernel() {
+//   try {
+//     try {
+//       const { PyodideRemoteKernel: PyodideRemoteKernel1 } = await import('@jupyterlite/pyodide-kernel');
+//       PyodideRemoteKernel = PyodideRemoteKernel1;
+//       return true;
+//     } catch (error) {
+//       console.error('Failed to load Pyodide kernel:', error);
+//     }
 
-    // Use a direct CDN path as fallback
-    const JUPYTER_LITE_CDN = "https://cdn.jsdelivr.net/npm/@jupyterlite/pyodide-kernel@0.5.2";
+//     // Use a direct CDN path as fallback
+//     const JUPYTER_LITE_CDN = "https://cdn.jsdelivr.net/npm/@jupyterlite/pyodide-kernel@0.5.2";
 
-    let module;
-    try {
-      // Try loading as a static module
-      window = _window;
-      const kernelPath = new URL('static/node_modules/@jupyterlite/pyodide-kernel/lib/kernel.js', window.location.origin);
-      module = await import(kernelPath);
-    } catch (e) {
-      console.debug('Failed to load local module, trying CDN:', e);
-      module = await import(`${JUPYTER_LITE_CDN}/lib/kernel.js`);
-    }
+//     let module;
+//     try {
+//       // Try loading as a static module
+//       window = _window;
+//       const kernelPath = new URL('static/node_modules/@jupyterlite/pyodide-kernel/lib/kernel.js', window.location.origin);
+//       module = await import(kernelPath);
+//     } catch (e) {
+//       console.debug('Failed to load local module, trying CDN:', e);
+//       module = await import(`${JUPYTER_LITE_CDN}/lib/kernel.js`);
+//     }
 
-    if (!module?.PyodideRemoteKernel) {
-      throw new Error('PyodideRemoteKernel not found in module');
-    }
+//     if (!module?.PyodideRemoteKernel) {
+//       throw new Error('PyodideRemoteKernel not found in module');
+//     }
 
-    PyodideRemoteKernel = module.PyodideRemoteKernel;
-    return true;
-  } catch (error) {
-    console.error('Failed to load Pyodide kernel:', error);
-    throw error;
-  }
-}
+//     PyodideRemoteKernel = module.PyodideRemoteKernel;
+//     return true;
+//   } catch (error) {
+//     console.error('Failed to load Pyodide kernel:', error);
+//     throw error;
+//   }
+// }
 
 // Initialize Pyodide kernel when needed
 let aiKernel = null;
