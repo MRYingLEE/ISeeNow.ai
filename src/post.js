@@ -357,12 +357,21 @@ let PyodideRemoteKernel;
 
 async function loadPyodideKernel() {
   try {
-    // Try the direct import first
-    const module = await import('@jupyterlite/pyodide-kernel');
-    
-    if (!module?.PyodideRemoteKernel) {
-      // Try the specific path if direct import doesn't contain PyodideRemoteKernel
-      const module = await import('@jupyterlite/pyodide-kernel/lib/index.js');
+    // Try different import paths in order
+    let module;
+    try {
+      // Try local node_modules path first
+      module = await import('/workspaces/ISeeNow.ai/node_modules/@jupyterlite/pyodide-kernel/lib/kernel.js');
+    } catch (e) {
+      console.debug('Failed to load from local path:', e);
+      try {
+        // Try package name
+        module = await import('@jupyterlite/pyodide-kernel');
+      } catch (e) {
+        console.debug('Failed to load from package name:', e);
+        // Try specific file
+        module = await import('@jupyterlite/pyodide-kernel/lib/index.js');
+      }
     }
     
     if (!module?.PyodideRemoteKernel) {
@@ -373,7 +382,7 @@ async function loadPyodideKernel() {
     return true;
   } catch (error) {
     console.error('Failed to load Pyodide kernel:', error);
-    throw error; // Re-throw to handle at caller level
+    throw error;
   }
 }
 
