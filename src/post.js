@@ -353,15 +353,15 @@ Module.get_interpreter = function () {
 //================================== Pyodide
 
 // Replace the direct import with dynamic import
-let pyodideRemoteKernel = null;
+let aiKernel = null;
 
 async function initializePyodide() {
   // Import PyodideRemoteKernel
-  const jupyterlit_pyodide = await import('./pyodide-kernel/index.js');
-  pyodideRemoteKernel = new jupyterlit_pyodide.PyodideRemoteKernel();
+  const ai_kernel = await import('./ai-kernel/index.js');
+  aiKernel = new ai_kernel.PyodideRemoteKernel();
   // Initialize with required configuration
 
-  await pyodideRemoteKernel.initialize({
+  await aiKernel.initialize({
     id: crypto.randomUUID(),
     name: 'python',
     location: window.location.origin,
@@ -391,7 +391,7 @@ async function initializePyodide() {
 
 
 async function _call_user_code(execution_counter, config, reply_callback, content, parent, metadata, user_expressions) {
-  pyodideRemoteKernel.execute(content.code, parent, metadata);
+  aiKernel.execute(content.code, parent, metadata);
 }
 //============================================
 

@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@jupyterlite/pyodide-kernel-root": "file:built-in-wheels/ai_kernel-0.5.1.tar.gz",
     "@langchain/openai": "^0.4.4",
     "langchain": "^0.3.15",
     "pyodide": "^0.27.2"
