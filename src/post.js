@@ -356,8 +356,25 @@ Module.get_interpreter = function () {
 let PyodideRemoteKernel;
 
 async function loadPyodideKernel() {
-  const module = await import('https://cdn.jsdelivr.net/npm/@jupyterlite/pyodide-kernel/+esm');
-  PyodideRemoteKernel = module.PyodideRemoteKernel;
+  try {
+    // Try the direct import first
+    const module = await import('@jupyterlite/pyodide-kernel');
+    
+    if (!module?.PyodideRemoteKernel) {
+      // Try the specific path if direct import doesn't contain PyodideRemoteKernel
+      const module = await import('@jupyterlite/pyodide-kernel/lib/index.js');
+    }
+    
+    if (!module?.PyodideRemoteKernel) {
+      throw new Error('PyodideRemoteKernel not found in module');
+    }
+    
+    PyodideRemoteKernel = module.PyodideRemoteKernel;
+    return true;
+  } catch (error) {
+    console.error('Failed to load Pyodide kernel:', error);
+    throw error; // Re-throw to handle at caller level
+  }
 }
 
 // Initialize Pyodide kernel when needed
