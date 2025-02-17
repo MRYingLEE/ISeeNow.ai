@@ -140,23 +140,24 @@ jobs:
           echo "Directory structure:"
           tree ./pyodide/
           tree /home/runner/work/ISeeNow.ai/ISeeNow.ai/.cache
-          # Create static module mapping
-          mkdir -p _output/static/modules
-          cp -r node_modules/@jupyterlite _output/static/modules/
-          
+                    
           # Build jupyterlite
           echo "Building JupyterLite..."
           PYTHONPATH="${PYTHONPATH:-}" jupyter lite build \
             --contents=notebooks \
             --XeusAddon.prefix=$PREFIX \
             --pyodide="./pyodide" \
-            --output-dir="_output" \
-            --static-url="/static/modules"
+            --output-dir="_output" #\
+            # --static-url="/static/modules"
           
           # Copy deploy files if they exist
           if [ -d "./deploy" ]; then
             cp ./deploy/*.* ./_output/ || echo "No deploy files to copy"
           fi
+          
+          # Create static module mapping
+          mkdir -p _output/static/modules
+          cp -r node_modules/@jupyterlite _output/static/modules/
           
           # Debug information
           echo "Contents of _output directory:"
