@@ -357,8 +357,9 @@ let aiKernel = null;
 
 async function initializePyodide() {
   // Import PyodideRemoteKernel
-  const ai_kernel = await import('./ai-kernel/index.js');
-  aiKernel = new ai_kernel.PyodideRemoteKernel();
+  const { PyodideRemoteKernel } = await import('ai_kernel');
+
+  aiKernel = new PyodideRemoteKernel();
   // Initialize with required configuration
 
   await aiKernel.initialize({
