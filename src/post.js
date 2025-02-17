@@ -356,7 +356,7 @@ Module.get_interpreter = function () {
 let PyodideRemoteKernel;
 
 async function loadPyodideKernel() {
-  const module = await import('@jupyterlite/pyodide-kernel');
+  const module = await import('https://cdn.jsdelivr.net/npm/@jupyterlite/pyodide-kernel/+esm');
   PyodideRemoteKernel = module.PyodideRemoteKernel;
 }
 
