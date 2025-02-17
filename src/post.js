@@ -352,17 +352,24 @@ Module.get_interpreter = function () {
 
 //================================== Pyodide
 
-import { PyodideRemoteKernel } from '@jupyterlite/pyodide-kernel';
-
 // Replace the direct import with dynamic import
+let PyodideRemoteKernel;
+
+async function loadPyodideKernel() {
+  const module = await import('@jupyterlite/pyodide-kernel');
+  PyodideRemoteKernel = module.PyodideRemoteKernel;
+}
+
+// Initialize Pyodide kernel when needed
 let aiKernel = null;
 
 async function initializePyodide() {
-  // const { PyodideRemoteKernel } = await import('https://cdn.jsdelivr.net/npm/@jupyterlite/pyodide-kernel@0.5.2/+esm');
+  if (!PyodideRemoteKernel) {
+    await loadPyodideKernel();
+  }
 
   aiKernel = new PyodideRemoteKernel();
   // Initialize with required configuration
-
   await aiKernel.initialize({
     id: crypto.randomUUID(),
     name: 'python',
@@ -381,15 +388,6 @@ async function initializePyodide() {
     }
   });
 }
-
-// Initialize Pyodide when the module loads
-(async function () {
-  try {
-    await initializePyodide();
-  } catch (error) {
-    console.error('Failed to initialize Pyodide:', error);
-  }
-})();
 
 
 async function _call_user_code(execution_counter, config, reply_callback, content, parent, metadata, user_expressions) {
