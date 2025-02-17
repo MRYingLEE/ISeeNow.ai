@@ -4,7 +4,7 @@ let magic_imports = {
   enable_auto_npm: true,
 };
 
-export function add_to_global_this_code(key, identifier = key) {
+function add_to_global_this_code(key, identifier = key) {
   return `globalThis[\"${key}\"] = ${identifier};`;
 }
 
