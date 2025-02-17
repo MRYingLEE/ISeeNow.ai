@@ -103,6 +103,7 @@ jobs:
           # Install required packages
           pip install libarchive-c
           for f in ./built-in-wheels/*.whl; do pip install "$f"; done      
+          for f in ./built-in-wheels/*.tar.gz; do npm install "$f"; done      
           pip install ./built-in-wheels/jupyterlite_xeus-3.1.4-py3-none-any.whl --force-reinstall
           
           # Setup and download Pyodide
