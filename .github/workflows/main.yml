@@ -139,7 +139,7 @@ jobs:
           # Show directory structure for debugging
           echo "Directory structure:"
           tree ./pyodide/
-          tree /home/runner/work/ISeeNow.ai/ISeeNow.ai/.cache/pyodide
+          tree /home/runner/work/ISeeNow.ai/ISeeNow.ai/.cache
           # Build jupyterlite
           echo "Building JupyterLite..."
           PYTHONPATH="${PYTHONPATH:-}" jupyter lite build \
