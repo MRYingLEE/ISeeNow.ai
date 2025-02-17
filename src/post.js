@@ -389,9 +389,10 @@ async function initializePyodide() {
   });
 }
 
-await initializePyodide();
-
 async function _call_user_code(execution_counter, config, reply_callback, content, parent, metadata, user_expressions) {
+  if (!aiKernel) 
+    await initializePyodide();
+
   aiKernel.execute(content.code, parent, metadata);
 }
 //============================================
