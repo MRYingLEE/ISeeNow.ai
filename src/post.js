@@ -357,21 +357,17 @@ let PyodideRemoteKernel;
 
 async function loadPyodideKernel() {
   try {
-    // Try different import paths in order
+    // Use a direct CDN path as fallback
+    const JUPYTER_LITE_CDN = "https://cdn.jsdelivr.net/npm/@jupyterlite/pyodide-kernel@0.1.0";
+    
     let module;
     try {
-      // Try local node_modules path first
-      module = await import('/workspaces/ISeeNow.ai/node_modules/@jupyterlite/pyodide-kernel/lib/kernel.js');
+      // Try loading as a static module
+      const kernelPath = new URL('/node_modules/@jupyterlite/pyodide-kernel/lib/kernel.js', window.location.origin);
+      module = await import(kernelPath);
     } catch (e) {
-      console.debug('Failed to load from local path:', e);
-      try {
-        // Try package name
-        module = await import('@jupyterlite/pyodide-kernel');
-      } catch (e) {
-        console.debug('Failed to load from package name:', e);
-        // Try specific file
-        module = await import('@jupyterlite/pyodide-kernel/lib/index.js');
-      }
+      console.debug('Failed to load local module, trying CDN:', e);
+      module = await import(`${JUPYTER_LITE_CDN}/lib/kernel.js`);
     }
     
     if (!module?.PyodideRemoteKernel) {
