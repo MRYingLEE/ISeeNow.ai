@@ -5,8 +5,8 @@ on:
   pull_request:
   push:
     branches:
-    #  - main
-    - Datai.now
+    - main
+    #- Datai.now
 
   # schedule:
   #   - cron: '0 2 * * *' # run at 2 AM UTC
