@@ -108,19 +108,24 @@ endif ()
 
 if (CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR CMAKE_CXX_COMPILER_ID MATCHES "GNU" OR CMAKE_CXX_COMPILER_ID MATCHES "Intel")
     message(STATUS "COMPILER ID: ${CMAKE_CXX_COMPILER_ID}")
-    if(NOT EMSCRIPTEN)
-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wunused-parameter -Wextra -Wreorder")
-    endif()
-
-
-    CHECK_CXX_COMPILER_FLAG("-std=c++17" HAS_CPP_17_FLAG)
-    if (HAS_CPP_17_FLAG)
-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
-
+    if (EMSCRIPTEN)
+        # Force C++17 when building with Emscripten
+        set(CMAKE_CXX_STANDARD 17)
+        set(CMAKE_CXX_STANDARD_REQUIRED ON)
+        set(CMAKE_CXX_EXTENSIONS OFF)
+        # No need to check -std=c++17 availability
     else ()
-        message(FATAL_ERROR "Unsupported compiler -- xeus requires C++17 support!")
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wunused-parameter -Wextra -Wreorder")
+
+        CHECK_CXX_COMPILER_FLAG("-std=c++17" HAS_CPP_17_FLAG)
+        if (HAS_CPP_17_FLAG)
+            set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
+        else ()
+            message(FATAL_ERROR "Unsupported compiler -- xeus requires C++17 support!")
+        endif ()
     endif ()
 endif ()
+
 
 if(EMSCRIPTEN)
     # ENV (https://github.com/emscripten-core/emscripten/commit/6d9681ad04f60b41ef6345ab06c29bbc9eeb84e0)
