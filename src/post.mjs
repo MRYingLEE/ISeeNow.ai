@@ -356,6 +356,15 @@ console.log('PyodideRemoteKernel will be imported');
 let PyodideRemoteKernel;
 // let PyodideRemoteKernel;
 async function loadPyodideKernel() {
+
+  try {
+    const module1 = await import('https://cdn.jsdelivr.net/npm/pyodide@0.27.2/+esm');
+    console.log('https://cdn.jsdelivr.net/npm/pyodide@0.27.2/+esm imported', module1.name);
+  } catch (error) {
+    console.error('Error importing https://cdn.jsdelivr.net/npm/pyodide@0.27.2/+esm', error);
+  }
+
+
   try {
     const module = await import('@jupyterlite/pyodide-kernel');
     PyodideRemoteKernel = module.PyodideRemoteKernel;
