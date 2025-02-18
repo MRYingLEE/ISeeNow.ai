@@ -772,7 +772,7 @@ Module._configure = _configure;
 Module._call_user_code = _call_user_code;
 Module._complete_request = _complete_request;
 
-Module.FS = FS;
+// Module.FS = FS; //for debug
 Module.ijs = ijs;
 
 function get_comm_manager() {
