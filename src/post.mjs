@@ -355,22 +355,23 @@ console.log('PyodideRemoteKernel will be imported');
 // Replace static import with dynamic import
 let PyodideRemoteKernel;
 // let PyodideRemoteKernel;
-try {
-  const module = await import('https://cdn.jsdelivr.net/npm/@jupyterlite/pyodide-kernel@0.1.0-beta.18/+esm');
-  PyodideRemoteKernel = module.PyodideRemoteKernel;
-  console.log('PyodideRemoteKernel successfully imported');
-} catch (error) {
-  console.error('Error importing PyodideRemoteKernel:', error);
-}
+async function loadPyodideKernel() {
+  try {
+    const module = await import('@jupyterlite/pyodide-kernel');
+    PyodideRemoteKernel = module.PyodideRemoteKernel;
+    console.log('PyodideRemoteKernel successfully imported');
+  } catch (error) {
+    console.error('Error importing PyodideRemoteKernel:', error);
+  }
 
-try {
-  const module = await import('@jupyterlite/pyodide-kernel');
-  PyodideRemoteKernel = module.PyodideRemoteKernel;
-  console.log('PyodideRemoteKernel successfully imported');
-} catch (error) {
-  console.error('Error importing PyodideRemoteKernel:', error);
+  try {
+    const module = await import('https://cdn.jsdelivr.net/npm/@jupyterlite/pyodide-kernel@0.1.0-beta.18/+esm');
+    PyodideRemoteKernel = module.PyodideRemoteKernel;
+    console.log('PyodideRemoteKernel successfully imported');
+  } catch (error) {
+    console.error('Error importing PyodideRemoteKernel:', error);
+  }  
 }
-
 // // Replace the direct import with dynamic import
 // let PyodideRemoteKernel;
 
