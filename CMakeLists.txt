@@ -106,18 +106,6 @@ if (MSVC)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /wd4018 /wd4267 /wd4715 /wd4146 /wd4129")
 endif ()
 
-# Added by Ying
-# -O3 is not really accepted by emscripten for audioworklets. It seems that the optimizer has a bug with O2 and O3
-	#
-	# SyntaxError: 'import' and 'export' may appear only with 'sourceType: module' (3504:0)
-	#
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O1")
-message("--> Original CXX_FLAGS: ${CMAKE_CXX_FLAGS}")
-string(REPLACE "-O3" "-O1" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
-string(REPLACE "-g" "-O1" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
-message("--> Modified CXX_FLAGS: ${CMAKE_CXX_FLAGS}")
-#
-
 if (CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR CMAKE_CXX_COMPILER_ID MATCHES "GNU" OR CMAKE_CXX_COMPILER_ID MATCHES "Intel")
     message(STATUS "COMPILER ID: ${CMAKE_CXX_COMPILER_ID}")
     if (EMSCRIPTEN)
@@ -317,7 +305,9 @@ target_link_options(xjavascript
     PUBLIC "SHELL: -s NO_EXIT_RUNTIME=1"
     PUBLIC "SHELL: -s FORCE_FILESYSTEM=1"
     PUBLIC "SHELL: --pre-js ${CMAKE_CURRENT_SOURCE_DIR}/src/pre.js"
-    PUBLIC "SHELL: --post-js ${CMAKE_CURRENT_SOURCE_DIR}/src/post.js"
+    # PUBLIC "SHELL: --post-js ${CMAKE_CURRENT_SOURCE_DIR}/src/post.js"
+    PUBLIC "SHELL: --extern-post-js ${CMAKE_CURRENT_SOURCE_DIR}/src/post.js" 
+    # https://github.com/emscripten-core/emscripten/issues/13894
 )
 
 
