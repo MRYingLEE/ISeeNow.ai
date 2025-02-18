@@ -351,8 +351,9 @@ Module.get_interpreter = function () {
 
 
 //================================== Pyodide
-
+console.log('PyodideRemoteKernel will be imported');
 import { PyodideRemoteKernel } from '@jupyterlite/pyodide-kernel';
+console.error('PyodideRemoteKernel has been imported');
 // // Replace the direct import with dynamic import
 // let PyodideRemoteKernel;
 
