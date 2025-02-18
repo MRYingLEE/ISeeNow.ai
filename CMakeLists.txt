@@ -106,6 +106,17 @@ if (MSVC)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /wd4018 /wd4267 /wd4715 /wd4146 /wd4129")
 endif ()
 
+# Added by Ying
+# -O3 is not really accepted by emscripten for audioworklets. It seems that the optimizer has a bug with O2 and O3
+	#
+	# SyntaxError: 'import' and 'export' may appear only with 'sourceType: module' (3504:0)
+	#
+message("--> Original CXX_FLAGS: ${CMAKE_CXX_FLAGS}")
+string(REPLACE "-O3" "-O1" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+string(REPLACE "-g" "-O1" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+message("--> Modified CXX_FLAGS: ${CMAKE_CXX_FLAGS}")
+#
+
 if (CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR CMAKE_CXX_COMPILER_ID MATCHES "GNU" OR CMAKE_CXX_COMPILER_ID MATCHES "Intel")
     message(STATUS "COMPILER ID: ${CMAKE_CXX_COMPILER_ID}")
     if (EMSCRIPTEN)
@@ -125,13 +136,6 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR CMAKE_CXX_COMPILER_ID MATCHES "GNU"
         endif ()
     endif ()
 endif ()
-
-# Added by Ying
-message("--> Original CXX_FLAGS: ${CMAKE_CXX_FLAGS}")
-string(REPLACE "-O3" "-O1" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
-string(REPLACE "-g" "-O1" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
-message("--> Modified CXX_FLAGS: ${CMAKE_CXX_FLAGS}")
-#
 
 if(EMSCRIPTEN)
     # ENV (https://github.com/emscripten-core/emscripten/commit/6d9681ad04f60b41ef6345ab06c29bbc9eeb84e0)
