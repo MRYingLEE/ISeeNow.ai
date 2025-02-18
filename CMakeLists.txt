@@ -167,7 +167,7 @@ macro(xeus_javascript_set_common_options target_name)
     endif ()
 
     # Force C++17 when building with Emscripten
-    set(CMAKE_CXX_STANDARD 17) //Ying
+    set(CMAKE_CXX_STANDARD 17)
 
     if (CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR
         CMAKE_CXX_COMPILER_ID MATCHES "GNU" OR
