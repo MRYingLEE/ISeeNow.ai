@@ -166,22 +166,20 @@ macro(xeus_javascript_set_common_options target_name)
         target_compile_options(${target_name} PUBLIC /wd4018 /wd4267 /wd4715 /wd4146 /wd4129)
     endif ()
 
-    # Force C++17 when building with Emscripten
-    set(CMAKE_CXX_STANDARD 17)
-
     if (CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR
         CMAKE_CXX_COMPILER_ID MATCHES "GNU" OR
         CMAKE_CXX_COMPILER_ID MATCHES "Intel")
 
         target_compile_options(${target_name} PUBLIC -Wunused-parameter -Wextra -Wreorder)
-
-        # C++17 flag
-        CHECK_CXX_COMPILER_FLAG("-std=c++17" HAS_CPP_17_FLAG)
-        if (HAS_CPP_17_FLAG)
-            target_compile_features(${target_name} PRIVATE cxx_std_17)
-        else ()
-            message(FATAL_ERROR "Unsupported compiler -- xeus-javascript requires C++17 support!")
-        endif ()
+        
+        target_compile_features(${target_name} PRIVATE cxx_std_17)
+        # # C++17 flag
+        # CHECK_CXX_COMPILER_FLAG("-std=c++17" HAS_CPP_17_FLAG)
+        # if (HAS_CPP_17_FLAG)
+        #     target_compile_features(${target_name} PRIVATE cxx_std_17)
+        # else ()
+        #     message(FATAL_ERROR "Unsupported compiler -- xeus-javascript requires C++17 support!")
+        # endif ()
     endif ()
 
     if (APPLE)
