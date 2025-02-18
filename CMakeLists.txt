@@ -126,6 +126,12 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR CMAKE_CXX_COMPILER_ID MATCHES "GNU"
     endif ()
 endif ()
 
+# Added by Ying
+message("--> Original CXX_FLAGS: ${CMAKE_CXX_FLAGS}")
+string(REPLACE "-O3" "-O1" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+string(REPLACE "-g" "-O1" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+message("--> Modified CXX_FLAGS: ${CMAKE_CXX_FLAGS}")
+#
 
 if(EMSCRIPTEN)
     # ENV (https://github.com/emscripten-core/emscripten/commit/6d9681ad04f60b41ef6345ab06c29bbc9eeb84e0)
