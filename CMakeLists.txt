@@ -305,8 +305,8 @@ target_link_options(xjavascript
     PUBLIC "SHELL: -s NO_EXIT_RUNTIME=1"
     PUBLIC "SHELL: -s FORCE_FILESYSTEM=1"
     PUBLIC "SHELL: --pre-js ${CMAKE_CURRENT_SOURCE_DIR}/src/pre.js"
-    # PUBLIC "SHELL: --post-js ${CMAKE_CURRENT_SOURCE_DIR}/src/post.js"
-    PUBLIC "SHELL: --extern-post-js ${CMAKE_CURRENT_SOURCE_DIR}/src/post.js" 
+    # PUBLIC "SHELL: --post-js ${CMAKE_CURRENT_SOURCE_DIR}/src/post.mjs"
+    PUBLIC "SHELL: --extern-post-js ${CMAKE_CURRENT_SOURCE_DIR}/src/post.mjs" 
     # https://github.com/emscripten-core/emscripten/issues/13894
 )
 
