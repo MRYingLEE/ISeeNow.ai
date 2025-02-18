@@ -111,6 +111,7 @@ endif ()
 	#
 	# SyntaxError: 'import' and 'export' may appear only with 'sourceType: module' (3504:0)
 	#
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O1")
 message("--> Original CXX_FLAGS: ${CMAKE_CXX_FLAGS}")
 string(REPLACE "-O3" "-O1" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
 string(REPLACE "-g" "-O1" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
