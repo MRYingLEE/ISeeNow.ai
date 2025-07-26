@@ -138,6 +138,7 @@ set(XEUS_JAVASCRIPT_HEADERS
 
 set(XEUS_JAVASCRIPT_SRC
     src/xinterpreter.cpp
+    src/utilities.cpp
     src/xcomm.cpp
 )
 

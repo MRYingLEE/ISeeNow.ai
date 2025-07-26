@@ -258,18 +258,7 @@ namespace xeus_javascript
         std::string Post_text;
     };
 
-    std::vector<std::string> splitChatMessage(const std::string &message);
-    std::vector<std::string> text2Phrases(const std::string &message, const std::unordered_map<std::string, FuncInfo> &names);
-    std::vector<UserPhrase> phrasesByUser(const std::vector<std::string> &phrases, const std::unordered_map<std::string, FuncInfo> &funcDict);
-    std::string generateCodeSegment(const UserPhrase &phrase, const std::string &funcName, const FuncInfo &funcInfo);
-    std::string escapeTextForJSON(const std::string &text);
-    std::string anytext2code(const std::string &code);
-
-    std::string join(const std::vector<std::string> &vec, const std::string &delim);
-    // External function declarations
-
-    std::unordered_map<std::string, FuncInfo> getNeededFunctions();
-    FuncInfo getFunctionInfo(const std::string &funcName);
+    // Utility functions moved to utilities.hpp
 
     // Global variables (consider making these part of a class in a real-world application)
     // TODO: To manage it in cpp instead of js?
