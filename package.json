@@ -1,6 +1,21 @@
 {
+  "name": "iseenow-ai",
+  "version": "1.0.0",
+  "description": "ISeeNow.ai - AI-powered JavaScript kernel and agent system",
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "test:agents": "ts-node src/agents.test.ts",
+    "example:agents": "ts-node src/agents.example.ts",
+    "clean": "rm -rf dist"
+  },
   "dependencies": {
     "@langchain/openai": "^0.0.28",
     "langchain": "^0.1.36"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "ts-node": "^10.9.0",
+    "@types/node": "^20.0.0"
   }
 }
