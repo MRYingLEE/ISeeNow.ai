@@ -1,0 +1,27 @@
+# CMakeLists.txt for utilities tests
+
+cmake_minimum_required(VERSION 3.10)
+
+# Find required packages
+find_package(nlohmann_json REQUIRED)
+
+# Include directories
+include_directories(${CMAKE_SOURCE_DIR}/include)
+include_directories(${CMAKE_SOURCE_DIR}/src)
+
+# Add the test executable
+add_executable(test_utilities 
+    test_utilities.cpp
+    ${CMAKE_SOURCE_DIR}/src/utilities.cpp
+)
+
+# Link libraries
+target_link_libraries(test_utilities 
+    nlohmann_json::nlohmann_json
+)
+
+# Set C++ standard
+set_property(TARGET test_utilities PROPERTY CXX_STANDARD 17)
+
+# Add test to CTest
+add_test(NAME utilities_test COMMAND test_utilities)

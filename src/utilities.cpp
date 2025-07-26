@@ -666,7 +666,7 @@ namespace xeus_javascript
         try
         {
             json j;
-            j["a"] = json(text).dump();
+            j["a"] = text;  // FIXED: Direct assignment, no double encoding
             return j.dump();
         }
         catch (const std::exception &e)
